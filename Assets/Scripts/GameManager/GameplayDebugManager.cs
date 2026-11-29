@@ -279,10 +279,6 @@ public class GameplayDebugManager : MonoBehaviour
         {
             OpenWorldMapDebug();
         }
-        if (GUILayout.Button("Reset Boat Trivia"))
-        {
-            ResetBoatTriviaDebug();
-        }
         if (GUILayout.Button("Refresh Scene State"))
         {
             MasterQuestManager.Instance.DetectIslandFromActiveScene(currentScene);
@@ -502,7 +498,6 @@ public class GameplayDebugManager : MonoBehaviour
         PlayerPrefs.SetInt("QJM_JournalUnlocked", 1);
         PlayerPrefs.Save();
         CanvasHUDAutoBinder.Instance?.RefreshJournalButtonState();
-        FreeRoamManager.Instance?.RefreshMenuUnlockStates();
 
         GamePhaseManager.Instance.UnlockGag(true, true);
         GamePhaseManager.Instance.CalculatePercentage();
@@ -530,8 +525,6 @@ public class GameplayDebugManager : MonoBehaviour
         PlayerPrefs.SetInt("Sasi_Count", 2);
         PlayerPrefs.SetInt("Visited_10_Gag", 1);
         PlayerPrefs.SetInt("GameCompleted", 1);
-        PlayerPrefs.SetInt("NormalEndingReached", 1);
-        PlayerPrefs.SetInt("AltEndingReached", 1);
         PlayerPrefs.SetInt("QJM_JournalUnlocked", 1);
         PlayerPrefs.Save();
 
@@ -544,8 +537,6 @@ public class GameplayDebugManager : MonoBehaviour
         GamePhaseManager.Instance.SetPercentageDirectly(100f);
         StoryManager.Instance.CompleteIsland(6);
         CanvasHUDAutoBinder.Instance?.RefreshJournalButtonState();
-        FreeRoamManager.Instance?.RefreshMenuUnlockStates();
-        FreeRoamManager.Instance?.RefreshMenuUnlockStates();
         UnlockSceneNPCMap();
         RefreshAllGagUnlockers();
         SetStatus("Semua pulau 100%, Journal & Secret Ending terbuka!");
@@ -571,16 +562,6 @@ public class GameplayDebugManager : MonoBehaviour
         cg.blocksRaycasts = true;
         Time.timeScale = 0f;
         SetStatus("World Map dibuka untuk testing.");
-    }
-
-    private void ResetBoatTriviaDebug()
-    {
-        foreach (IslandName isl in Enum.GetValues(typeof(IslandName)))
-        {
-            PlayerPrefs.DeleteKey("BoatTriviaDone_" + isl.ToString());
-        }
-        PlayerPrefs.Save();
-        SetStatus("BoatTriviaDone_* direset — semua pulau putar Boat Cutscene lagi.");
     }
 
     private void UnfreezePlayerAndCameraDebug()
@@ -665,7 +646,6 @@ public class GameplayDebugManager : MonoBehaviour
 
         if (useBoatCutsceneOnTeleport)
         {
-            BoatTransitionController.DebugForceNextBoatTrivia = true;
             PlayerPrefs.SetInt("Visited_" + sceneName, 0);
             IslandName? isl = QuestJournalManager.GetIslandFromSceneName(sceneName);
             if (isl.HasValue) PlayerPrefs.SetInt("BoatTriviaDone_" + isl.Value.ToString(), 0);
@@ -683,7 +663,6 @@ public class GameplayDebugManager : MonoBehaviour
         PlayerPrefs.SetInt("QJM_Award_" + island.ToString(), 1);
         PlayerPrefs.SetInt("GPM_Island_" + island.ToString(), 1);
         PlayerPrefs.SetInt("Island_" + (int)island, 1);
-        PlayerPrefs.SetInt("BoatTriviaDone_" + island.ToString(), 1);
 
         int storyIdx = StoryManager.IslandNameToStoryIndex(island);
         if (storyIdx >= 0)

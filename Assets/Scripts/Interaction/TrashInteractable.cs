@@ -26,9 +26,6 @@ public class TrashInteractable : MonoBehaviour, IInteractable
     [Tooltip("Isi ID Jurnal jika sampah ini ngebuka cerita baru. Biarkan -1 jika tidak.")]
     public int unlockJournalID = -1;
 
-    [Tooltip("Opsional: tampilkan prompt objective berikutnya di QuestHUDPanel setelah item non-sampah diambil (mis. Item_Sagu).")]
-    [SerializeField] private string nextStandaloneObjectivePrompt = "";
-
     // Total sampah global yang sudah diambil pemain
     public static int totalCollected = 0;
 
@@ -123,7 +120,7 @@ public class TrashInteractable : MonoBehaviour, IInteractable
             AudioSource.PlayClipAtPoint(collectSound, transform.position);
         }
 
-        // 4. Perbarui progress sampah lokal hanya jika objek ini dihitung sebagai sampah global
+        // 4. Perbarui progress sampah global hanya jika objek ini ditandai sebagai sampah global
         if (countsAsGlobalTrash)
         {
             totalCollected += amountToAdd;
@@ -156,15 +153,6 @@ public class TrashInteractable : MonoBehaviour, IInteractable
         if (objectiveTrigger != null)
         {
             objectiveTrigger.ForceTrigger();
-        }
-
-        if (!string.IsNullOrWhiteSpace(nextStandaloneObjectivePrompt))
-        {
-            QuestUI qui = FindFirstObjectByType<QuestUI>(FindObjectsInactive.Include);
-            if (qui != null)
-            {
-                qui.ShowStandalonePrompt(nextStandaloneObjectivePrompt);
-            }
         }
 
         // 7. Hapus sampah/hama dari layar
