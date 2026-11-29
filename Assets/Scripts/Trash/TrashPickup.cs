@@ -51,6 +51,7 @@ public class TrashPickup : MonoBehaviour, IInteractable
     [Header("Popup UI")]
     [Tooltip("Referensi GameObject popup 'Trash Collected' pada Canvas.")]
     [SerializeField] private GameObject trashCollectedPopupUI;
+    [SerializeField, Min(0f)] private float popupFadeInDuration = 0.25f;
     [SerializeField, Min(0f)] private float popupFadeOutDuration = 1.5f;
 
     [Header("Prompt")]
@@ -159,6 +160,10 @@ public class TrashPickup : MonoBehaviour, IInteractable
             TrashCollectedHUD.Show();
             if (trashCollectedPopupUI != null)
             {
+                CanvasGroup canvasGroup = trashCollectedPopupUI.GetComponent<CanvasGroup>();
+                if (canvasGroup == null)
+                    canvasGroup = trashCollectedPopupUI.AddComponent<CanvasGroup>();
+                canvasGroup.alpha = 0f;
                 trashCollectedPopupUI.SetActive(true);
                 StartCoroutine(FadeOutPopup());
             }
@@ -208,9 +213,18 @@ public class TrashPickup : MonoBehaviour, IInteractable
         if (canvasGroup == null)
             canvasGroup = trashCollectedPopupUI.AddComponent<CanvasGroup>();
 
-        canvasGroup.alpha = 1f;
+        canvasGroup.alpha = 0f;
         float elapsed = 0f;
 
+        while (elapsed < popupFadeInDuration)
+        {
+            elapsed += Time.deltaTime;
+            canvasGroup.alpha = Mathf.Clamp01(elapsed / popupFadeInDuration);
+            yield return null;
+        }
+
+        canvasGroup.alpha = 1f;
+        elapsed = 0f;
         while (elapsed < popupFadeOutDuration)
         {
             elapsed += Time.deltaTime;
