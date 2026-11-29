@@ -120,20 +120,23 @@ public class TrashInteractable : MonoBehaviour, IInteractable
             AudioSource.PlayClipAtPoint(collectSound, transform.position);
         }
 
-        // 4. Perbarui progress sampah lokal tanpa bergantung pada GlobalTrashManager.
-        totalCollected += amountToAdd;
-        PlayerPrefs.SetInt("TotalTrashCollected", totalCollected);
-        PlayerPrefs.Save();
-
-        if (QuestJournalManager.Instance != null)
+        // 4. Perbarui progress sampah global hanya jika objek ini ditandai sebagai sampah global
+        if (countsAsGlobalTrash)
         {
-            QuestJournalManager.Instance.UpdateAwardsUI();
-        }
+            totalCollected += amountToAdd;
+            PlayerPrefs.SetInt("TotalTrashCollected", totalCollected);
+            PlayerPrefs.Save();
 
-        if (collectibleUIText != null)
-        {
-            float persentase = ((float)totalCollected / maxTrash) * 100f;
-            collectibleUIText.text = "Progress: " + persentase.ToString("F0") + "%";
+            if (QuestJournalManager.Instance != null)
+            {
+                QuestJournalManager.Instance.UpdateAwardsUI();
+            }
+
+            if (collectibleUIText != null)
+            {
+                float persentase = ((float)totalCollected / maxTrash) * 100f;
+                collectibleUIText.text = "Progress: " + persentase.ToString("F0") + "%";
+            }
         }
 
         // 5. Buka halaman jurnal baru jika sampah ini punya cerita (Integrasi UI Kanan)

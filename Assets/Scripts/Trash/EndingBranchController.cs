@@ -33,6 +33,11 @@ public class EndingBranchController : MonoBehaviour
         }
     }
 
+    public static void ResetSessionOverride()
+    {
+        sessionAltEndingOverride = null;
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void RegisterSceneHook()
     {

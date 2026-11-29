@@ -126,6 +126,7 @@ public class GlobalTrashManager : MonoBehaviour
         PlayerPrefs.DeleteKey(KeyFreeRoamMode);
         PlayerPrefs.DeleteKey("TotalTrashCollected");
         TrashInteractable.totalCollected = 0;
+        EndingBranchController.ResetSessionOverride();
         PlayerPrefs.Save();
 
         Debug.LogWarning("[GlobalTrashManager] Seluruh data sampah direset untuk New Game.");

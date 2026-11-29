@@ -99,6 +99,10 @@ public class Dialogue2 : MonoBehaviour
                 }
             }
         }
+        if (Application.isPlaying && InteractPrompt != null)
+        {
+            Dialogue.ApplyInteractPromptOutline(InteractPrompt);
+        }
     }
 
     private void EnsureDialogueCanvasSorting()

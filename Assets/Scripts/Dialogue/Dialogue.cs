@@ -156,6 +156,49 @@ public class Dialogue : MonoBehaviour
                 }
             }
         }
+
+        if (Application.isPlaying && InteractPrompt != null)
+        {
+            ApplyInteractPromptOutline(InteractPrompt);
+        }
+    }
+
+    public static void ApplyInteractPromptOutline(GameObject promptObj)
+    {
+        if (promptObj == null || !Application.isPlaying) return;
+
+        TMP_Text[] tmpTexts = promptObj.GetComponentsInChildren<TMP_Text>(true);
+        foreach (TMP_Text tmp in tmpTexts)
+        {
+            if (tmp == null) continue;
+
+            // Buat instance material per prompt agar tidak mengubah material shared font lain
+            Material mat = tmp.fontMaterial;
+            if (mat != null)
+            {
+                mat.EnableKeyword("OUTLINE_ON");
+                mat.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.22f);
+                mat.SetColor(ShaderUtilities.ID_OutlineColor, new Color32(0, 0, 0, 255));
+                if (mat.HasProperty(ShaderUtilities.ID_OutlineSoftness))
+                {
+                    mat.SetFloat(ShaderUtilities.ID_OutlineSoftness, 0.05f);
+                }
+            }
+
+            tmp.outlineWidth = 0.22f;
+            tmp.outlineColor = new Color32(0, 0, 0, 255);
+            tmp.UpdateMeshPadding();
+        }
+
+        UnityEngine.UI.Text[] legacyTexts = promptObj.GetComponentsInChildren<UnityEngine.UI.Text>(true);
+        foreach (UnityEngine.UI.Text legacyText in legacyTexts)
+        {
+            if (legacyText == null) continue;
+            UnityEngine.UI.Outline outline = legacyText.GetComponent<UnityEngine.UI.Outline>();
+            if (outline == null) outline = legacyText.gameObject.AddComponent<UnityEngine.UI.Outline>();
+            outline.effectColor = Color.black;
+            outline.effectDistance = new Vector2(1.5f, -1.5f);
+        }
     }
 
     private GameObject GetCharacterOwnerObject()
@@ -299,8 +342,9 @@ public class Dialogue : MonoBehaviour
             if (promptText != null)
             {
                 promptText.alignment = TextAlignmentOptions.Center;
-                promptText.enableWordWrapping = false;
+                promptText.textWrappingMode = TextWrappingModes.NoWrap;
             }
+            ApplyInteractPromptOutline(InteractPrompt);
         }
     }
 
