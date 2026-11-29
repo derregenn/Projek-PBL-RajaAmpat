@@ -56,29 +56,23 @@ public class QuestTabUI : MonoBehaviour
 
     private void Awake()
     {
-        EnsureDropShadow();
         EnsureStandardTransform();
         EnsureCanvasSortingOrder();
-        EnsureStandardPageIndicator();
         RegisterToJournalManager();
     }
 
     private void Start()
     {
-        EnsureDropShadow();
         EnsureStandardTransform();
         EnsureCanvasSortingOrder();
-        EnsureStandardPageIndicator();
         RegisterToJournalManager();
         StartCoroutine(RefreshStandardTransformNextFrame());
     }
 
     private void OnEnable()
     {
-        EnsureDropShadow();
         EnsureStandardTransform();
         EnsureCanvasSortingOrder();
-        EnsureStandardPageIndicator();
         RegisterToJournalManager();
     }
 
@@ -96,31 +90,6 @@ public class QuestTabUI : MonoBehaviour
         EnsureStandardTransform();
     }
 
-    private static void ClearPersistentListeners(UnityEngine.Events.UnityEvent evt)
-    {
-        if (evt == null) return;
-        int count = evt.GetPersistentEventCount();
-        for (int i = 0; i < count; i++)
-        {
-            evt.SetPersistentListenerState(i, UnityEngine.Events.UnityEventCallState.Off);
-        }
-    }
-
-    public void EnsureDropShadow()
-    {
-        if (backgroundImage == null) backgroundImage = GetComponent<Image>();
-        if (backgroundImage == null) return;
-
-        Shadow shadow = backgroundImage.GetComponent<Shadow>();
-        if (shadow == null)
-        {
-            shadow = backgroundImage.gameObject.AddComponent<Shadow>();
-        }
-        shadow.effectColor = new Color(0f, 0f, 0f, 0.45f);
-        shadow.effectDistance = new Vector2(10f, -12f);
-        shadow.useGraphicAlpha = true;
-    }
-
     public void EnsureStandardTransform()
     {
         RectTransform rt = GetComponent<RectTransform>();
@@ -132,8 +101,8 @@ public class QuestTabUI : MonoBehaviour
         rt.anchorMax = new Vector2(0.5f, 0.5f);
         rt.pivot = new Vector2(0.5f, 0.5f);
         rt.sizeDelta = new Vector2(1197.1f, 566.82f);
-        rt.localScale = new Vector3(0.6356795f * factor, 0.6666441f * factor, 0.9768732f * factor);
-        rt.anchoredPosition = new Vector2(0.45938f * factor, 0f);
+        rt.localScale = new Vector3(0.63567f * factor, 0.66664f * factor, 0.97687f * factor);
+        rt.anchoredPosition = new Vector2(0.45939f * factor, 7f * factor);
     }
 
     private float ComputeParentCanvasScaleFactor()
@@ -195,125 +164,15 @@ public class QuestTabUI : MonoBehaviour
         }
     }
 
-    public void EnsureStandardPageIndicator()
-    {
-        Transform rightPanel = transform.Find("RightPanel");
-        if (rightPanel == null && journalPageImage != null)
-        {
-            rightPanel = journalPageImage.transform.parent;
-        }
-        if (rightPanel == null) return;
-
-        if (pageStatusBg == null)
-        {
-            Transform pillTr = rightPanel.Find("PageStatusPill");
-            if (pillTr != null) pageStatusBg = pillTr.GetComponent<Image>();
-        }
-
-        if (pageStatusBg != null)
-        {
-            if (!pageStatusBg.gameObject.activeSelf) pageStatusBg.gameObject.SetActive(true);
-            pageStatusBg.enabled = true;
-            pageStatusBg.color = Color.white;
-            pageStatusBg.raycastTarget = false;
-
-            RectTransform pillRt = pageStatusBg.rectTransform;
-            if (pillRt != null)
-            {
-                pillRt.anchorMin = new Vector2(0.5f, 0.5f);
-                pillRt.anchorMax = new Vector2(0.5f, 0.5f);
-                pillRt.pivot = new Vector2(0.5f, 0.5f);
-                pillRt.anchoredPosition = new Vector2(-40f, -141.46f);
-                pillRt.sizeDelta = new Vector2(88f, 24f);
-                pillRt.localScale = Vector3.one;
-            }
-        }
-
-        if (pageNumberText == null)
-        {
-            Transform pageTextTr = rightPanel.Find("PageNumberText");
-            if (pageTextTr != null)
-            {
-                pageNumberText = pageTextTr.GetComponent<TMPro.TextMeshProUGUI>();
-            }
-        }
-
-        if (pageNumberText == null)
-        {
-            GameObject pageGo = new GameObject("PageNumberText", typeof(RectTransform), typeof(CanvasRenderer), typeof(TMPro.TextMeshProUGUI));
-            pageGo.layer = rightPanel.gameObject.layer;
-            pageGo.transform.SetParent(rightPanel, false);
-            pageNumberText = pageGo.GetComponent<TMPro.TextMeshProUGUI>();
-
-            TMPro.TextMeshProUGUI fontRef = progressPercentageText != null
-                ? progressPercentageText
-                : (ongoingQuestText != null ? ongoingQuestText : trashStatusText);
-            if (fontRef != null)
-            {
-                if (fontRef.font != null) pageNumberText.font = fontRef.font;
-                if (fontRef.fontSharedMaterial != null) pageNumberText.fontSharedMaterial = fontRef.fontSharedMaterial;
-            }
-            pageNumberText.text = "Page 1";
-        }
-
-        if (pageNumberText != null)
-        {
-            if (!pageNumberText.gameObject.activeSelf) pageNumberText.gameObject.SetActive(true);
-            pageNumberText.enabled = true;
-
-            if (pageStatusBg != null && pageNumberText.transform.parent == pageStatusBg.transform.parent)
-            {
-                int pillIndex = pageStatusBg.transform.GetSiblingIndex();
-                if (pageNumberText.transform.GetSiblingIndex() <= pillIndex)
-                {
-                    pageNumberText.transform.SetSiblingIndex(pillIndex + 1);
-                }
-            }
-
-            RectTransform textRt = pageNumberText.rectTransform;
-            if (textRt != null)
-            {
-                textRt.anchorMin = new Vector2(0.5f, 0.5f);
-                textRt.anchorMax = new Vector2(0.5f, 0.5f);
-                textRt.pivot = new Vector2(0.5f, 0.5f);
-                textRt.anchoredPosition = new Vector2(-40f, -141.46f);
-                textRt.sizeDelta = new Vector2(84f, 22f);
-                textRt.localScale = Vector3.one;
-            }
-
-            pageNumberText.color = Color.white;
-            pageNumberText.fontStyle = TMPro.FontStyles.Bold;
-            pageNumberText.alignment = TMPro.TextAlignmentOptions.Center;
-            pageNumberText.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
-            pageNumberText.overflowMode = TMPro.TextOverflowModes.Overflow;
-            pageNumberText.enableAutoSizing = true;
-            pageNumberText.fontSizeMin = 10f;
-            pageNumberText.fontSizeMax = 13.5f;
-            pageNumberText.fontSize = 13f;
-            pageNumberText.margin = Vector4.zero;
-            pageNumberText.raycastTarget = false;
-
-            if (string.IsNullOrWhiteSpace(pageNumberText.text))
-            {
-                pageNumberText.text = "Page 1";
-            }
-        }
-    }
-
     public void RegisterToJournalManager()
     {
         EnsureCanvasSortingOrder();
-        EnsureStandardPageIndicator();
         EnsureSpecialAwardsInCollectibles();
 
         QuestJournalManager manager = QuestJournalManager.Instance;
         if (manager == null)
         {
-            manager = FindFirstObjectByType<QuestJournalManager>(FindObjectsInactive.Include);
-            if (manager != null && !manager.gameObject.activeInHierarchy)
-            {
-                manager.gameObject.SetActive(true);
-            }
+            manager = FindFirstObjectByType<QuestJournalManager>();
         }
 
         if (manager != null)
@@ -343,28 +202,24 @@ public class QuestTabUI : MonoBehaviour
             if (nextPageButton != null) manager.btnNextPage = nextPageButton;
             if (closeButton != null) manager.btnCloseJournal = closeButton;
 
-            // Sambungkan button OnClick (matikan persistent scene listeners lama agar tidak double/stale)
+            // Sambungkan button OnClick
             if (closeButton != null)
             {
-                ClearPersistentListeners(closeButton.onClick);
                 closeButton.onClick.RemoveListener(manager.CloseJournal);
                 closeButton.onClick.AddListener(manager.CloseJournal);
             }
             if (prevPageButton != null)
             {
-                ClearPersistentListeners(prevPageButton.onClick);
                 prevPageButton.onClick.RemoveListener(manager.PrevPage);
                 prevPageButton.onClick.AddListener(manager.PrevPage);
             }
             if (nextPageButton != null)
             {
-                ClearPersistentListeners(nextPageButton.onClick);
                 nextPageButton.onClick.RemoveListener(manager.NextPage);
                 nextPageButton.onClick.AddListener(manager.NextPage);
             }
             if (tabSwitchButton != null)
             {
-                ClearPersistentListeners(tabSwitchButton.onClick);
                 tabSwitchButton.onClick.RemoveListener(manager.ToggleQuestTab);
                 tabSwitchButton.onClick.AddListener(manager.ToggleQuestTab);
             }

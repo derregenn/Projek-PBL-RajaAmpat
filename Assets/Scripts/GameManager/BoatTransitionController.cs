@@ -135,23 +135,11 @@ public class BoatTransitionController : MonoBehaviour
         }
     }
 
-    public static bool DebugForceNextBoatTrivia = false;
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetDebugForceFlag()
-    {
-        DebugForceNextBoatTrivia = false;
-    }
-
     private void LoadIslandDataAndStart()
     {
-        if (DebugForceNextBoatTrivia)
+        if (HasCompletedBoatTriviaOrVisited(currentTarget))
         {
-            DebugForceNextBoatTrivia = false;
-        }
-        else if (HasCompletedBoatTriviaOrVisited(currentTarget))
-        {
-            Debug.Log($"[BoatTransition] Target '{currentTarget}' sudah pernah melewati boat trivia / pulau sudah selesai / mode Free Roam aktif. Langsung menuju pulau.");
+            Debug.Log($"[BoatTransition] Target '{currentTarget}' sudah pernah melewati boat trivia / sudah selesai. Langsung menuju pulau.");
             FinishTransition();
             return;
         }
@@ -203,21 +191,24 @@ public class BoatTransitionController : MonoBehaviour
     }
 
     /// <summary>
-    /// Mengecek apakah cutscene boat trivia untuk pulau tujuan sudah pernah diselesaikan,
-    /// pulau sudah selesai/award terbuka, atau mode Free Roam sudah aktif.
+    /// Mengecek apakah cutscene boat trivia untuk pulau tujuan sudah pernah dimainkan atau pulaunya sudah selesai.
     /// </summary>
     public static bool HasCompletedBoatTriviaOrVisited(string targetSceneOrIsland)
     {
         if (string.IsNullOrWhiteSpace(targetSceneOrIsland)) return false;
 
-        if (PlayerPrefs.GetInt("GTM_FreeRoamMode", 0) == 1 ||
-            (GlobalTrashManager.Instance != null && GlobalTrashManager.Instance.IsFreeRoamMode) ||
-            FreeRoamManager.IsFreeRoamUnlocked())
+        if (PlayerPrefs.GetInt("GameCompleted", 0) == 1)
         {
             return true;
         }
 
         FindTargetSceneBuildIndex(targetSceneOrIsland, out string resolvedSceneName);
+
+        if (PlayerPrefs.GetInt("Visited_" + targetSceneOrIsland, 0) == 1 ||
+            (!string.IsNullOrEmpty(resolvedSceneName) && PlayerPrefs.GetInt("Visited_" + resolvedSceneName, 0) == 1))
+        {
+            return true;
+        }
 
         IslandName? island = QuestJournalManager.GetIslandFromSceneName(
             !string.IsNullOrEmpty(resolvedSceneName) ? resolvedSceneName : targetSceneOrIsland);
@@ -239,11 +230,8 @@ public class BoatTransitionController : MonoBehaviour
                 return true;
             }
 
-            if (QuestJournalManager.IsIslandCompletedPersistent(island.Value) ||
-                QuestJournalManager.IsPrerequisiteIslandCompleted(island.Value))
+            if (QuestJournalManager.IsIslandCompletedPersistent(island.Value))
             {
-                PlayerPrefs.SetInt("BoatTriviaDone_" + island.Value.ToString(), 1);
-                PlayerPrefs.Save();
                 return true;
             }
         }

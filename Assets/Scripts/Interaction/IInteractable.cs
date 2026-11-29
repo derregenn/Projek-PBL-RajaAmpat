@@ -21,13 +21,12 @@ public static class InteractionInputLock
     public static bool IsInfographicOpen => InfographicUI.IsAnyInfographicOpen;
     public static bool IsTriviaActive => TriviaQuizUI.IsAnyQuizActive;
     public static bool IsWorldMapOpen => NPCMapTrigger.IsAnyMapOpen;
-    public static bool IsCutscenePlaying => CutsceneTransitionManager.IsCutsceneActive;
 
     public static bool IsAnyModalBlockingWorldInteract =>
-        IsDialogueActive || IsTriviaActive || IsInfographicOpen || IsWorldMapOpen || IsCutscenePlaying;
+        IsDialogueActive || IsTriviaActive || IsInfographicOpen || IsWorldMapOpen;
 
     public static bool IsAnyOverlayBlockingDialogue =>
-        IsSignboardOpen || IsInfographicOpen || IsTriviaActive || IsWorldMapOpen || IsCutscenePlaying;
+        IsSignboardOpen || IsInfographicOpen || IsTriviaActive || IsWorldMapOpen;
 
     public static void ConsumeInteractKeyThisFrame()
     {
