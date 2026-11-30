@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Tools Debug & Verification untuk Alpha Testing.
-/// Tekan tombol F1 (atau klik tombol kecil di kiri atas layar) untuk membuka panel debug in-game.
+/// Tekan tombol F1 untuk membuka atau menutup panel debug in-game.
 /// Memungkinkan ubah stage, selesaikan quest/pulau, buka Pulau Gag (85%),
 /// buka World Map, unfreeze player/kamera, fast teleport, dan reset save data.
 /// </summary>
@@ -130,12 +130,6 @@ public class GameplayDebugManager : MonoBehaviour
 
         GUI.backgroundColor = Color.white;
         GUI.contentColor = Color.white;
-
-        // Kiri atas agar tidak bertabrakan dengan tombol HUD PAUSE/JOURNAL di kanan atas
-        if (GUI.Button(new Rect(12, 12, 110, 28), showDebugWindow ? "Close [F1]" : "Debug [F1]"))
-        {
-            showDebugWindow = !showDebugWindow;
-        }
 
         if (!showDebugWindow) return;
 

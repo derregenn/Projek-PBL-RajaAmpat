@@ -165,7 +165,7 @@ public class WaisaiLandSceneManager : MonoBehaviour
 
         if (tourGuideTrivia != null)
         {
-            tourGuideTrivia.SetActive(stage >= 1);
+            tourGuideTrivia.SetActive(stage >= 1 && stage < 3);
         }
 
         if (showIntro && QuestController.Instance != null && !QuestController.Instance.HasActiveQuest())

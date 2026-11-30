@@ -6812,6 +6812,7 @@ MonoBehaviour:
   collectibleUIText: {fileID: 0}
   trashCollectedPopupUI: {fileID: 1585873542}
   popupFadeInDuration: 0.25
+  popupDisplayDuration: 1.5
   popupFadeOutDuration: 1.5
   customPrompt: 
   onCollected:
@@ -10973,12 +10974,16 @@ PrefabInstance:
       objectReference: {fileID: 8300000, guid: ebb12b6d7bdf4654f9ec515bea256cd6, type: 3}
     - target: {fileID: 6393122351999611172, guid: d9eef132e72927948852f0a723f816bb, type: 3}
       propertyPath: moveSpeed
-      value: 1.6
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 6393122351999611172, guid: d9eef132e72927948852f0a723f816bb, type: 3}
       propertyPath: audioSource
       value: 
       objectReference: {fileID: 1993966911}
+    - target: {fileID: 6393122351999611172, guid: d9eef132e72927948852f0a723f816bb, type: 3}
+      propertyPath: isMovementLocked
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6393122351999611172, guid: d9eef132e72927948852f0a723f816bb, type: 3}
       propertyPath: surfaceAudioList.Array.size
       value: 2
@@ -18476,6 +18481,7 @@ MonoBehaviour:
   collectibleUIText: {fileID: 0}
   trashCollectedPopupUI: {fileID: 1585873542}
   popupFadeInDuration: 0.25
+  popupDisplayDuration: 1.5
   popupFadeOutDuration: 1.5
   customPrompt: 
   onCollected:
