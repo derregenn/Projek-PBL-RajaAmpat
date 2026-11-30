@@ -5267,6 +5267,14 @@ PrefabInstance:
       propertyPath: movementVolume
       value: 0.5
       objectReference: {fileID: 0}
+    - target: {fileID: 6393122351999611172, guid: d9eef132e72927948852f0a723f816bb, type: 3}
+      propertyPath: surfaceAudioList.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6393122351999611172, guid: d9eef132e72927948852f0a723f816bb, type: 3}
+      propertyPath: surfaceAudioList.Array.data[0].runClip
+      value: 
+      objectReference: {fileID: 8300000, guid: bc9efcb72a82008409a5d5d7c1bbaa6a, type: 3}
     - target: {fileID: 6555353196635145263, guid: d9eef132e72927948852f0a723f816bb, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -7596,6 +7604,7 @@ GameObject:
   - component: {fileID: 1014502988}
   - component: {fileID: 1014502990}
   - component: {fileID: 1014502989}
+  - component: {fileID: 1014502991}
   m_Layer: 0
   m_Name: Surface_Waisai_Midground_V2_0
   m_TagString: Untagged
@@ -7725,6 +7734,19 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &1014502991
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1014502987}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6df3f8c4aaecdf47810e2ca41adaef1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SurfaceType
+  surfaceKind: 0
 --- !u!1 &1057765663
 GameObject:
   m_ObjectHideFlags: 0

@@ -2620,6 +2620,7 @@ GameObject:
   - component: {fileID: 577848679}
   - component: {fileID: 577848678}
   - component: {fileID: 577848677}
+  - component: {fileID: 577848680}
   m_Layer: 0
   m_Name: Surface_Airstrip_0
   m_TagString: Untagged
@@ -2755,6 +2756,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1631488355}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &577848680
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 577848676}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6df3f8c4aaecdf47810e2ca41adaef1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SurfaceType
+  surfaceKind: 2
 --- !u!1 &627569139
 GameObject:
   m_ObjectHideFlags: 0
@@ -4180,6 +4194,18 @@ PrefabInstance:
     - target: {fileID: 6393122351999611172, guid: d9eef132e72927948852f0a723f816bb, type: 3}
       propertyPath: movementVolume
       value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6393122351999611172, guid: d9eef132e72927948852f0a723f816bb, type: 3}
+      propertyPath: surfaceAudioList.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6393122351999611172, guid: d9eef132e72927948852f0a723f816bb, type: 3}
+      propertyPath: surfaceAudioList.Array.data[0].runClip
+      value: 
+      objectReference: {fileID: 8300000, guid: ebb12b6d7bdf4654f9ec515bea256cd6, type: 3}
+    - target: {fileID: 6393122351999611172, guid: d9eef132e72927948852f0a723f816bb, type: 3}
+      propertyPath: surfaceAudioList.Array.data[0].surfaceKind
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 6555353196635145263, guid: d9eef132e72927948852f0a723f816bb, type: 3}
       propertyPath: m_IsActive
