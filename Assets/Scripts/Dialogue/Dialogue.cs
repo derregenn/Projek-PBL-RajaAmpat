@@ -830,7 +830,7 @@ public class Dialogue : MonoBehaviour
             textObj.fontSize = 18f;
             textObj.fontSizeMin = 14f;
             textObj.fontSizeMax = 18f;
-            textObj.enableWordWrapping = true;
+            textObj.textWrappingMode = TextWrappingModes.Normal;
             textObj.alignment = TextAlignmentOptions.Center;
             textObj.fontStyle = FontStyles.Normal;
         }

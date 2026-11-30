@@ -35,7 +35,6 @@ public class IslandSceneTransition : MonoBehaviour, IInteractable
     private Collider2D triggerCollider;
     private bool isTransitioning = false;
     private bool playerInRange = false;
-    private bool hasPromptOverrideText = false;
     private TMP_Text promptLabel;
     private string cachedDefaultPromptLabel = "";
 
@@ -348,9 +347,13 @@ public class IslandSceneTransition : MonoBehaviour, IInteractable
 
         // Tunggu input Left Click untuk langsung melanjutkan dari cutscene Epilog_Airstrip
         int epilogStartFrame = Time.frameCount;
+        float epilogDisplayElapsed = 0f;
         while (true)
         {
-            if (Time.frameCount > epilogStartFrame && Input.GetMouseButtonDown(0))
+            epilogDisplayElapsed += Time.unscaledDeltaTime;
+            if (epilogDisplayElapsed >= Mathf.Max(0f, epilogMinDisplayDuration)
+                && Time.frameCount > epilogStartFrame
+                && Input.GetMouseButtonDown(0))
             {
                 break;
             }

@@ -81,7 +81,7 @@ public class NPCTourGuide : MonoBehaviour
     private void OnQuizSuccess()
     {
         isQuizFinished = true;
-        Debug.Log("[Friwen] Kuis Trivia Berhasil!");
+        Debug.Log($"[{tourGuideName}] Kuis Trivia Berhasil!");
 
         if (QuestController.Instance != null && !string.IsNullOrEmpty(objectiveID))
         {
@@ -110,7 +110,7 @@ public class NPCTourGuide : MonoBehaviour
         if (questGiver != null)
         {
             questGiver.GiveQuest();
-            Debug.Log("[Friwen] Quest Foto Pasir Timbul Diberikan!");
+            Debug.Log($"[{tourGuideName}] Quest Foto Pasir Timbul Diberikan!");
         }
     }
 }

@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 /// </summary>
 public class GameplayDebugManager : MonoBehaviour
 {
-    private const bool DebugMenuEnabled = true; // Set false untuk menonaktifkan menu debug di build final
+    private static readonly bool DebugMenuEnabled = true; // Set false untuk menonaktifkan menu debug di build final
 
     private static GameplayDebugManager _instance;
     public static GameplayDebugManager Instance

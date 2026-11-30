@@ -174,9 +174,11 @@ public class ProceduralRoundedRect : MaskableGraphic
         vh.AddTriangle(baseIdx + 2, baseIdx + 3, baseIdx);
     }
 
-    protected new void OnValidate()
+#if UNITY_EDITOR
+    protected override void OnValidate()
     {
         base.OnValidate();
         SetVerticesDirty();
     }
+#endif
 }
