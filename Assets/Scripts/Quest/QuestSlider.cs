@@ -26,6 +26,7 @@ public class QuestSlider : MonoBehaviour
 
     [Header("Normalisasi Skala & Posisi")]
     [SerializeField] private bool normalizeTrackerLayout = true;
+    [SerializeField] private bool keepVisibleUntilCleared = true;
 
     private Coroutine slideCoroutine;
 
@@ -194,24 +195,55 @@ public class QuestSlider : MonoBehaviour
         }
         panelRect.anchoredPosition = visiblePosition;
 
+        // Objective tracker tetap terlihat selama masih ada objective yang belum tercapai
+        if (keepVisibleUntilCleared)
+        {
+            slideCoroutine = null;
+            yield break;
+        }
+
         // 2. DIAM DI LAYAR
         yield return new WaitForSeconds(displayDuration);
 
         // 3. SLIDE OUT (Keluar layar)
+        yield return SlideOutRoutine();
+    }
+
+    public void HideQuestPopup()
+    {
+        if (panelRect == null) panelRect = GetComponent<RectTransform>();
+        if (panelRect == null) return;
+
+        EnsureStandardTrackerLayout();
+        if (slideCoroutine != null) StopCoroutine(slideCoroutine);
+
+        if (!isActiveAndEnabled)
+        {
+            panelRect.anchoredPosition = hiddenPosition;
+            slideCoroutine = null;
+            return;
+        }
+
+        slideCoroutine = StartCoroutine(SlideOutRoutine());
+    }
+
+    private IEnumerator SlideOutRoutine()
+    {
         PlaySfx(slideOutSfx);
-        time = 0;
-        startPos = panelRect.anchoredPosition;
+        float time = 0f;
+        Vector2 startPos = panelRect.anchoredPosition;
 
         while (time < slideDuration)
         {
             time += Time.deltaTime;
-            float t = time / slideDuration;
+            float t = time / Mathf.Max(0.01f, slideDuration);
             t = t * t * (3f - 2f * t);
 
             panelRect.anchoredPosition = Vector2.Lerp(startPos, hiddenPosition, t);
             yield return null;
         }
         panelRect.anchoredPosition = hiddenPosition;
+        slideCoroutine = null;
     }
 
     private void PlaySfx(AudioClip clip)

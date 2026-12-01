@@ -687,6 +687,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AudioManager
   bgmSource: {fileID: 2801731490644397447}
   defaultBGM: {fileID: 8300000, guid: b7677443014887241ab625c2d3220faf, type: 3}
+  bgmVolume: 1
+  audioLayers: []
+  speakerOnSprite: {fileID: -5527343743723317587, guid: 227f72352b5a66d40a6a8c2154d2b4f2, type: 3}
+  speakerMuteSprite: {fileID: 3016121451036282721, guid: e97c0a00e0eb2734b928c1822683279d, type: 3}
 --- !u!1 &1146817082154114873
 GameObject:
   m_ObjectHideFlags: 0
@@ -1640,7 +1644,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -6203600715009920666, guid: c95d2fb371264d145914492d0c0b4247, type: 3}
+  m_Sprite: {fileID: -1955448553306655712, guid: 017cd03950371834ca6057a0dd6dff18, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1762,8 +1766,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 615.2501, y: -189.50592}
-  m_SizeDelta: {x: 52.0736, y: 70.3704}
+  m_AnchoredPosition: {x: 640, y: -189.5}
+  m_SizeDelta: {x: 82, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4403938510858921945
 CanvasRenderer:
@@ -1794,8 +1798,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_Sprite: {fileID: -5527343743723317587, guid: 227f72352b5a66d40a6a8c2154d2b4f2, type: 3}
-  m_Type: 1
-  m_PreserveAspect: 0
+  m_Type: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1

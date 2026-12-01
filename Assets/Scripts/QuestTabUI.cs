@@ -51,8 +51,8 @@ public class QuestTabUI : MonoBehaviour
     public TMPro.TextMeshProUGUI trashStatusText;
 
     [Header("Canvas Sorting")]
-    [Tooltip("Sorting order to ensure QuestTabUI renders above Canvas_HUD (order 0)")]
-    public int journalSortingOrder = 30;
+    [Tooltip("Sorting order to ensure QuestTabUI renders above Canvas_HUD (order 50)")]
+    public int journalSortingOrder = 100;
 
     private void Awake()
     {
@@ -186,7 +186,7 @@ public class QuestTabUI : MonoBehaviour
             canvas = gameObject.AddComponent<Canvas>();
         }
         canvas.overrideSorting = true;
-        canvas.sortingOrder = journalSortingOrder;
+        canvas.sortingOrder = Mathf.Max(journalSortingOrder, 100);
 
         GraphicRaycaster raycaster = GetComponent<GraphicRaycaster>();
         if (raycaster == null)

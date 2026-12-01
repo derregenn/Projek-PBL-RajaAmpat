@@ -140,6 +140,15 @@ public class PauseManager : MonoBehaviour
         Canvas canvas = target.GetComponentInParent<Canvas>(true);
         if (canvas != null && canvas.name.Contains("Canvas_Pause"))
         {
+            canvas.overrideSorting = true;
+            canvas.sortingOrder = 200;
+            UnityEngine.UI.GraphicRaycaster raycaster = canvas.GetComponent<UnityEngine.UI.GraphicRaycaster>();
+            if (raycaster == null)
+            {
+                raycaster = canvas.gameObject.AddComponent<UnityEngine.UI.GraphicRaycaster>();
+            }
+            raycaster.enabled = true;
+
             UnityEngine.UI.CanvasScaler scaler = canvas.GetComponent<UnityEngine.UI.CanvasScaler>();
             if (scaler != null)
             {

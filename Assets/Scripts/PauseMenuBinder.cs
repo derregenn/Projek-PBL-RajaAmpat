@@ -4,19 +4,47 @@ using UnityEngine.SceneManagement;
 
 public class PauseMenuBinder : MonoBehaviour
 {
+    private Image muteButtonImage;
+    private Sprite defaultSpeakerOnSprite;
+    private Sprite cachedSpeakerMuteSprite;
+
     private void Awake()
     {
         BindButtons();
+        RefreshMuteButtonIcon();
     }
 
     private void Start()
     {
         BindButtons();
+        RefreshMuteButtonIcon();
     }
 
     private void OnEnable()
     {
+        AudioManager.OnMuteStateChanged += HandleMuteStateChanged;
         BindButtons();
+        RefreshMuteButtonIcon();
+    }
+
+    private void OnDisable()
+    {
+        AudioManager.OnMuteStateChanged -= HandleMuteStateChanged;
+    }
+
+    private void HandleMuteStateChanged(bool muted)
+    {
+        RefreshMuteButtonIcon();
+    }
+
+    private static void DisablePersistentListeners(Button btn)
+    {
+        if (btn == null) return;
+        int persistentCount = btn.onClick.GetPersistentEventCount();
+        for (int i = 0; i < persistentCount; i++)
+        {
+            btn.onClick.SetPersistentListenerState(i, UnityEngine.Events.UnityEventCallState.Off);
+        }
     }
 
     public void BindButtons()
@@ -37,29 +65,98 @@ public class PauseMenuBinder : MonoBehaviour
 
         foreach (Button btn in buttons)
         {
+            if (btn == null) continue;
             string btnName = btn.gameObject.name.ToLower();
 
             if (btnName.Contains("resume"))
             {
+                DisablePersistentListeners(btn);
                 btn.onClick.RemoveListener(OnResumeClicked);
                 btn.onClick.AddListener(OnResumeClicked);
             }
             else if (btnName.Contains("mainmenu") || btnName.Contains("menu"))
             {
+                DisablePersistentListeners(btn);
                 btn.onClick.RemoveListener(OnMainMenuClicked);
                 btn.onClick.AddListener(OnMainMenuClicked);
             }
             else if (btnName.Contains("save"))
             {
+                DisablePersistentListeners(btn);
                 btn.onClick.RemoveListener(OnSaveClicked);
                 btn.onClick.AddListener(OnSaveClicked);
             }
-            else if (btnName.Contains("audio") || btnName.Contains("sound"))
+            else if (btnName.Contains("audio") || btnName.Contains("sound") || btnName.Contains("mute"))
             {
+                DisablePersistentListeners(btn);
                 btn.onClick.RemoveListener(OnToggleAudioClicked);
                 btn.onClick.AddListener(OnToggleAudioClicked);
+
+                Image img = btn.GetComponent<Image>() ?? btn.GetComponentInChildren<Image>(true);
+                if (img != null)
+                {
+                    muteButtonImage = img;
+                    if (defaultSpeakerOnSprite == null && img.sprite != null &&
+                        img.sprite.name.IndexOf("mute", System.StringComparison.OrdinalIgnoreCase) < 0)
+                    {
+                        defaultSpeakerOnSprite = img.sprite;
+                    }
+                }
             }
         }
+
+        RefreshMuteButtonIcon();
+    }
+
+    public void RefreshMuteButtonIcon()
+    {
+        if (muteButtonImage == null) return;
+
+        bool isMuted = AudioManager.Instance != null ? AudioManager.Instance.IsMuted : AudioManager.IsAudioMuted;
+        ResolveSpeakerSprites(out Sprite onSprite, out Sprite muteSprite);
+
+        Sprite targetSprite = isMuted ? muteSprite : onSprite;
+        if (targetSprite != null)
+        {
+            muteButtonImage.sprite = targetSprite;
+            muteButtonImage.type = Image.Type.Simple;
+            muteButtonImage.preserveAspect = true;
+        }
+    }
+
+    private void ResolveSpeakerSprites(out Sprite onSprite, out Sprite muteSprite)
+    {
+        onSprite = defaultSpeakerOnSprite;
+        muteSprite = cachedSpeakerMuteSprite;
+
+        if (AudioManager.Instance != null)
+        {
+            if (AudioManager.Instance.speakerOnSprite != null)
+                onSprite = AudioManager.Instance.speakerOnSprite;
+            if (AudioManager.Instance.speakerMuteSprite != null)
+                muteSprite = AudioManager.Instance.speakerMuteSprite;
+        }
+
+        if (onSprite == null || muteSprite == null)
+        {
+            Sprite[] loadedSprites = Resources.FindObjectsOfTypeAll<Sprite>();
+            for (int i = 0; i < loadedSprites.Length; i++)
+            {
+                Sprite s = loadedSprites[i];
+                if (s == null) continue;
+                if (onSprite == null && s.name.IndexOf("speaker on", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    onSprite = s;
+                }
+                else if (muteSprite == null && s.name.IndexOf("speaker mute", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    muteSprite = s;
+                }
+            }
+        }
+
+        if (defaultSpeakerOnSprite == null && onSprite != null) defaultSpeakerOnSprite = onSprite;
+        if (cachedSpeakerMuteSprite == null && muteSprite != null) cachedSpeakerMuteSprite = muteSprite;
     }
 
     public void OnResumeClicked()
@@ -115,5 +212,10 @@ public class PauseMenuBinder : MonoBehaviour
         {
             AudioManager.Instance.ToggleAudio();
         }
+        else
+        {
+            AudioListener.volume = AudioListener.volume > 0.01f ? 0f : 1f;
+        }
+        RefreshMuteButtonIcon();
     }
 }

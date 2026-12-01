@@ -39,6 +39,8 @@ public class ArborekLandSceneManager : MonoBehaviour
     [Header("Referensi Tour Guide & Area Foto Sasi (Stage 6)")]
     [SerializeField] private GameObject tourGuide;
     [SerializeField] private GameObject areaFotoSasi;
+    [SerializeField] private GameObject titikSasi1;
+    [SerializeField] private GameObject titikSasi2;
 
     private void Awake()
     {
@@ -65,7 +67,7 @@ public class ArborekLandSceneManager : MonoBehaviour
         if (npcArborek2 == null) npcArborek2 = GameObject.Find("NPC_Arborek 2  ");
         if (npcArborek3 == null) npcArborek3 = GameObject.Find("NPC_Arborek 3");
 
-        if (tourGuide == null || areaFotoSasi == null)
+        if (tourGuide == null || areaFotoSasi == null || titikSasi1 == null || titikSasi2 == null)
         {
             GameObject[] allObjs = FindObjectsByType<GameObject>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             for (int i = 0; i < allObjs.Length; i++)
@@ -73,6 +75,8 @@ public class ArborekLandSceneManager : MonoBehaviour
                 if (allObjs[i] == null) continue;
                 if (tourGuide == null && allObjs[i].name == "TourGuide") tourGuide = allObjs[i];
                 else if (areaFotoSasi == null && allObjs[i].name == "AreaFoto_Sasi") areaFotoSasi = allObjs[i];
+                else if (titikSasi1 == null && allObjs[i].name == "TitikSasi_1") titikSasi1 = allObjs[i];
+                else if (titikSasi2 == null && allObjs[i].name == "TitikSasi_2") titikSasi2 = allObjs[i];
             }
         }
     }
@@ -110,13 +114,19 @@ public class ArborekLandSceneManager : MonoBehaviour
 
         Debug.Log($"<color=cyan>[ArborekLandSceneManager] Refresh State Arborek. Stage Aktif: {stage}</color>");
 
-        // Stage 0 - 1: Cari dan serahkan kotak umpan.
+        // Stage 0 - 1: Cari dan serahkan kotak umpan (pastikan Awal & TerimaUmpan tidak pernah nyala bareng).
+        bool isTerimaUmpanActive = tetuaAdatTerimaUmpan != null && tetuaAdatTerimaUmpan.activeSelf;
         if (tetuaAdatAwal != null)
         {
-            tetuaAdatAwal.SetActive(stage == 0 || stage == 1);
+            tetuaAdatAwal.SetActive(stage == 0 || (stage == 1 && !isTerimaUmpanActive));
         }
 
-        // Stage 2: Cari dan serahkan Kerang Terompet; Tetua menunggu di posisi awal/terima karang.
+        if (tetuaAdatTerimaUmpan != null && stage != 1)
+        {
+            tetuaAdatTerimaUmpan.SetActive(false);
+        }
+
+        // Stage 2: Serahkan Kerang Terompet ke Tetua Adat.
         if (tetuaAdatTerimaKarang != null)
         {
             tetuaAdatTerimaKarang.SetActive(stage == 2);
@@ -126,23 +136,42 @@ public class ArborekLandSceneManager : MonoBehaviour
         if (tetuaAdatSasiBefore != null)
         {
             tetuaAdatSasiBefore.SetActive(stage == 3);
+            if (stage == 3)
+            {
+                Dialogue sasiBeforeDlg = tetuaAdatSasiBefore.GetComponentInChildren<Dialogue>(true);
+                bool sasiQuestStarted = QuestController.Instance != null && QuestController.Instance.IsQuestActive("03_Arborek");
+                bool sasiQuestDone = QuestJournalManager.HasCompletedQuestIDPersistent("03_Arborek");
+                if (!sasiQuestDone && (sasiQuestStarted || (sasiBeforeDlg != null && sasiBeforeDlg.IsPostQuestLoop)))
+                {
+                    if (titikSasi1 != null && !titikSasi1.activeSelf) titikSasi1.SetActive(true);
+                    if (titikSasi2 != null && !titikSasi2.activeSelf) titikSasi2.SetActive(true);
+                }
+            }
         }
 
-        // Stage 4: Sasi After selesai dipasang, bicara dengan Tetua Adat.
+        if (stage >= 4 && stage < 7)
+        {
+            ActivateCompletedSasiVisuals(titikSasi1);
+            ActivateCompletedSasiVisuals(titikSasi2);
+        }
+
+        // Stage 4: Sasi After selesai dipasang, bicara dengan Tetua Adat di depan Gapura.
         if (tetuaAdatSasiAfter != null)
         {
             tetuaAdatSasiAfter.SetActive(stage == 4);
         }
 
-        // Stage 5: Tetua Adat Fotografi & Trivia. Stage 6: Tetua tetap terlihat pasif bersama Tour Guide.
+        // Stage 5: Tetua Adat Fotografi & Trivia. Stage 6: Tetua tetap terlihat pasif bersama Tour Guide. Stage >= 7: Tetua tetap di depan Gapura dengan Dialog Loop.
         if (tetuaAdatFotografi != null)
         {
-            bool showFotoTetua = (stage == 5 || stage == 6);
+            bool showFotoTetua = (stage >= 5);
             tetuaAdatFotografi.SetActive(showFotoTetua);
             if (stage == 5)
             {
                 Collider2D col = tetuaAdatFotografi.GetComponent<Collider2D>();
                 if (col != null) col.enabled = true;
+                NPCTourGuide quizGuide = tetuaAdatFotografi.GetComponent<NPCTourGuide>();
+                if (quizGuide != null) quizGuide.enabled = true;
                 Dialogue dlg = tetuaAdatFotografi.GetComponentInChildren<Dialogue>(true);
                 if (dlg != null)
                 {
@@ -156,6 +185,19 @@ public class ArborekLandSceneManager : MonoBehaviour
                 if (col != null) col.enabled = false;
                 Dialogue dlg = tetuaAdatFotografi.GetComponentInChildren<Dialogue>();
                 if (dlg != null) dlg.enabled = false;
+            }
+            else if (stage >= 7)
+            {
+                Collider2D col = tetuaAdatFotografi.GetComponent<Collider2D>();
+                if (col != null) col.enabled = true;
+                NPCTourGuide quizGuide = tetuaAdatFotografi.GetComponent<NPCTourGuide>();
+                if (quizGuide != null) quizGuide.enabled = false;
+                Dialogue dlg = tetuaAdatFotografi.GetComponentInChildren<Dialogue>(true);
+                if (dlg != null)
+                {
+                    dlg.enabled = true;
+                    dlg.SwitchToLoopDialogue();
+                }
             }
         }
 
@@ -193,6 +235,23 @@ public class ArborekLandSceneManager : MonoBehaviour
             bool isUnlocked = stage >= 7 || QuestJournalManager.CanCompleteIslandOrOpenMap(IslandName.Arborek);
             npcLocked.SetActive(!isUnlocked);
             npcUnlocked.SetActive(isUnlocked);
+        }
+    }
+
+    private static void ActivateCompletedSasiVisuals(GameObject titikSasi)
+    {
+        if (titikSasi == null) return;
+        if (!titikSasi.activeSelf) titikSasi.SetActive(true);
+        Collider2D col = titikSasi.GetComponent<Collider2D>();
+        if (col != null) col.enabled = false;
+        SasiInteractable sasi = titikSasi.GetComponent<SasiInteractable>();
+        if (sasi != null) sasi.enabled = false;
+        foreach (Transform child in titikSasi.transform)
+        {
+            if (child != null && !child.gameObject.activeSelf)
+            {
+                child.gameObject.SetActive(true);
+            }
         }
     }
 

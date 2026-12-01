@@ -338,7 +338,7 @@ Transform:
   m_GameObject: {fileID: 76630039}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.2, y: -3.72, z: 0}
+  m_LocalPosition: {x: 0, y: -3.19, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -429,8 +429,8 @@ Transform:
   m_GameObject: {fileID: 79875403}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 5.11, y: -4.47, z: 0}
-  m_LocalScale: {x: 0.23772849, y: 0.23772849, z: 0.23772849}
+  m_LocalPosition: {x: 3.21, y: -4.25, z: 0}
+  m_LocalScale: {x: 0.25, y: 0.25, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1185722715}
@@ -638,7 +638,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 011ccf82e94beee4fb54fe48d985bd74, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ParallaxBackground
-  scrollSpeed: 2
+  scrollSpeed: 1.05
   manualWidth: 0
   targetCamera: {fileID: 1575786837}
   loopAtCameraBoundary: 1
@@ -752,7 +752,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 182984016}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 17, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -763,7 +763,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0.9}
+  m_AnchoredPosition: {x: 17, y: 0.9}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &182984018
@@ -778,12 +778,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 011ccf82e94beee4fb54fe48d985bd74, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ParallaxBackground
-  scrollSpeed: 1
+  scrollSpeed: 0.55
   manualWidth: 0
   targetCamera: {fileID: 1575786837}
   loopAtCameraBoundary: 1
   isSeamlessLoop: 1
-  seamOverlap: 0.02
+  mirrorSeamlessClone: 1
+  seamOverlap: 0.12
   extraPadding: 0.5
   randomYRange: 0.3
 --- !u!1 &252886753
@@ -834,7 +835,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 011ccf82e94beee4fb54fe48d985bd74, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ParallaxBackground
-  scrollSpeed: 2
+  scrollSpeed: 1.05
   manualWidth: 0
   targetCamera: {fileID: 1575786837}
   loopAtCameraBoundary: 1
@@ -1036,8 +1037,8 @@ Transform:
   m_GameObject: {fileID: 299534929}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.01, y: -7.05, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0, y: -7.11, z: 0}
+  m_LocalScale: {x: 1, y: 1.03, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1056791527}
@@ -1343,7 +1344,7 @@ Transform:
   m_GameObject: {fileID: 443085873}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 5.19, y: -4.26, z: 0}
+  m_LocalPosition: {x: 6.65, y: -4.35, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1647,8 +1648,8 @@ Transform:
   m_GameObject: {fileID: 494410498}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: -6.62, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0, y: -7.11, z: 0}
+  m_LocalScale: {x: 1, y: 1.03, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 182984017}
@@ -1952,7 +1953,7 @@ Transform:
   m_GameObject: {fileID: 777770442}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.2, y: -3.72, z: 0}
+  m_LocalPosition: {x: 0, y: -3.19, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2379,7 +2380,7 @@ Transform:
   m_GameObject: {fileID: 908711888}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.15, y: -3.72, z: 0}
+  m_LocalPosition: {x: 0, y: -3.19, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2470,8 +2471,8 @@ Transform:
   m_GameObject: {fileID: 947780685}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: -7.16, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0, y: -7.11, z: 0}
+  m_LocalScale: {x: 1, y: 1.03, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1185722715}
@@ -2560,7 +2561,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 991987988}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 17, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2571,7 +2572,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0.9}
+  m_AnchoredPosition: {x: 17, y: 0.9}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &991987990
@@ -2586,12 +2587,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 011ccf82e94beee4fb54fe48d985bd74, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ParallaxBackground
-  scrollSpeed: 1
+  scrollSpeed: 0.55
   manualWidth: 0
   targetCamera: {fileID: 1575786837}
   loopAtCameraBoundary: 1
   isSeamlessLoop: 1
-  seamOverlap: 0.02
+  mirrorSeamlessClone: 1
+  seamOverlap: 0.12
   extraPadding: 0.5
   randomYRange: 0.3
 --- !u!1001 &1008870063
@@ -2609,10 +2611,10 @@ PrefabInstance:
     - target: {fileID: 127073382651893474, guid: 083fb6e7ad59e8f4683078930b67dd15, type: 3}
       propertyPath: idleSprite
       value: 
-      objectReference: {fileID: 3832069379100271649, guid: 14830df1ac9fc9b45bc4ad458cd9eca6, type: 3}
+      objectReference: {fileID: 4658603622932732354, guid: 7de11915613d7de4192960ed66d8c8ec, type: 3}
     - target: {fileID: 127073382651893474, guid: 083fb6e7ad59e8f4683078930b67dd15, type: 3}
       propertyPath: npcLensSize
-      value: 3.6
+      value: 4.4
       objectReference: {fileID: 0}
     - target: {fileID: 127073382651893474, guid: 083fb6e7ad59e8f4683078930b67dd15, type: 3}
       propertyPath: InteractPrompt
@@ -2817,7 +2819,19 @@ PrefabInstance:
     - target: {fileID: 5073732478923337293, guid: 083fb6e7ad59e8f4683078930b67dd15, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 3832069379100271649, guid: 14830df1ac9fc9b45bc4ad458cd9eca6, type: 3}
+      objectReference: {fileID: 4658603622932732354, guid: 7de11915613d7de4192960ed66d8c8ec, type: 3}
+    - target: {fileID: 5073732478923337293, guid: 083fb6e7ad59e8f4683078930b67dd15, type: 3}
+      propertyPath: m_FlipX
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 127073382651893474, guid: 083fb6e7ad59e8f4683078930b67dd15, type: 3}
+      propertyPath: talkingSprite1
+      value: 
+      objectReference: {fileID: 347250365169215157, guid: 67e39db1b8c0d864fbe3ad79f5bc5f7e, type: 3}
+    - target: {fileID: 127073382651893474, guid: 083fb6e7ad59e8f4683078930b67dd15, type: 3}
+      propertyPath: talkingSprite2
+      value: 
+      objectReference: {fileID: 5007425876917199656, guid: 0923b46070936b84fa54a74ec7391f03, type: 3}
     - target: {fileID: 6012831804265023552, guid: 083fb6e7ad59e8f4683078930b67dd15, type: 3}
       propertyPath: m_Camera
       value: 
@@ -3058,7 +3072,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -1.11, y: -4.12, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.835, y: 0.835, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 326412525}
@@ -3112,7 +3126,7 @@ SpriteRenderer:
   m_SortingLayer: 8
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -7502516324235813177, guid: e23afeccc0204e8449a0738850497b45, type: 3}
+  m_Sprite: {fileID: -5206024195391679721, guid: f759a83e75580b54db84e49ec4a8de5b, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -3185,6 +3199,11 @@ MonoBehaviour:
   tiltAmount: 1.5
   autoAnchorPlayer: 1
   autoAnchorNPC: 1
+  boatSpriteRenderer: {fileID: 1017193344}
+  splashSprites:
+  - {fileID: -5206024195391679721, guid: f759a83e75580b54db84e49ec4a8de5b, type: 3}
+  - {fileID: 8334400948195480125, guid: 5579f95374f134748b7130e2303f0ab3, type: 3}
+  splashSwapInterval: 0.24
 --- !u!1 &1056791526
 GameObject:
   m_ObjectHideFlags: 0
@@ -3210,7 +3229,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1056791526}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 17, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -3221,7 +3240,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0.9}
+  m_AnchoredPosition: {x: 17, y: 0.9}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1056791528
@@ -3236,12 +3255,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 011ccf82e94beee4fb54fe48d985bd74, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ParallaxBackground
-  scrollSpeed: 1
+  scrollSpeed: 0.55
   manualWidth: 0
   targetCamera: {fileID: 1575786837}
   loopAtCameraBoundary: 1
   isSeamlessLoop: 1
-  seamOverlap: 0.02
+  mirrorSeamlessClone: 1
+  seamOverlap: 0.12
   extraPadding: 0.5
   randomYRange: 0.3
 --- !u!1 &1067226685
@@ -3349,8 +3369,8 @@ Transform:
   m_GameObject: {fileID: 1080677988}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: -6.73, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0, y: -7.11, z: 0}
+  m_LocalScale: {x: 1, y: 1.03, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1286824541}
@@ -3531,7 +3551,7 @@ Transform:
   m_GameObject: {fileID: 1184007091}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.03, y: -3.62, z: 0}
+  m_LocalPosition: {x: 0, y: -3.19, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3621,7 +3641,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1185722714}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 17, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -3632,7 +3652,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0.9}
+  m_AnchoredPosition: {x: 17, y: 0.9}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1185722716
@@ -3647,12 +3667,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 011ccf82e94beee4fb54fe48d985bd74, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ParallaxBackground
-  scrollSpeed: 1
+  scrollSpeed: 0.55
   manualWidth: 0
   targetCamera: {fileID: 1575786837}
   loopAtCameraBoundary: 1
   isSeamlessLoop: 1
-  seamOverlap: 0.02
+  mirrorSeamlessClone: 1
+  seamOverlap: 0.12
   extraPadding: 0.5
   randomYRange: 0.3
 --- !u!1 &1198570710
@@ -3787,7 +3808,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1286824540}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 17, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -3798,7 +3819,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0.9}
+  m_AnchoredPosition: {x: 17, y: 0.9}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1286824542
@@ -3813,12 +3834,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 011ccf82e94beee4fb54fe48d985bd74, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ParallaxBackground
-  scrollSpeed: 1
+  scrollSpeed: 0.55
   manualWidth: 0
   targetCamera: {fileID: 1575786837}
   loopAtCameraBoundary: 1
   isSeamlessLoop: 1
-  seamOverlap: 0.02
+  mirrorSeamlessClone: 1
+  seamOverlap: 0.12
   extraPadding: 0.5
   randomYRange: 0.3
 --- !u!1 &1294297093
@@ -3846,7 +3868,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1294297093}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 17, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -3857,7 +3879,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0.9}
+  m_AnchoredPosition: {x: 17, y: 0.9}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1294297095
@@ -3872,12 +3894,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 011ccf82e94beee4fb54fe48d985bd74, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ParallaxBackground
-  scrollSpeed: 1
+  scrollSpeed: 0.55
   manualWidth: 0
   targetCamera: {fileID: 1575786837}
   loopAtCameraBoundary: 1
   isSeamlessLoop: 1
-  seamOverlap: 0.02
+  mirrorSeamlessClone: 1
+  seamOverlap: 0.12
   extraPadding: 0.5
   randomYRange: 0.3
 --- !u!1 &1296444819
@@ -3996,7 +4019,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1364128970}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 17, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -4007,7 +4030,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 16.3, y: 1.01}
+  m_AnchoredPosition: {x: 17, y: 1.01}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1364128972
@@ -4022,12 +4045,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 011ccf82e94beee4fb54fe48d985bd74, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ParallaxBackground
-  scrollSpeed: 1
+  scrollSpeed: 0.55
   manualWidth: 0
   targetCamera: {fileID: 1575786837}
   loopAtCameraBoundary: 1
   isSeamlessLoop: 1
-  seamOverlap: 0.02
+  mirrorSeamlessClone: 1
+  seamOverlap: 0.12
   extraPadding: 0.5
   randomYRange: 0.3
 --- !u!1 &1385452598
@@ -4056,8 +4080,8 @@ Transform:
   m_GameObject: {fileID: 1385452598}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.14, y: -7.15, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0, y: -7.11, z: 0}
+  m_LocalScale: {x: 1, y: 1.03, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1294297094}
@@ -4430,7 +4454,7 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: -605385043
+  m_SortingLayerID: 1085596215
   m_SortingLayer: 4
   m_SortingOrder: 0
   m_MaskInteraction: 0
@@ -4453,7 +4477,7 @@ Transform:
   m_GameObject: {fileID: 1401348742}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 10.86, y: -4.69, z: 0}
+  m_LocalPosition: {x: 2.12, y: -4.45, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4485,8 +4509,8 @@ Transform:
   m_GameObject: {fileID: 1479901950}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 12.627, y: -4.2257, z: 0}
-  m_LocalScale: {x: 0.9182, y: 0.9525, z: 1}
+  m_LocalPosition: {x: 1.15, y: -3.95, z: 0}
+  m_LocalScale: {x: 0.85, y: 0.85, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 182984017}
@@ -4667,7 +4691,7 @@ Transform:
   m_GameObject: {fileID: 1502983322}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 10.86, y: -4.69, z: 0}
+  m_LocalPosition: {x: 2.12, y: -4.45, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4718,7 +4742,7 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: -605385043
+  m_SortingLayerID: 1085596215
   m_SortingLayer: 4
   m_SortingOrder: 0
   m_MaskInteraction: 0
@@ -4758,8 +4782,8 @@ Transform:
   m_GameObject: {fileID: 1513334503}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 9.9, y: -3.33, z: 0}
-  m_LocalScale: {x: 0.66766, y: 0.66766, z: 0.66766}
+  m_LocalPosition: {x: -0.92, y: -3.55, z: 0}
+  m_LocalScale: {x: 0.68, y: 0.68, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1286824541}
@@ -5014,8 +5038,8 @@ Transform:
   m_GameObject: {fileID: 1578675618}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: -7.16, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0, y: -7.11, z: 0}
+  m_LocalScale: {x: 1, y: 1.03, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1364128971}
@@ -5069,7 +5093,7 @@ SpriteRenderer:
   m_SortingLayer: 5
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1156385629239771997, guid: 0d8b47ae69bd76e40a1e0f9ba93e9cab, type: 3}
+  m_Sprite: {fileID: -4865398009157435415, guid: 77fd67a8fcc2d464096a0f6b9df49787, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -5196,8 +5220,8 @@ Transform:
   m_GameObject: {fileID: 1695274098}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: -7.16, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0, y: -7.11, z: 0}
+  m_LocalScale: {x: 1, y: 1.03, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 991987989}
@@ -5404,342 +5428,244 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoatTransitionController
   dialogueSystem: {fileID: 1008870064}
   triviaSystem: {fileID: 1399827312}
-  boatCameraLensSize: 3.6
-  boatCameraFollowOffset: {x: 0, y: 1.4, z: -10}
+  boatCameraLensSize: 4.4
+  boatCameraFollowOffset: {x: 0, y: 1.15, z: -10}
   environmentParent: {fileID: 326412525}
   islandData:
   - islandName: 03_Pianemo
     islandBackgroundPrefab: {fileID: 1056791526}
     npcDialogueLines:
-    - Nah, sebentar lagi perahu kita akan sampai di destinasi paling ikonik di Waigeo
-      Barat
-    - Yaitu Gugusan Bukit Karst Piaynemo
-    - Dalam bahasa lokal warga Waigeo Barat, nama Piaynemo memiliki arti 'sambungan'
-      atau 'ujung tombak'
-    - Hal ini merujuk pada posisi geografisnya yang menjadi ujung gugusan kepulauan
-      karst
-    - Biar kamu bisa bayangkan rutenya... Begitu turun di dermaga, kita bakal lewat
-      pos penjaga dan pintu gerbang bawah
-    - Setelah itu, kita harus menaiki jalur tangga kayu yang cukup panjang ditengah
-      pepohonan lebat sampai ke puncak viewpoint
-    - Tahukah kamu kenapa gugusan batu di Piaynemo ini bentuknya unik seperti pulau-pulau
-      kecil melingkar?
-    - Secara geologi purba, batuan karst di sini sebenarnya adalah fosil terumbu
-      karang laut dan gamping yang terangkat naik ke permukaan akibat pergeseran
-      kerak bumi jutaan tahun lalu
-    - 'Karena asalnya dari endapan karang purba, tekstur batu karst di balik tangga
-      kayu itu sangat tajam dan berongga. '
-    - 'Makanya, pemerintah lokal membangun jalur anak tangga kayu berpagar supaya
-      wisatawan tidak menginjak atau merusak batuan karang yang rapuh itu '
-    - Tapi ingat ya, kelembaban udara pantai dan uap garam laut di sini sangat tinggi.
-      Anak tangga kayu di beberapa titik pertengahan bukit kadang bisa lapuk atau
-      rusak tertimpa dahan
-    - Kalau menemui tangga yang bolong, kita harus ekstra hati-hati manjat tebing
-      batu di sampingnya
-    - Jangan lupa jaga kebersihan!
-    - Karena ancaman terbesar Piaynemo adalah sampah plastik!
-    - Sampah yang tersangkut di tebing bukit bisa tertiup angin dan jatuh ke air,
-      mengancam kehidupan penyu dan ikan di bawahnya
-    - Nah, materi di papan Waisai tadi dan penjelasanku barusan harusnya sudah cukup
-      jelas. Coba aku tes daya ingatmu lewat 3 pertanyaan ini sebelum kita mendarat
+    - Sebentar lagi kita akan sampai di destinasi ikonik Piaynemo, kawan.
+    - "Dalam bahasa lokal Waigeo Barat, nama 'Piaynemo' berarti 'sambungan' atau 'ujung tombak'."
+    - Gugusan bukit unik ini asalnya dari fosil terumbu karang laut purba.
+    - Fosil itu terangkat ke permukaan akibat pergeseran kerak bumi jutaan tahun lalu.
+    - Karena batu karst purba itu tajam tapi rapuh, kita harus jalan di atas tangga kayu.
+    - Tapi hati-hati, uap garam laut sering bikin anak tangga kayunya mudah lapuk.
+    - Dan ingat, ancaman terbesar di sini adalah sampah plastik yang tertiup angin ke laut!
+    - Nah, sebelum kita mendarat, coba aku tes daya ingatmu lewat 3 pertanyaan ini!
     islandTriviaQuestions:
-    - questionText: Pertanyaan pertama, Menurut bahasa lokal warga Waigeo Barat,
-        apa arti dari nama Piaynemo?
+    - questionText: Pertanyaan pertama, Menurut bahasa lokal warga Waigeo Barat, apa arti dari nama Piaynemo?
       options:
       - '"Air Jernih" atau "Laut Toska"'
-      - '"Sambungan" atau "Ujung Tombak" '
-      - '"Gugusan Batu" atau "Puncak Hijau" '
+      - '"Sambungan" atau "Ujung tombak"'
+      - '"Gugusan Batu" atau "Puncak Hijau"'
       correctAnswerIndex: 1
-      correctFeedback: Betul! Lanjut pertanyaan selanjutnya
-      wrongFeedback: Tetot, salah dong. Kata kuncinya merujuk pada posisi wilayahnya.
-        Coba lagi!
-    - questionText: Pertanyaan Kedua, Bukit-bukit batu yang menjulang cantik di Piaynemo
-        itu sebenarnya terbentuk dari apa?
+      correctFeedback: Betul! Lanjut pertanyaan selanjutnya.
+      wrongFeedback: Tetot, salah dong. Kata kuncinya merujuk pada posisi wilayahnya. Coba lagi!
+    - questionText: Pertanyaan Kedua, Bukit-bukit batu yang menjulang cantik di Piaynemo itu sebenarnya terbentuk dari apa?
       options:
       - Tumpukan batu gunung berapi dari endapan lava purba
       - Gumpalan tanah pasir murni yang memadat
       - Endapan fosil terumbu karang dan gamping yang terangkat jutaan tahun lalu
       correctAnswerIndex: 2
-      correctFeedback: Tepat sekali! Ke pertanyaan terakhir
+      correctFeedback: Tepat sekali! Ke pertanyaan terakhir.
       wrongFeedback: Kurang tepat, ayo coba lagi!
-    - questionText: Pertanyaan Ketiga, Sampah plastik yang tersangkut di tebing bukit
-        Piaynemo dianggap sebagai ancaman ekologis yang sangat serius. Mengapa begitu?
+    - questionText: Pertanyaan Ketiga, Sampah plastik yang tersangkut di tebing bukit Piaynemo dianggap sebagai ancaman ekologis yang sangat serius. Mengapa begitu?
       options:
-      - Karena sampah di tebing sangat mudah tertiup angin ke laut di bawahnya, mencemari
-        air dan tertelan oleh biota laut
-      - Karena struktur pori batuan karst akan menyerap racun plastik dan mengubah
-        kandungan kimia tanah bukit
-      - Karena sampah plastik memantulkan sinar matahari yang memicu peningkatan
-        suhu mikro dan mengeringkan vegetasi tebing
+      - Karena sampah di tebing mudah tertiup angin ke laut, mencemari air dan tertelan biota laut
+      - Karena pori batuan karst menyerap racun plastik dan mengubah kimia tanah bukit
+      - Karena sampah plastik memantulkan sinar matahari dan mengeringkan vegetasi tebing
       correctAnswerIndex: 0
-      correctFeedback: Luar biasa! Pemahaman mu memang hebat
+      correctFeedback: Luar biasa! Pemahamanmu memang hebat.
       wrongFeedback: Jawabanmu memang masuk akal, tapi hampir benar. Coba lagi!
+    postTriviaDialogueLines:
+    - Nah, lihat... Dermaganya sudah di depan mata.
+    - Ayo bersiap untuk turun!
   - islandName: 04_Misool
     islandBackgroundPrefab: {fileID: 1286824540}
     npcDialogueLines:
-    - Coba lihat ke depan! Tebing-tebing batu hitam yang tegak lurus itu tandanya
-      kita sudah makin dekat dengan Pulau Misool.
-    - Misool ini adalah salah satu dari empat pulau besar utama di Raja Ampat.
-    - Berbeda dengan Piaynemo yang bukitnya berbentuk seperti piramida hijau, tebing
-      gamping di Misool ini sangat curam.
-    - Di bagian bawah tebingnya bahkan membentuk ceruk melengkung akibat tergerus
-      ombak selama ribuan tahun!
-    - Tapi yang paling istimewa dari Misool adalah wilayah perairannya yang berstatus
-      sebagai kawasan suaka konservasi laut.
-    - Area ini adalah rumah bagi spesies berharga seperti Penyu Sisik dan Pari Manta.
-    - Bahkan di daratannya yang terisolasi, terdapat Danau Lenmakana yang berisi
-      spesies ubur-ubur tanpa sengat.
-    - Tapi ingat, ekosistem bawah laut yang indah ini rentan sekali terhadap ancaman
-      sampah plastik, jaring hantu nelayan, dan ledakan hama Bulu Seribu yang memakan
-      terumbu karang.
-    - 'Nah, penjelasanku barusan harusnya sudah cukup jelas. Coba aku tes daya ingatmu
-      lewat 3 pertanyaan ini sebelum kita mendarat. '
+    - Coba lihat tebing batu hitam curam di depan! Kita sudah dekat dengan Pulau Misool.
+    - Di bagian bawah tebingnya ada ceruk melengkung karena tergerus ombak ribuan tahun.
+    - Perairan Misool ini istimewa karena berstatus sebagai kawasan konservasi laut.
+    - Banyak megafauna berharga yang hidup di sini, seperti Penyu Sisik dan Pari Manta.
+    - Bahkan di Danau Lenmakana, ada spesies ubur-ubur langka yang tidak menyengat.
+    - Namun, ekosistem indah ini sangat terancam oleh sampah plastik dan jaring hantu nelayan.
+    - Selain itu, ledakan populasi hama Bulu Seribu yang memakan karang juga sangat berbahaya.
+    - Mari kita tes pengetahuanmu dengan 3 pertanyaan ini sebelum kita sampai!
     islandTriviaQuestions:
-    - questionText: Pertanyaan pertama, Apa ciri khas geografis utama yang membedakan
-        lanskap tebing batu di Misool dengan bukit karst di pulau lain?
+    - questionText: Pertanyaan pertama, Apa ciri khas geografis utama yang membedakan lanskap tebing batu di Misool dengan bukit karst di pulau lain?
       options:
       - Dinding batu gamping tegak lurus dengan cerukan ombak di bawahnya
       - Gundukan pasir pantai yang selalu pindah terbawa arah angin
       - Seluruh bukitnya tertutup oleh rumput hijau tanpa ada struktur batu keras
       correctAnswerIndex: 0
       correctFeedback: Tepat sekali! Lanjut ke pertanyaan selanjutnya.
-      wrongFeedback: Tetot! Misool itu ikonik dengan dinding batunya yang tergerus
-        air. Coba lagi!
-    - questionText: Pertanyaan Kedua, Di pedalaman Misool terdapat Danau Lenmakana.
-        Apa keunikan fenomena alam yang ada di danau tersebut?
+      wrongFeedback: Tetot! Misool itu ikonik dengan dinding batunya yang tergerus air. Coba lagi!
+    - questionText: Pertanyaan Kedua, Di pedalaman Misool terdapat Danau Lenmakana. Apa keunikan fenomena alam yang ada di danau tersebut?
       options:
       - Menjadi habitat alami bagi spesies ubur-ubur tanpa sengat
       - Airnya mengandung garam sangat tinggi sehingga semua benda bisa mengapung
       - Air danau bisa berganti warna menjadi merah setiap kali pasang surut
       correctAnswerIndex: 0
       correctFeedback: Mantap! Ke pertanyaan terakhir.
-      wrongFeedback: Kurang tepat! Danau ini mendunia karena satwa unik di dalamnya.
-        Coba tebak lagi.
-    - questionText: 'Pertanyaan Ketiga, Selain sampah plastik dan jaring nelayan,
-        apa ancaman biologis alami yang bisa merusak ekosistem karang di Misool jika
-        populasinya tidak terkendali? '
+      wrongFeedback: Kurang tepat! Danau ini mendunia karena satwa unik di dalamnya. Coba tebak lagi.
+    - questionText: Pertanyaan Ketiga, Apa ancaman biologis alami yang bisa merusak ekosistem karang di Misool jika populasinya tidak terkendali?
       options:
       - Ledakan populasi hama Bulu Seribu yang memangsa jaringan terumbu karang
-      - Gesekan dari kawanan Pari Manta yang terlalu sering bersentuhan dengan dasar
-        karang
-      - 'Pertumbuhan berlebih rumput laut yang menutup masuknya sinar matahari '
+      - Gesekan dari kawanan Pari Manta yang terlalu sering bersentuhan dengan dasar karang
+      - Pertumbuhan berlebih rumput laut yang menutup masuknya sinar matahari
       correctAnswerIndex: 0
       correctFeedback: Luar biasa! Pemahamanmu soal ekosistem laut memang hebat.
-      wrongFeedback: Hampir benar. Pari Manta dan rumput laut itu alami, ancaman
-        sebenarnya lebih merusak dari itu. Coba lagi!
+      wrongFeedback: Salah! Ada ancaman yang sebenarnya lebih merusak dari itu. Coba lagi!
+    postTriviaDialogueLines:
+    - Nah, lihat... Pos konservasi Misool sudah di depan mata.
+    - Ayo bersiap untuk turun!
   - islandName: 05_Arborek
     islandBackgroundPrefab: {fileID: 991987988}
     npcDialogueLines:
-    - Sebentar lagi perahu kita akan bersandar di Desa Wisata Arborek.
-    - Arborek ini adalah pionir desa wisata pesisir di Raja Ampat yang terkenal sangat
-      bersih dan asri.
-    - Tahukah kamu? Menurut sejarah Suku Maya setempat, nama Arborek itu asalnya
-      dari kata yang berarti 'duri'.
-    - Dulunya, pulau ini memang dipenuhi semak berduri sebelum akhirnya disulap warga
-      menjadi desa seindah sekarang.
-    - Kalau kamu penasaran kenapa desa ini bisa sangat bersih, rahasianya bukan pada
-      petugas kebersihan dari luar pulau.
-    - Budaya gotong royong di sini sangat kuat. Bahkan kalau ada sampah plastik kecil
-      yang hanyut terbawa ombak dari laut lepas, mereka tidak akan membiarkannya.
-    - ' Nah, penjelasanku tadi harusnya sudah cukup memberi gambaran. Coba aku tes
-      daya ingatmu lewat 3 pertanyaan ini sebelum kita mendarat.'
-    - 'Nah, penjelasanku barusan harusnya sudah cukup jelas. Coba aku tes daya ingatmu
-      lewat 3 pertanyaan ini sebelum kita mendarat. '
+    - Sebentar lagi perahu kita akan sampai di Desa Wisata Arborek.
+    - Arborek ini adalah pionir desa wisata pesisir di Raja Ampat yang terkenal sangat bersih dan asri.
+    - "Menurut sejarah Suku Maya setempat, nama Arborek itu asalnya dari kata 'duri'."
+    - Dulunya, pulau ini memang penuh semak berduri sebelum disulap jadi desa seindah sekarang.
+    - Rahasia kebersihan desa ini bukanlah tenaga kebersihan dari luar pulau, lho.
+    - Melainkan dari kesadaran adat dan budaya gotong royong warga lokal sejak dini.
+    - Bahkan sampah plastik kecil dari laut pun pasti langsung mereka pungut.
+    - Yuk, tes pemahamanmu lewat 3 pertanyaan singkat ini sebelum kita turun!
     islandTriviaQuestions:
-    - questionText: "Pertanyaan pertama, menurut cerita warga Suku Maya di sini,
-        nama 'Arborek' itu asalnya dari kata yang artinya apa?\t"
+    - questionText: "Pertanyaan pertama, menurut cerita warga Suku Maya di sini, nama 'Arborek' itu asalnya dari kata yang artinya apa?"
       options:
       - '"Duri", karena dulu pulau ini dipenuhi semak berduri'
       - '"Pasir Putih", karena pantainya yang mengelilingi pulau'
       - '"Tepi Laut", karena lokasinya di perairan dangkal'
       correctAnswerIndex: 0
-      correctFeedback: Tepat sekali! Hebatnya, warga lokal berhasil menyulap pulau
-        berduri ini jadi desa wisata seindah sekarang.
-      wrongFeedback: Tetot, kurang tepat! Dulu pulau ini penuh dengan semak berduri
-        loh. Ayo coba tebak lagi!
-    - questionText: Pertanyaan kedua, apa sih rahasia utama yang bikin Desa Arborek
-        ini jadi salah satu desa paling bersih di Raja Ampat?
+      correctFeedback: Tepat sekali! Hebatnya, warga lokal berhasil menyulap pulau berduri ini jadi desa wisata seindah sekarang.
+      wrongFeedback: Tetot, kurang tepat! Dulu pulau ini penuh dengan semak berduri loh. Ayo coba tebak lagi!
+    - questionText: Pertanyaan kedua, apa sih rahasia utama yang bikin Desa Arborek ini jadi salah satu desa paling bersih di Raja Ampat?
       options:
-      - Karena pemerintah mengirim banyak petugas kebersihan setiap hari
-      - Karena kesadaran adat warga lokal yang menanamkan tradisi kebersihan sejak
-        kecil
+      - Karena pemerintah mengirim petugas kebersihan setiap hari
+      - Karena kesadaran adat warga lokal tentang tradisi kebersihan sejak kecil
       - Karena turis dilarang keras membawa barang apapun ke pulau
       correctAnswerIndex: 1
-      correctFeedback: Mantap! Kesadaran dan gotong royong warga lah yang jadi kunci
-        utamanya.
-      wrongFeedback: Salah dong! Kuncinya bukan di orang luar atau aturan turis,
-        tapi dari warganya sendiri. Coba pilih lagi!
-    - questionText: Pertanyaan terakhir, Kalau kamu lagi jalan di pantai Arborek
-        dan lihat sampah plastik kecil hanyut terbawa ombak dari laut, apa yang harus
-        kamu lakukan?
+      correctFeedback: Mantap! Kesadaran dan gotong royong warga lah yang jadi kunci utamanya.
+      wrongFeedback: Salah dong! Bukan itu kuncinya! Coba pilih lagi!
+    - questionText: Pertanyaan terakhir, Kalau kamu lagi jalan di pantai Arborek dan lihat sampah plastik kecil, apa yang harus kamu lakukan?
       options:
       - Biarkan saja, toh itu bukan sampah kita dan asalnya dari laut lepas
       - Langsung pungut dan buang ke tempat sampah terdekat untuk bantu jaga desa
       - Tendang kembali ke laut supaya pemandangan pantai tetap bersih
       correctAnswerIndex: 1
       correctFeedback: Luar biasa! Kamu memang punya kepedulian lingkungan yang tinggi.
-      wrongFeedback: Wah, jangan dicuekin atau malah ditendang balik ke laut dong!
-        Coba pikirkan tindakan yang lebih bijak.
+      wrongFeedback: Wah, jangan dicuekin atau malah ditendang balik ke laut dong! Coba pikirkan tindakan yang lebih bijak.
+    postTriviaDialogueLines:
+    - Nah, lihat... Dermaga kayu Arborek sudah di depan mata.
+    - Ayo bersiap untuk turun!
   - islandName: 06_Sawinggrai
     islandBackgroundPrefab: {fileID: 1185722714}
     npcDialogueLines:
-    - 'Sebentar lagi perahu kita akan bersandar di Desa Sawinggrai. '
-    - 'Pulau ini sangat terkenal sebagai salah satu suaka terbaik untuk mengamati
-      fauna endemik Papua, khususnya Burung Cenderawasih. '
-    - 'Di hutan atas sana terdapat spesies langka Cendrawasih Merah atau Paradisaea
-      rubra. '
-    - 'Mereka biasanya berkumpul dan menari di tajuk pohon saat pagi dan sore hari. '
-    - 'Tapi ingat, Burung Cenderawasih sangat peka terhadap suara bising dan kilatan
-      cahaya. Kita harus ekstra tenang saat mengamati mereka. '
-    - 'Selain keindahan hutannya, warga Desa Sawinggrai juga hidup sangat harmonis
-      dengan laut. '
-    - 'Rumah-rumah mereka dibangun memanjang di atas air. Tiang-tiang kayunya dibiarkan
-      menjadi rumah perlindungan alami bagi terumbu karang dan ikan-ikan kecil pesisir. '
-    - 'Nah, penjelasanku barusan harusnya sudah cukup jelas. Coba aku tes daya ingatmu
-      lewat 3 pertanyaan ini sebelum kita mendarat. '
+    - Sebentar lagi perahu kita akan sampai di Desa Sawinggrai.
+    - Pulau ini adalah suaka terbaik untuk mengamati fauna endemik kebanggaan Papua.
+    - Di hutan atas sana, hidup satwa langka Burung Cenderawasih Merah atau Paradisaea rubra.
+    - Mereka suka berkumpul dan menari di tajuk pohon saat pagi atau sore hari.
+    - Tapi ingat, burung ini sangat sensitif terhadap suara bising dan kilatan cahaya kamera.
+    - Selain hutannya, hubungan warga desa dengan laut di sini juga sangat harmonis.
+    - Tiang-tiang rumah panggung mereka dibiarkan menjadi rumah alami bagi ikan karang.
+    - Nah, coba jawab 3 pertanyaan ini dulu sebelum kita masuk ke desa mereka!
     islandTriviaQuestions:
-    - questionText: 'Pertanyaan pertama, Apa nama latin dari spesies Burung Cenderawasih
-        Merah yang menjadi kebanggaan alami Pulau Sawinggrai ini? '
+    - questionText: Pertanyaan pertama, Apa nama latin dari spesies Burung Cenderawasih Merah yang menjadi kebanggaan alami Pulau Sawinggrai ini?
       options:
       - Paradisaea rubra
-      - 'Chelonia mydas  '
-      - 'Acanthaster planci '
+      - Chelonia mydas
+      - Acanthaster planci
       correctAnswerIndex: 0
       correctFeedback: Tepat sekali! Lanjut ke pertanyaan selanjutnya.
-      wrongFeedback: Wah salah! Kalau Chelonia mydas itu Penyu Hijau, dan Acanthaster
-        planci itu Bulu Seribu. Coba pilih lagi!
-    - questionText: 'Pertanyaan Kedua, Ketika kita masuk ke dalam hutan untuk mengamati
-        Burung Cenderawasih, aturan paling utama yang wajib kita patuhi adalah? '
+      wrongFeedback: Wah salah! Coba pilih lagi!
+    - questionText: Ketika kita masuk ke dalam hutan untuk mengamati Burung Cenderawasih, aturan paling utama yang wajib kita patuhi adalah?
       options:
-      - 'Memberi makan burung dengan roti manis agar mau mendekat ke tanah '
-      - 'Menjaga ketenangan, tidak berisik, dan mematikan lampu kilat kamera agar
-        burung tidak stres '
-      - 'Menggunakan pakaian berwarna terang mencolok agar burung mengenali keberadaan
-        kita '
+      - Memberi makan burung dengan roti manis agar mau mendekat ke tanah
+      - Menjaga ketenangan, tidak berisik, dan mematikan lampu kilat kamera agar burung tidak stres
+      - Menggunakan pakaian berwarna terang mencolok agar burung mengenali keberadaan kita
       correctAnswerIndex: 1
-      correctFeedback: Luar biasa! Kita memang harus jadi pengamat yang bijak. Ke
-        pertanyaan terakhir.
-      wrongFeedback: Jangan dong! Burung ini sangat gampang kaget sama suara dan
-        cahaya terang. Coba pilih yang lebih aman.
-    - questionText: ' Pertanyaan Ketiga, Tiang-tiang kayu rumah panggung warga di
-        bawah air ternyata memiliki fungsi ekologis penting, yaitu? '
+      correctFeedback: Luar biasa! Kita memang harus jadi pengamat yang bijak. Ke pertanyaan terakhir.
+      wrongFeedback: Jangan dong! Burung ini sangat gampang kaget sama suara dan cahaya terang. Coba pilih yang lebih aman.
+    - questionText: Tiang-tiang kayu rumah panggung warga di bawah air ternyata memiliki fungsi ekologis penting, yaitu?
       options:
-      - 'Menghalangi pergerakan hiu agar tidak masuk ke perairan dangkal desa  '
-      - Sebagai tempat perlindungan alami dan rumah bermukim bagi terumbu karang
-        serta kawanan ikan kecil
-      - 'Menyaring arus laut kencang agar pasang surut di pesisir tetap stabil '
+      - Menghalangi pergerakan hiu agar tidak masuk ke perairan dangkal desa
+      - Sebagai tempat perlindungan alami dan rumah bermukim bagi terumbu karang serta kawanan ikan kecil
+      - Menyaring arus laut kencang agar pasang surut di pesisir tetap stabil
       correctAnswerIndex: 1
       correctFeedback: Mantap 100%! Ini bukti kalau manusia dan laut bisa hidup berdampingan.
-      wrongFeedback: Kurang tepat! Tiang-tiang itu justru jadi tempat hidup favorit
-        biota kecil. Ayo tebak lagi!
+      wrongFeedback: Kurang tepat! Tiang-tiang itu justru jadi tempat hidup favorit biota kecil. Ayo tebak lagi!
+    postTriviaDialogueLines:
+    - Nah, lihat... Dermaga Sawinggrai dan rumah panggungnya sudah di depan mata.
+    - Ayo bersiap untuk turun!
   - islandName: 07_Friwen
     islandBackgroundPrefab: {fileID: 182984016}
     npcDialogueLines:
     - Destinasi kita berikutnya adalah Pulau Friwen yang sangat tenang.
     - Daratannya punya pantai rindang yang teduh, pas sekali untuk bersantai.
-    - Tapi di bawah airnya, ada dinding karang vertikal sangat curam bernama Friwen
-      Wall!
+    - Tapi di bawah airnya, ada dinding karang vertikal sangat curam bernama Friwen Wall!
     - Dinding karang itu menjadi jalur arus nutrisi tempat ratusan spesies ikan bermukim.
     - Di dekat pulau ini juga ada keajaiban geologis bernama Pasir Timbul.
     - Daratan pasir putih itu hanya muncul di tengah laut saat air sedang surut.
-    - Hati-hati saat melangkah di sana, karena perairannya dangkal dan banyak bibit
-      karang rapuh.
+    - Hati-hati saat melangkah di sana, karena perairannya dangkal dan banyak bibit karang rapuh.
     - Sebelum turun, ayo kita tes wawasanmu dengan 3 pertanyaan berikut ini!
     islandTriviaQuestions:
-    - questionText: Pertanyaan pertama, Apa yang dimaksud dengan fenomena alam Pasir
-        Timbul yang sangat terkenal di sekitar Pulau Friwen ini?
+    - questionText: Pertanyaan pertama, Apa yang dimaksud dengan fenomena alam Pasir Timbul yang sangat terkenal di sekitar Pulau Friwen ini?
       options:
       - Tumpukan batu karang mati yang sengaja dikumpulkan oleh warga setempat
-      - Daratan pasir di tengah laut yang hanya muncul ke permukaan saat air laut
-        sedang surut
+      - Daratan pasir di tengah laut yang hanya muncul ke permukaan saat air laut sedang surut
       - Pulau buatan yang dibangun khusus untuk area pendaratan perahu wisata
       correctAnswerIndex: 1
-      correctFeedback: Mantap! Estetik banget kan fenomena ini. Lanjut ke pertanyaan
-        selanjutnya.
-      wrongFeedback: Tetot, kurang tepat! Namanya juga timbul secara alami. Coba
-        lagi ya.
-    - questionText: Pertanyaan Kedua, Apa nama situs konservasi dan patahan dinding
-        karang bawah air yang ikonik di perairan pulau ini?
+      correctFeedback: Mantap! Lanjut ke pertanyaan selanjutnya.
+      wrongFeedback: Tetot, kurang tepat! Namanya juga timbul secara alami. Coba lagi ya.
+    - questionText: Pertanyaan Kedua, Apa nama situs konservasi dan patahan dinding karang bawah air yang ikonik di perairan pulau ini?
       options:
       - Friwen Wall
       - Piaynemo Cliff
       - Wayag Lagoon
       correctAnswerIndex: 0
-      correctFeedback: Tepat! Friwen Wall memang surganya para penyelam. Ke pertanyaan
-        terakhir.
-      wrongFeedback: Salah dong! Pianemo dan Wayag itu kan nama pulau yang beda.
-        Ingat lagi nama tempat ini!
-    - questionText: Pertanyaan Ketiga, Waktu berjalan di daratan Pasir Timbul saat
-        air surut, mengapa kita harus berhati-hati dan memperhatikan pijakan kaki?
+      correctFeedback: Tepat! Friwen Wall memang surganya para penyelam. Ke pertanyaan terakhir.
+      wrongFeedback: Salah dong! Pianemo dan Wayag itu kan nama pulau yang beda. Ingat lagi nama tempat ini!
+    - questionText: Waktu berjalan di daratan Pasir Timbul saat air surut, mengapa kita harus berhati-hati dan memperhatikan pijakan kaki?
       options:
       - Karena pasir timbul bisa tenggelam secara mendadak jika diinjak terlalu keras
-      - Karena di perairan dangkal sekitarnya sering terdapat biota kecil dan bibit
-        karang yang rentan rusak jika terinjak
+      - Karena di perairan dangkal sekitarnya sering terdapat biota kecil dan bibit karang yang rentan rusak jika terinjak
       - Karena berjalan di pasir timbul dapat memicu abrasi pantai secara permanen
       correctAnswerIndex: 1
-      correctFeedback: Luar biasa! Kamu benar-benar punya kepedulian ekologis yang
-        mantap.
-      wrongFeedback: Ayo pikir lagi! Pasirnya tidak akan amblas mendadak kok, ada
-        alasan biologis yang lebih penting. Coba pilih lagi!
+      correctFeedback: Luar biasa! Kamu benar-benar punya kepedulian ekologis yang mantap.
+      wrongFeedback: Ayo pikir lagi! Pasirnya tidak akan amblas mendadak kok, ada alasan biologis yang lebih penting. Coba pilih lagi!
+    postTriviaDialogueLines:
+    - Nah, lihat... Pantai rindang Friwen sudah di depan mata.
+    - Ayo bersiap untuk turun!
   - islandName: 10_Gag
     islandBackgroundPrefab: {fileID: 1294297093}
     npcDialogueLines:
-    - "Perahu kita sekarang menuju pulau terakhir di perjalanan ini\u2026 yaitu Pulau
-      Gag."
-    - Pulaunya mungkin tidak populer, tapi ada realita penting yang harus kita pelajari
-      di sini.
+    - Perahu kita sekarang menuju pulau terakhir di perjalanan ini... yaitu Pulau Gag.
+    - Pulaunya mungkin tidak populer, tapi ada realita penting yang harus kita pelajari di sini.
     - Secara geografis, daratan di pulau kecil ini sangat kaya akan mineral nikel.
     - Aktivitas pembukaan lahan tambang di pulau sekecil ini risikonya sangat tinggi.
-    - Saat hujan turun, tanah laterit merah dari bukit tergerus dan mengalir ke laut
-      pesisir.
-    - Lumpur merah itu mengendap, menghalangi cahaya matahari, dan membuat karang
-      mati tercekik.
-    - Ekowisata sejati berarti kita juga harus mau peduli pada krisis lingkungan
-      yang sedang terjadi.
+    - Saat hujan turun, tanah laterit merah dari bukit tergerus dan mengalir ke laut pesisir.
+    - Lumpur merah itu mengendap, menghalangi cahaya matahari, dan membuat karang mati tercekik.
+    - Ekowisata sejati berarti kita juga harus mau peduli pada krisis lingkungan yang sedang terjadi.
     - Sebelum mendarat di pantainya, mari jawab 3 pertanyaan terakhir ini.
     islandTriviaQuestions:
-    - questionText: Pertanyaan pertama, Mengapa aliran lumpur tanah merah akibat
-        kikisan lahan ini sangat berbahaya bagi terumbu karang di pesisir pantai?
+    - questionText: Pertanyaan pertama, Mengapa aliran lumpur tanah merah akibat kikisan lahan ini sangat berbahaya bagi terumbu karang di pesisir pantai?
       options:
-      - Karena lumpur mengendap menutupi karang, menghalangi cahaya matahari, dan
-        membuat jaringan karang mati tercekik
-      - Karena aliran lumpur secara otomatis menaikkan suhu permukaan air laut menjadi
-        sangat mendidih
-      - Karena tanah laterit mengandung zat pewarna yang mengubah pigmen warna alami
-        koral laut
+      - Karena lumpur mengendap menutupi karang, menghalangi cahaya matahari, dan membuat jaringan karang mati tercekik
+      - Karena aliran lumpur secara otomatis menaikkan suhu permukaan air laut menjadi sangat mendidih
+      - Karena tanah laterit mengandung zat pewarna yang mengubah pigmen warna alami koral laut
       correctAnswerIndex: 0
-      correctFeedback: Tepat sekali! Sedimentasi itu ancaman fisik terbesar bagi
-        pernapasan karang. Lanjut ke pertanyaan selanjutnya.
+      correctFeedback: Tepat sekali! Sedimentasi itu ancaman fisik terbesar bagi pernapasan karang. Lanjut ke pertanyaan selanjutnya.
       wrongFeedback: Kurang tepat! Karang itu butuh matahari. Coba lagi!
-    - questionText: Pertanyaan Kedua, Secara ekologis, mengapa pulau-pulau kecil
-        jauh lebih rentan terhadap dampak perubahan lingkungan dibanding daratan
-        pulau besar?
+    - questionText: Secara ekologis, mengapa pulau-pulau kecil jauh lebih rentan terhadap dampak perubahan lingkungan dibanding daratan pulau besar?
       options:
       - Karena pulau kecil selalu diterjang oleh ombak laut yang jauh lebih tinggi
-      - Karena pulau kecil memiliki daya tampung terbatas, sehingga polusi darat
-        bisa langsung mencemari perairan pesisirnya
-      - Karena tanah di pulau kecil tidak memiliki daya serap air sama sekali saat
-        hujan
+      - Karena pulau kecil memiliki daya tampung terbatas, sehingga polusi darat bisa langsung mencemari perairan pesisirnya
+      - Karena tanah di pulau kecil tidak memiliki daya serap air sama sekali saat hujan
       correctAnswerIndex: 1
-      correctFeedback: 100 untukmu! Sedikit saja ada campur tangan di darat, laut
-        di sekelilingnya langsung kena imbas. Ke pertanyaan terakhir.
-      wrongFeedback: Pikirkan lagi soal jaraknya! Jarak aktivitas di darat ke laut
-        di pulau kecil itu dekat banget. Coba pilih yang pas.
-    - questionText: Pertanyaan Ketiga, Sebagai wisatawan, apa sikap ekowisatawan
-        paling bijak yang bisa kita lakukan saat menyaksikan kondisi krisis lingkungan
-        seperti ini?
+      correctFeedback: 100 untukmu! Sedikit saja ada campur tangan di darat, laut di sekelilingnya langsung kena imbas. Ke pertanyaan terakhir.
+      wrongFeedback: Pikirkan lagi soal jaraknya! Jarak aktivitas di darat ke laut di pulau kecil itu dekat banget. Coba pilih yang pas.
+    - questionText: Sebagai wisatawan, apa sikap ekowisatawan paling bijak yang bisa kita lakukan saat menyaksikan kondisi krisis lingkungan seperti ini?
       options:
-      - Mengabaikan kondisinya dan pindah mencari tempat wisata lain yang pemandangannya
-        masih bersih
-      - Mendengarkan cerita warga lokal, memahami faktanya, dan ikut menyuarakan
-        pentingnya pelestarian alam secara bijak
-      - Mengambil sampel tanah dan air diam-diam untuk dibawa pulang sebagai kenang-kenangan
-        liburan
+      - Mengabaikan kondisinya dan pindah mencari tempat wisata lain yang pemandangannya masih bersih
+      - Mendengarkan cerita warga lokal, memahami faktanya, dan ikut menyuarakan pentingnya pelestarian alam secara bijak
+      - Mengambil sampel tanah dan air diam-diam untuk dibawa pulang sebagai kenang-kenangan liburan
       correctAnswerIndex: 1
-      correctFeedback: Luar biasa! Pemikiranmu benar-benar mencerminkan turis yang
-        peduli lingkungan.
-      wrongFeedback: Kurang tepat. Kita tidak boleh sekadar tutup mata. Ayo cari
-        tindakan yang lebih berempati!
+      correctFeedback: Luar biasa! Pemikiranmu benar-benar mencerminkan turis yang peduli lingkungan.
+      wrongFeedback: Kurang tepat. Kita tidak boleh sekadar tutup mata. Ayo cari tindakan yang lebih berempati!
+    postTriviaDialogueLines:
+    - Nah, lihat... Pantai Pulau Gag sudah di depan mata. Airnya sudah kelihatan cokelat kemerahan.
+    - Ayo bersiap untuk turun dan temui warga di sana.
 --- !u!4 &1898465148
 Transform:
   m_ObjectHideFlags: 0
@@ -5781,7 +5707,7 @@ Transform:
   m_GameObject: {fileID: 1949203461}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 9.13, y: -4.25, z: 0}
+  m_LocalPosition: {x: -1.04, y: -4.25, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -5947,7 +5873,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8309373726845148413, guid: 2e0def0274bbe1f47be37cc4fba44cb3, type: 3}
       propertyPath: Lens.OrthographicSize
-      value: 4
+      value: 4.4
       objectReference: {fileID: 0}
     - target: {fileID: 8309373726845148413, guid: 2e0def0274bbe1f47be37cc4fba44cb3, type: 3}
       propertyPath: Target.TrackingTarget
@@ -6099,7 +6025,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1994520646389180241, guid: e49a59dc95a0d6946a5270481c61380c, type: 3}
       propertyPath: Lens.OrthographicSize
-      value: 4
+      value: 4.4
       objectReference: {fileID: 0}
     - target: {fileID: 1994520646389180241, guid: e49a59dc95a0d6946a5270481c61380c, type: 3}
       propertyPath: Target.TrackingTarget

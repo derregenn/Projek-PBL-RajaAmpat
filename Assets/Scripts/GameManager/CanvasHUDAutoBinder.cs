@@ -172,13 +172,19 @@ public class CanvasHUDAutoBinder : MonoBehaviour
     {
         bool isUnderwater = sceneName.Contains("Laut");
 
-        // 1. Pastikan Canvas_HUD menggunakan Screen Space - Overlay persis acuan 10_Gag
+        // 1. Pastikan Canvas_HUD menggunakan Screen Space - Overlay dengan sortingOrder 50 di atas Canvas gameplay
         Canvas canvas = hudCanvas.GetComponent<Canvas>();
         if (canvas != null)
         {
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 0;
+            canvas.sortingOrder = 50;
         }
+        UnityEngine.UI.GraphicRaycaster raycaster = hudCanvas.GetComponent<UnityEngine.UI.GraphicRaycaster>();
+        if (raycaster == null)
+        {
+            raycaster = hudCanvas.AddComponent<UnityEngine.UI.GraphicRaycaster>();
+        }
+        raycaster.enabled = true;
 
         // 2. Pastikan CanvasScaler Scale With Screen Size 1920x1080 (Match 0.5) persis acuan 10_Gag
         CanvasScaler scaler = hudCanvas.GetComponent<CanvasScaler>();
@@ -209,6 +215,7 @@ public class CanvasHUDAutoBinder : MonoBehaviour
             Button btn = btnJournalTr.GetComponent<Button>();
             if (btn != null)
             {
+                DisablePersistentListeners(btn);
                 btn.onClick.RemoveListener(OnJournalButtonClicked);
                 btn.onClick.AddListener(OnJournalButtonClicked);
             }
@@ -239,6 +246,7 @@ public class CanvasHUDAutoBinder : MonoBehaviour
             Button btn = btnPauseTr.GetComponent<Button>();
             if (btn != null)
             {
+                DisablePersistentListeners(btn);
                 btn.onClick.RemoveListener(OnPauseButtonClicked);
                 btn.onClick.AddListener(OnPauseButtonClicked);
             }
@@ -272,6 +280,7 @@ public class CanvasHUDAutoBinder : MonoBehaviour
             Image img = ctrlTr.GetComponent<Image>();
             if (img != null)
             {
+                img.raycastTarget = false;
                 img.preserveAspect = true;
                 if (img.sprite == null)
                 {
@@ -289,6 +298,16 @@ public class CanvasHUDAutoBinder : MonoBehaviour
                     ctrlTr.name = "Control Hud_Underwater";
                 }
             }
+        }
+    }
+
+    private static void DisablePersistentListeners(Button btn)
+    {
+        if (btn == null) return;
+        int persistentCount = btn.onClick.GetPersistentEventCount();
+        for (int i = 0; i < persistentCount; i++)
+        {
+            btn.onClick.SetPersistentListenerState(i, UnityEngine.Events.UnityEventCallState.Off);
         }
     }
 
@@ -351,6 +370,7 @@ public class CanvasHUDAutoBinder : MonoBehaviour
         Image imgCtrl = ctrlGo.AddComponent<Image>();
         imgCtrl.sprite = fallbackCtrlSprite;
         imgCtrl.preserveAspect = true;
+        imgCtrl.raycastTarget = false;
 
         Debug.Log($"[CanvasHUDAutoBinder] Berhasil membuat Canvas_HUD otomatis untuk scene '{sceneName}'.");
         return canvasGo;
@@ -376,8 +396,9 @@ public class CanvasHUDAutoBinder : MonoBehaviour
 
     private static void StandardizePromptPanelAndQTE2(Scene scene)
     {
-        if (!scene.IsValid() || scene.name == "10_Gag" || scene.name == "01_MainMenu") return;
+        if (!scene.IsValid() || scene.name == "01_MainMenu") return;
 
+        bool skipQte2 = scene.name == "10_Gag";
         GameObject[] roots = scene.GetRootGameObjects();
         for (int r = 0; r < roots.Length; r++)
         {
@@ -403,6 +424,8 @@ public class CanvasHUDAutoBinder : MonoBehaviour
                     }
                 }
             }
+
+            if (skipQte2) continue;
 
             QTE2[] qtes = roots[r].GetComponentsInChildren<QTE2>(true);
             for (int i = 0; i < qtes.Length; i++)

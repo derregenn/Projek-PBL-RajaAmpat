@@ -29,6 +29,27 @@ public class SasiInteractable : MonoBehaviour
     private bool isQTEActive = false;
     private bool isCompleted = false;
     private bool isShowingPrompt = false;
+    private Collider2D ownCollider;
+    private Collider2D cachedPlayerCollider;
+    private Transform childIndicator;
+    private Vector3 childIndicatorBaseLocalPos;
+    private static SasiInteractable activeSasiInstance;
+    private static readonly System.Collections.Generic.HashSet<SasiInteractable> activePromptInstances = new System.Collections.Generic.HashSet<SasiInteractable>();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticState()
+    {
+        activeSasiInstance = null;
+        activePromptInstances.Clear();
+    }
+
+    public static bool IsAnySasiQTEActive =>
+        activeSasiInstance != null
+        && activeSasiInstance.isQTEActive
+        && activeSasiInstance.gameObject.activeInHierarchy;
+
+    public static bool IsAnySasiPromptActive => activePromptInstances.Count > 0;
+
     public bool IsCompleted => isCompleted;
 
     private void EnsurePromptReference()
@@ -57,22 +78,113 @@ public class SasiInteractable : MonoBehaviour
         if (visible)
         {
             EnsurePromptReference();
-            if (uiPrompt != null && !uiPrompt.activeSelf) uiPrompt.SetActive(true);
-            isShowingPrompt = uiPrompt != null;
+            if (uiPrompt != null)
+            {
+                if (!uiPrompt.activeSelf) uiPrompt.SetActive(true);
+                activePromptInstances.Add(this);
+                isShowingPrompt = true;
+            }
+            else
+            {
+                activePromptInstances.Remove(this);
+                isShowingPrompt = false;
+            }
         }
         else
         {
-            if (isShowingPrompt && uiPrompt != null && uiPrompt.activeSelf) uiPrompt.SetActive(false);
+            activePromptInstances.Remove(this);
+            if (isShowingPrompt && uiPrompt != null && uiPrompt.activeSelf && activePromptInstances.Count == 0)
+            {
+                uiPrompt.SetActive(false);
+            }
             isShowingPrompt = false;
+        }
+    }
+
+    private void EnsureQTEPanelReference()
+    {
+        if (qtePanel != null) return;
+        Scene activeScene = SceneManager.GetActiveScene();
+        if (!activeScene.isLoaded) return;
+        GameObject[] roots = activeScene.GetRootGameObjects();
+        for (int r = 0; r < roots.Length; r++)
+        {
+            if (roots[r] == null) continue;
+            QTE2[] qte2s = roots[r].GetComponentsInChildren<QTE2>(true);
+            if (qte2s != null && qte2s.Length > 0 && qte2s[0] != null)
+            {
+                qtePanel = qte2s[0].gameObject;
+                return;
+            }
+        }
+    }
+
+    private void CacheChildIndicator()
+    {
+        if (childIndicator != null) return;
+        childIndicator = transform.Find("WaterIndicator");
+        if (childIndicator == null) childIndicator = transform.Find("InteractIndicator");
+        if (childIndicator != null)
+        {
+            childIndicatorBaseLocalPos = childIndicator.localPosition;
+        }
+    }
+
+    private void SetChildIndicatorVisible(bool visible)
+    {
+        CacheChildIndicator();
+        if (childIndicator == null) return;
+        if (childIndicator.gameObject.activeSelf != visible)
+        {
+            childIndicator.gameObject.SetActive(visible);
+        }
+        if (visible)
+        {
+            float bobOffset = Mathf.Sin(Time.time * 3f) * 0.15f;
+            childIndicator.localPosition = new Vector3(
+                childIndicatorBaseLocalPos.x,
+                childIndicatorBaseLocalPos.y + bobOffset,
+                childIndicatorBaseLocalPos.z);
+        }
+        else
+        {
+            childIndicator.localPosition = childIndicatorBaseLocalPos;
         }
     }
 
     private void Start()
     {
+        ownCollider = GetComponent<Collider2D>();
+        EnsureQTEPanelReference();
         // Pastikan QTE mati di awal
         if (qtePanel != null) qtePanel.SetActive(false);
         EnsurePromptReference();
         ResolvePlayerAnimator();
+        SetChildIndicatorVisible(false);
+    }
+
+    private void RefreshPlayerOverlap()
+    {
+        if (ownCollider == null) ownCollider = GetComponent<Collider2D>();
+        if (ownCollider == null || !ownCollider.enabled)
+        {
+            isPlayerInArea = false;
+            return;
+        }
+
+        if (cachedPlayerCollider == null)
+        {
+            GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+            if (playerObj != null) cachedPlayerCollider = playerObj.GetComponent<Collider2D>();
+        }
+
+        if (cachedPlayerCollider != null && cachedPlayerCollider.enabled)
+        {
+            Bounds a = ownCollider.bounds;
+            Bounds b = cachedPlayerCollider.bounds;
+            isPlayerInArea = a.min.x <= b.max.x && a.max.x >= b.min.x
+                && a.min.y <= b.max.y && a.max.y >= b.min.y;
+        }
     }
 
     private void ResolvePlayerAnimator()
@@ -87,6 +199,16 @@ public class SasiInteractable : MonoBehaviour
 
     private void Update()
     {
+        if (!isQTEActive && !isCompleted)
+        {
+            RefreshPlayerOverlap();
+        }
+
+        bool showIndicator = !isCompleted
+            && !isQTEActive
+            && QuestProgressionGate.Passes(requiredActiveObjectiveID, string.Empty, requiredCompletedQuestID);
+        SetChildIndicatorVisible(showIndicator);
+
         if (isPlayerInArea && !isQTEActive && !isCompleted)
         {
             if (InteractionInputLock.IsAnyModalBlockingWorldInteract
@@ -112,14 +234,17 @@ public class SasiInteractable : MonoBehaviour
     private void MulaiQTE()
     {
         isQTEActive = true;
+        activeSasiInstance = this;
 
         // 1. Sembunyikan prompt tombol E di atas kepala
         SetPromptVisible(false);
+        SetChildIndicatorVisible(false);
 
         // 2. Pemicu Animasi Jongkok MC
         SetPlayerCrouch(true);
 
         // 3. Tampilkan UI QTE (mendukung QTE2 maupun QTE1) & sambungkan callback secara dinamis
+        EnsureQTEPanelReference();
         if (qtePanel != null)
         {
             QTE2 qte2 = qtePanel.GetComponent<QTE2>();
@@ -177,6 +302,7 @@ public class SasiInteractable : MonoBehaviour
         }
 
         isQTEActive = false;
+        if (activeSasiInstance == this) activeSasiInstance = null;
         SetPlayerCrouch(false);
 
         if (isPlayerInArea)
@@ -191,6 +317,7 @@ public class SasiInteractable : MonoBehaviour
         if (isCompleted) return;
         isCompleted = true;
         isQTEActive = false;
+        if (activeSasiInstance == this) activeSasiInstance = null;
         isPlayerInArea = false;
 
         QTE2 qte2 = qtePanel != null ? qtePanel.GetComponent<QTE2>() : null;
@@ -218,13 +345,15 @@ public class SasiInteractable : MonoBehaviour
         if (col != null) col.enabled = false;
 
         // 4. Aktifkan seluruh child objek visual Sasi (Batu Sasi & Sasi Laut1_Quest Item_Midground_0)
+        CacheChildIndicator();
         foreach (Transform child in transform)
         {
-            if (child != null)
+            if (child != null && child != childIndicator)
             {
                 child.gameObject.SetActive(true);
             }
         }
+        SetChildIndicatorVisible(false);
 
         // 5. Jalankan event sukses & objective trigger
         QuestObjectiveTrigger trig = GetComponent<QuestObjectiveTrigger>();
@@ -410,5 +539,6 @@ public class SasiInteractable : MonoBehaviour
     {
         isPlayerInArea = false;
         SetPromptVisible(false);
+        SetChildIndicatorVisible(false);
     }
 }

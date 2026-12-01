@@ -35,6 +35,12 @@ public class Player : MonoBehaviour
     private Dictionary<SurfaceKind, AudioClip> surfaceAudioDict = new Dictionary<SurfaceKind, AudioClip>();
     private AudioClip currentRunClip;
     private Collider2D lastSurfaceCollider;
+    private BoxCollider2D cachedBoxCollider;
+    private Vector2 standingColliderSize;
+    private Vector2 standingColliderOffset;
+    private bool hasCachedColliderDims = false;
+    private bool isCrouchColliderApplied = false;
+    private float appliedCrouchShiftY = 0f;
     private bool isCrouching = false;
     private bool isCrouchingGagVariant = false;
     private bool isScriptedMovementActive;
@@ -44,6 +50,7 @@ public class Player : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
         spriteRenderer = GetComponent<SpriteRenderer>();
+        EnsureStandingColliderCached();
 
         // 1. INSIALISASI DICTIONARY DARI LIST INSPECTOR
         surfaceAudioDict.Clear();
@@ -110,9 +117,20 @@ public class Player : MonoBehaviour
         }
     }
 
+    private static bool IsModalBlockingPlayerMovement()
+    {
+        return InteractionInputLock.IsSignboardOpen
+            || InteractionInputLock.IsTriviaActive
+            || InteractionInputLock.IsInfographicOpen
+            || InteractionInputLock.IsWorldMapOpen
+            || ScreenFader.IsAnyFading
+            || ArborekFaderManager.IsAnyTransitioning;
+    }
+
     void Update()
     {
-        if (isCrouching || (isMovementLocked && !isScriptedMovementActive))
+        bool modalLocked = IsModalBlockingPlayerMovement();
+        if (isCrouching || modalLocked || (isMovementLocked && !isScriptedMovementActive))
         {
             if (rb != null && rb.bodyType != RigidbodyType2D.Kinematic)
             {
@@ -135,11 +153,6 @@ public class Player : MonoBehaviour
             return;
         }
 
-        if (rb != null && rb.bodyType != RigidbodyType2D.Kinematic && rb.constraints != RigidbodyConstraints2D.FreezeRotation)
-        {
-            rb.constraints = RigidbodyConstraints2D.FreezeRotation;
-        }
-
         float moveInput = Input.GetAxisRaw("Horizontal");
 
         if (moveInput > 0 && spriteRenderer != null)
@@ -151,9 +164,27 @@ public class Player : MonoBehaviour
             spriteRenderer.flipX = true;
         }
 
-        if (!isSwimming && rb != null)
+        if (!isSwimming && rb != null && rb.bodyType != RigidbodyType2D.Kinematic)
         {
-            rb.linearVelocity = new Vector2(moveInput * moveSpeed, rb.linearVelocity.y);
+            if (Mathf.Abs(moveInput) < 0.01f)
+            {
+                // Kunci sumbu X saat diam di tanjakan/turunan agar karakter tidak meluncur turun
+                rb.linearVelocity = new Vector2(0f, Mathf.Min(rb.linearVelocity.y, 0f));
+                rb.angularVelocity = 0f;
+                rb.constraints = RigidbodyConstraints2D.FreezePositionX | RigidbodyConstraints2D.FreezeRotation;
+            }
+            else
+            {
+                if (rb.constraints != RigidbodyConstraints2D.FreezeRotation)
+                {
+                    rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+                }
+                rb.linearVelocity = new Vector2(moveInput * moveSpeed, rb.linearVelocity.y);
+            }
+        }
+        else if (rb != null && rb.bodyType != RigidbodyType2D.Kinematic && rb.constraints != RigidbodyConstraints2D.FreezeRotation)
+        {
+            rb.constraints = RigidbodyConstraints2D.FreezeRotation;
         }
 
         SetAnimation(moveInput);
@@ -162,10 +193,19 @@ public class Player : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if ((isCrouching || (isMovementLocked && !isScriptedMovementActive))
-            && rb != null && rb.bodyType != RigidbodyType2D.Kinematic)
+        if (rb == null || rb.bodyType == RigidbodyType2D.Kinematic) return;
+
+        if (isCrouching || IsModalBlockingPlayerMovement() || (isMovementLocked && !isScriptedMovementActive))
         {
             rb.linearVelocity = Vector2.zero;
+            rb.angularVelocity = 0f;
+            rb.constraints = RigidbodyConstraints2D.FreezePositionX | RigidbodyConstraints2D.FreezeRotation;
+            return;
+        }
+
+        if (!isSwimming && !isMovementLocked && !isScriptedMovementActive && Mathf.Abs(Input.GetAxisRaw("Horizontal")) < 0.01f)
+        {
+            rb.linearVelocity = new Vector2(0f, Mathf.Min(rb.linearVelocity.y, 0f));
             rb.angularVelocity = 0f;
             rb.constraints = RigidbodyConstraints2D.FreezePositionX | RigidbodyConstraints2D.FreezeRotation;
         }
@@ -197,10 +237,55 @@ public class Player : MonoBehaviour
         }
     }
 
+    private void EnsureStandingColliderCached()
+    {
+        if (hasCachedColliderDims) return;
+        cachedBoxCollider = GetComponent<BoxCollider2D>();
+        if (cachedBoxCollider != null)
+        {
+            standingColliderSize = cachedBoxCollider.size;
+            standingColliderOffset = cachedBoxCollider.offset;
+            hasCachedColliderDims = true;
+        }
+    }
+
     public void SetCrouching(bool crouching, bool gagVariant)
     {
         isCrouching = crouching;
         isCrouchingGagVariant = crouching && gagVariant;
+
+        EnsureStandingColliderCached();
+        if (cachedBoxCollider != null && hasCachedColliderDims && !isSwimming)
+        {
+            if (crouching && !isCrouchColliderApplied)
+            {
+                float standingBottom = standingColliderOffset.y - standingColliderSize.y * 0.5f;
+                float crouchHeight = Mathf.Min(standingColliderSize.y, 5.05f);
+                float crouchOffsetY = 0.06f;
+                float crouchBottom = crouchOffsetY - crouchHeight * 0.5f;
+                float localBottomLift = crouchBottom - standingBottom;
+                appliedCrouchShiftY = localBottomLift * Mathf.Abs(transform.lossyScale.y);
+
+                cachedBoxCollider.size = new Vector2(standingColliderSize.x, crouchHeight);
+                cachedBoxCollider.offset = new Vector2(standingColliderOffset.x, crouchOffsetY);
+                if (Mathf.Abs(appliedCrouchShiftY) > 0.001f)
+                {
+                    transform.position -= new Vector3(0f, appliedCrouchShiftY, 0f);
+                }
+                isCrouchColliderApplied = true;
+            }
+            else if (!crouching && isCrouchColliderApplied)
+            {
+                cachedBoxCollider.size = standingColliderSize;
+                cachedBoxCollider.offset = standingColliderOffset;
+                if (Mathf.Abs(appliedCrouchShiftY) > 0.001f)
+                {
+                    transform.position += new Vector3(0f, appliedCrouchShiftY, 0f);
+                }
+                appliedCrouchShiftY = 0f;
+                isCrouchColliderApplied = false;
+            }
+        }
 
         if (crouching)
         {

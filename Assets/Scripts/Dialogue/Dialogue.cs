@@ -89,6 +89,30 @@ public class Dialogue : MonoBehaviour
 
     public bool IsPostQuestLoop => isPostQuestLoop;
     public bool HasPostQuestLoopLines => postQuestLoopLines != null && postQuestLoopLines.Length > 0;
+    public bool IsDialogueActive => isInteracting;
+    public UnityEvent OnDialogueEndEvent => onDialogueEnd;
+
+    public void HideInteractPrompt()
+    {
+        if (InteractPrompt != null && InteractPrompt.activeSelf)
+        {
+            InteractPrompt.SetActive(false);
+        }
+    }
+
+    public void HideAllDialogueBoxesImmediate()
+    {
+        if (InteractPrompt != null && InteractPrompt.activeSelf) InteractPrompt.SetActive(false);
+        if (DialogueBox != null && DialogueBox.activeSelf) DialogueBox.SetActive(false);
+        if (SecondaryNPCDialogueBox != null && SecondaryNPCDialogueBox.activeSelf) SecondaryNPCDialogueBox.SetActive(false);
+        if (NextPrompt != null && NextPrompt.activeSelf) NextPrompt.SetActive(false);
+        if (SecondaryNPCNextPrompt != null && SecondaryNPCNextPrompt.activeSelf) SecondaryNPCNextPrompt.SetActive(false);
+        if (!IsAnyDialogueActive)
+        {
+            if (PlayerDialogueBox != null && PlayerDialogueBox.activeSelf) PlayerDialogueBox.SetActive(false);
+            if (PlayerNextPrompt != null && PlayerNextPrompt.activeSelf) PlayerNextPrompt.SetActive(false);
+        }
+    }
 
     private int lineIndex = 0;
     private bool isInteracting = false;
@@ -133,6 +157,10 @@ public class Dialogue : MonoBehaviour
     private Sprite currentNpcPoseSprite;
     private Vector3 initialNpcLocalScale;
     private bool hasCachedInitialNpcScale;
+    private Vector3 initialNpcLocalPos;
+    private bool hasCachedInitialNpcPos;
+    private bool initialNpcFlipX;
+    private bool hasCachedInitialNpcFlipX;
     private string[] initialDialogueLines;
     private DialogueSpeaker[] initialDialogueLineSpeakers;
     private Sprite[] initialDialogueLineSprites;
@@ -799,6 +827,13 @@ public class Dialogue : MonoBehaviour
             boxRt.localScale = Vector3.one;
         }
 
+        ProceduralRoundedRect roundedBg = boxObj.GetComponent<ProceduralRoundedRect>();
+        if (roundedBg != null)
+        {
+            roundedBg.showBottomArrow = true;
+            roundedBg.SetVerticesDirty();
+        }
+
         // 2. ContentSizeFitter: Vertical = PreferredSize (melebar ke atas secara dinamis)
         ContentSizeFitter csf = boxObj.GetComponent<ContentSizeFitter>();
         if (csf == null) csf = boxObj.AddComponent<ContentSizeFitter>();
@@ -1118,6 +1153,16 @@ public class Dialogue : MonoBehaviour
                 initialNpcLocalScale = npcSpriteRenderer.transform.localScale;
                 hasCachedInitialNpcScale = true;
             }
+            if (!hasCachedInitialNpcPos)
+            {
+                initialNpcLocalPos = npcSpriteRenderer.transform.localPosition;
+                hasCachedInitialNpcPos = true;
+            }
+            if (!hasCachedInitialNpcFlipX)
+            {
+                initialNpcFlipX = npcSpriteRenderer.flipX;
+                hasCachedInitialNpcFlipX = true;
+            }
             if (idleSprite == null)
             {
                 idleSprite = npcSpriteRenderer.sprite;
@@ -1139,6 +1184,11 @@ public class Dialogue : MonoBehaviour
 
         // Pastikan dialogue camera terhubung
         EnsureDialogueCamera();
+
+        if (!isInteracting)
+        {
+            HideAllDialogueBoxesImmediate();
+        }
     }
 
     private void OnEnable()
@@ -1158,10 +1208,36 @@ public class Dialogue : MonoBehaviour
         }
         isInteracting = false;
         isTyping = false;
+        canInteract = false;
+        HideAllDialogueBoxesImmediate();
     }
 
     private void Start()
     {
+        if (npcSpriteRenderer == null) npcSpriteRenderer = GetCharacterOwnerObject().GetComponent<SpriteRenderer>();
+        if (npcSpriteRenderer != null)
+        {
+            if (!hasCachedInitialNpcScale)
+            {
+                initialNpcLocalScale = npcSpriteRenderer.transform.localScale;
+                hasCachedInitialNpcScale = true;
+            }
+            if (!hasCachedInitialNpcPos)
+            {
+                initialNpcLocalPos = npcSpriteRenderer.transform.localPosition;
+                hasCachedInitialNpcPos = true;
+            }
+            if (!hasCachedInitialNpcFlipX)
+            {
+                initialNpcFlipX = npcSpriteRenderer.flipX;
+                hasCachedInitialNpcFlipX = true;
+            }
+            if (idleSprite == null && npcSpriteRenderer.sprite != null)
+            {
+                idleSprite = npcSpriteRenderer.sprite;
+            }
+        }
+
         EnsureInteractPromptHierarchy();
         EnsureDialogueCanvasSorting();
         EnsureWaisaiDialogueStandard();
@@ -1239,6 +1315,29 @@ public class Dialogue : MonoBehaviour
         }
 
         EnsureWaisaiDialogueStandard();
+        if (npcSpriteRenderer == null) npcSpriteRenderer = GetCharacterOwnerObject().GetComponent<SpriteRenderer>();
+        if (npcSpriteRenderer != null)
+        {
+            if (!hasCachedInitialNpcScale)
+            {
+                initialNpcLocalScale = npcSpriteRenderer.transform.localScale;
+                hasCachedInitialNpcScale = true;
+            }
+            if (!hasCachedInitialNpcPos)
+            {
+                initialNpcLocalPos = npcSpriteRenderer.transform.localPosition;
+                hasCachedInitialNpcPos = true;
+            }
+            if (!hasCachedInitialNpcFlipX)
+            {
+                initialNpcFlipX = npcSpriteRenderer.flipX;
+                hasCachedInitialNpcFlipX = true;
+            }
+            if (idleSprite == null && npcSpriteRenderer.sprite != null)
+            {
+                idleSprite = npcSpriteRenderer.sprite;
+            }
+        }
         RefreshPostQuestLoopState();
 
         if (InteractPrompt != null) InteractPrompt.SetActive(false);
@@ -1254,6 +1353,7 @@ public class Dialogue : MonoBehaviour
 
         // --- KUNCI GERAKAN PLAYER & NOLKAN VELOCITY ---
         SetPlayerMovementLock(true);
+        FacePlayerDuringDialogue();
 
         ApplyDialogueCameraZoom();
 
@@ -1311,6 +1411,12 @@ public class Dialogue : MonoBehaviour
                 localSource.spatialBlend = 0f;
             }
             typingAudioSource = localSource;
+        }
+
+        if (typingAudioSource != null)
+        {
+            typingAudioSource.spatialBlend = 0f;
+            typingAudioSource.volume = 1f;
         }
 
         if (typingAudioClip != null && typingAudioClip.loadState == AudioDataLoadState.Unloaded)
@@ -1441,7 +1547,13 @@ public class Dialogue : MonoBehaviour
                 }
                 if (typingAudioSource != null && Time.time >= nextTypingAudioTime && !typingAudioSource.isPlaying)
                 {
-                    typingAudioSource.PlayOneShot(typingAudioClip, typingAudioVolume);
+                    float effectiveTypingVol = typingAudioVolume > 0.001f
+                        ? Mathf.Clamp(typingAudioVolume * 3.0f, 0.85f, 1f)
+                        : 0f;
+                    if (effectiveTypingVol > 0f)
+                    {
+                        typingAudioSource.PlayOneShot(typingAudioClip, effectiveTypingVol);
+                    }
                     nextTypingAudioTime = Time.time + typingAudioInterval;
                 }
             }
@@ -1540,6 +1652,11 @@ public class Dialogue : MonoBehaviour
             ResetNPCSprite();
         }
 
+        if (npcSpriteRenderer != null && hasCachedInitialNpcFlipX)
+        {
+            npcSpriteRenderer.flipX = initialNpcFlipX;
+        }
+
         if (DialogueBox != null) DialogueBox.SetActive(false);
         if (PlayerDialogueBox != null) PlayerDialogueBox.SetActive(false);
         if (SecondaryNPCDialogueBox != null) SecondaryNPCDialogueBox.SetActive(false);
@@ -1597,7 +1714,8 @@ public class Dialogue : MonoBehaviour
     {
         if (IsMapNPC()) return;
 
-        bool shouldLoop = QuestJournalManager.IsCurrentSceneIslandCompletedPersistent();
+        bool islandCompleted = QuestJournalManager.IsCurrentSceneIslandCompletedPersistent();
+        bool shouldLoop = islandCompleted;
 
         if (!shouldLoop && !string.IsNullOrEmpty(loopTriggerQuestID))
         {
@@ -1606,7 +1724,40 @@ public class Dialogue : MonoBehaviour
 
         if (!shouldLoop && loopTriggerMinStage >= 0 && MasterQuestManager.Instance != null)
         {
-            shouldLoop = MasterQuestManager.Instance.CurrentStage >= loopTriggerMinStage;
+            bool allowStageLoop = true;
+            if (gameObject.name == "PetugasHub" && !QuestJournalManager.HasCompletedQuestIDPersistent("01_Waisai"))
+            {
+                allowStageLoop = false;
+            }
+            if (allowStageLoop && questGiver != null && questGiver.QuestToGive != null && !hasCompletedInitialDialogue)
+            {
+                string qid = questGiver.QuestToGive.QuestID;
+                bool questAlreadyActiveOrDone = QuestJournalManager.HasCompletedQuestIDPersistent(qid)
+                    || (QuestController.Instance != null && QuestController.Instance.IsQuestActive(qid));
+                if (!questAlreadyActiveOrDone)
+                {
+                    allowStageLoop = false;
+                }
+            }
+
+            if (allowStageLoop)
+            {
+                shouldLoop = MasterQuestManager.Instance.CurrentStage >= loopTriggerMinStage;
+            }
+        }
+
+        // Pengaman: NPC pemberi quest awal yang belum selesai tidak boleh lompat langsung ke loop dialog
+        if (!islandCompleted && !hasCompletedInitialDialogue && string.IsNullOrEmpty(loopTriggerQuestID) && loopTriggerMinStage < 0)
+        {
+            if (questGiver != null && questGiver.QuestToGive != null)
+            {
+                string qid = questGiver.QuestToGive.QuestID;
+                if (!QuestJournalManager.HasCompletedQuestIDPersistent(qid)
+                    && (QuestController.Instance == null || !QuestController.Instance.IsQuestActive(qid)))
+                {
+                    shouldLoop = false;
+                }
+            }
         }
 
         if (shouldLoop || hasCompletedInitialDialogue)
@@ -1718,6 +1869,11 @@ public class Dialogue : MonoBehaviour
             initialNpcLocalScale = npcSpriteRenderer.transform.localScale;
             hasCachedInitialNpcScale = true;
         }
+        if (!hasCachedInitialNpcPos)
+        {
+            initialNpcLocalPos = npcSpriteRenderer.transform.localPosition;
+            hasCachedInitialNpcPos = true;
+        }
 
         npcSpriteRenderer.sprite = targetSprite;
 
@@ -1738,6 +1894,30 @@ public class Dialogue : MonoBehaviour
                 npcSpriteRenderer.transform.localScale = initialNpcLocalScale;
             }
             return;
+        }
+
+        // Normalisasi skala & sejajarkan posisi kaki bawah untuk sprite posing TourGuide asking_*
+        if (idleSprite != null && targetSprite.name.IndexOf("asking_", StringComparison.OrdinalIgnoreCase) >= 0)
+        {
+            const float askingScaleFactor = 0.78f;
+            Vector3 targetScale = new Vector3(
+                initialNpcLocalScale.x * askingScaleFactor,
+                initialNpcLocalScale.y * askingScaleFactor,
+                initialNpcLocalScale.z);
+            npcSpriteRenderer.transform.localScale = targetScale;
+
+            float idleFootOffsetY = idleSprite.bounds.min.y * initialNpcLocalScale.y;
+            float targetFootOffsetY = targetSprite.bounds.min.y * targetScale.y;
+            npcSpriteRenderer.transform.localPosition = new Vector3(
+                initialNpcLocalPos.x,
+                initialNpcLocalPos.y + (idleFootOffsetY - targetFootOffsetY),
+                initialNpcLocalPos.z);
+            return;
+        }
+
+        if (hasCachedInitialNpcPos)
+        {
+            npcSpriteRenderer.transform.localPosition = initialNpcLocalPos;
         }
 
         // Samakan ukuran visual sprite DialogueLineSprites dengan scale awal di Hierarchy
@@ -1765,6 +1945,39 @@ public class Dialogue : MonoBehaviour
         if (npcSpriteRenderer != null && idleSprite != null)
         {
             ApplyNPCSpriteWithScale(idleSprite);
+        }
+        else if (npcSpriteRenderer != null && hasCachedInitialNpcPos)
+        {
+            npcSpriteRenderer.transform.localPosition = initialNpcLocalPos;
+        }
+    }
+
+    private void FacePlayerDuringDialogue()
+    {
+        if (npcSpriteRenderer == null || CheckIsCutscene() || speaker2IsOtherNpc) return;
+        if (idleSprite != null && idleSprite.name.IndexOf("Tiduran_Gag", StringComparison.OrdinalIgnoreCase) >= 0) return;
+        if (gameObject.name.IndexOf("Perahu", StringComparison.OrdinalIgnoreCase) >= 0
+            || (npcSpriteRenderer.sprite != null && npcSpriteRenderer.sprite.name.IndexOf("Perahu", StringComparison.OrdinalIgnoreCase) >= 0))
+        {
+            return;
+        }
+
+        GameObject pObj = cachedPlayerObj != null ? cachedPlayerObj : GameObject.FindGameObjectWithTag("Player");
+        if (pObj == null) pObj = GameObject.Find("Player");
+        if (pObj == null) return;
+
+        if (!hasCachedInitialNpcFlipX)
+        {
+            initialNpcFlipX = npcSpriteRenderer.flipX;
+            hasCachedInitialNpcFlipX = true;
+        }
+
+        float dx = pObj.transform.position.x - npcSpriteRenderer.transform.position.x;
+        if (Mathf.Abs(dx) > 0.05f)
+        {
+            bool playerIsOnLeft = dx < 0f;
+            bool negScaleX = npcSpriteRenderer.transform.lossyScale.x < 0f;
+            npcSpriteRenderer.flipX = negScaleX ? !playerIsOnLeft : playerIsOnLeft;
         }
     }
 
@@ -1929,6 +2142,29 @@ public class Dialogue : MonoBehaviour
         }
 
         EnsureWaisaiDialogueStandard();
+        if (npcSpriteRenderer == null) npcSpriteRenderer = GetCharacterOwnerObject().GetComponent<SpriteRenderer>();
+        if (npcSpriteRenderer != null)
+        {
+            if (!hasCachedInitialNpcScale)
+            {
+                initialNpcLocalScale = npcSpriteRenderer.transform.localScale;
+                hasCachedInitialNpcScale = true;
+            }
+            if (!hasCachedInitialNpcPos)
+            {
+                initialNpcLocalPos = npcSpriteRenderer.transform.localPosition;
+                hasCachedInitialNpcPos = true;
+            }
+            if (!hasCachedInitialNpcFlipX)
+            {
+                initialNpcFlipX = npcSpriteRenderer.flipX;
+                hasCachedInitialNpcFlipX = true;
+            }
+            if (idleSprite == null && npcSpriteRenderer.sprite != null)
+            {
+                idleSprite = npcSpriteRenderer.sprite;
+            }
+        }
         RefreshPostQuestLoopState();
 
         if (InteractPrompt != null) InteractPrompt.SetActive(false);
@@ -1944,6 +2180,7 @@ public class Dialogue : MonoBehaviour
 
         // --- KUNCI GERAKAN PLAYER & NOLKAN VELOCITY ---
         SetPlayerMovementLock(true);
+        FacePlayerDuringDialogue();
 
         ApplyDialogueCameraZoom();
 
@@ -2001,9 +2238,9 @@ public class Dialogue : MonoBehaviour
                 dialogueCamera.Lens = boatLens;
 
                 var follow = dialogueCamera.GetComponent<Unity.Cinemachine.CinemachineFollow>();
-                if (follow != null)
+                if (follow != null && Mathf.Abs(follow.FollowOffset.y) < 0.01f)
                 {
-                    follow.FollowOffset = new Vector3(0f, 1.4f, -10f);
+                    follow.FollowOffset = new Vector3(0f, 1.15f, -10f);
                 }
 
                 dialogueCamera.Priority.Value = 20;
