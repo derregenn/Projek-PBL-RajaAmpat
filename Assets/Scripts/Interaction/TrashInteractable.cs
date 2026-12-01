@@ -18,6 +18,7 @@ public class TrashInteractable : MonoBehaviour, IInteractable
     [Header("QTE Hold E")]
     [Tooltip("Hubungkan komponen QTE2 di Inspector. Sampah diambil setelah QTE berhasil.")]
     [SerializeField] private QTE2 holdQTE;
+    [SerializeField] private bool crouchWhileHolding;
 
     [Header("UI Collectibles (Dari Kamu)")]
     [Tooltip("Tarik teks 'Progress' dari papan cokelat ke kolom ini")]
@@ -36,6 +37,8 @@ public class TrashInteractable : MonoBehaviour, IInteractable
     private int maxTrash = 20;
     private bool collectionInProgress;
     private bool collected;
+    private bool isCollectionCrouching;
+    private Player collectionPlayer;
     public UnityEvent onInteractComplete; // Akan muncul di Inspector
 
     private void Awake()
@@ -51,6 +54,13 @@ public class TrashInteractable : MonoBehaviour, IInteractable
         }
     }
 
+    private void Update()
+    {
+        if (!crouchWhileHolding || !collectionInProgress || holdQTE == null || collectionPlayer == null) return;
+
+        SetCollectionCrouch(Input.GetKey(holdQTE.targetKey));
+    }
+
     public void Interact()
     {
         if (collected || collectionInProgress) return;
@@ -58,6 +68,15 @@ public class TrashInteractable : MonoBehaviour, IInteractable
 
         if (holdQTE != null)
         {
+            if (crouchWhileHolding)
+            {
+                collectionPlayer = FindFirstObjectByType<Player>();
+                if (collectionPlayer == null)
+                {
+                    Debug.LogWarning("[TrashInteractable] Player tidak ditemukan untuk animasi jongkok.", this);
+                }
+            }
+
             collectionInProgress = true;
             holdQTE.onSuccess.RemoveListener(CompleteCollection);
             holdQTE.onSuccess.AddListener(CompleteCollection);
@@ -85,7 +104,27 @@ public class TrashInteractable : MonoBehaviour, IInteractable
             holdQTE.onFail.RemoveListener(CancelCollection);
         }
         collectionInProgress = false;
+        RestoreCollectionPose();
         Debug.Log("[TrashInteractable] QTE Gagal/Dibatalkan. Interaksi siap dicoba kembali.");
+    }
+
+    private void SetCollectionCrouch(bool crouching)
+    {
+        if (isCollectionCrouching == crouching) return;
+
+        collectionPlayer.SetCrouching(crouching, false);
+        isCollectionCrouching = crouching;
+    }
+
+    private void RestoreCollectionPose()
+    {
+        if (isCollectionCrouching && collectionPlayer != null)
+        {
+            collectionPlayer.SetCrouching(false, false);
+        }
+
+        isCollectionCrouching = false;
+        collectionPlayer = null;
     }
 
     // Dipanggil otomatis saat QTE2 berhasil.
@@ -101,6 +140,7 @@ public class TrashInteractable : MonoBehaviour, IInteractable
         }
 
         collectionInProgress = false;
+        RestoreCollectionPose();
 
         // 1. Jalankan Logika Quest di QuestController jika ada
         if (QuestController.Instance != null && !string.IsNullOrEmpty(objectiveID))
@@ -183,7 +223,7 @@ public class TrashInteractable : MonoBehaviour, IInteractable
 
     public string GetPromptText()
     {
-        if (!QuestProgressionGate.Passes(requiredActiveObjectiveID, string.Empty, requiredCompletedQuestID)) return "";
+        if (collectionInProgress || !QuestProgressionGate.Passes(requiredActiveObjectiveID, string.Empty, requiredCompletedQuestID)) return "";
         return string.IsNullOrEmpty(customPrompt) ? "Ambil Sampah" : customPrompt;
     }
 }

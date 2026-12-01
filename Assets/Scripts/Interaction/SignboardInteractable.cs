@@ -7,6 +7,18 @@ public class SignboardInteractable : MonoBehaviour, IInteractable
     [Header("UI Reference")]
     [SerializeField] private GameObject infoPanel;
 
+    [Header("Movement Lock")]
+    [Tooltip("Assign the player's movement component to disable while this signboard is open.")]
+    [SerializeField] private Behaviour playerMovement;
+    [Tooltip("Optional Rigidbody fallback if no movement component is assigned.")]
+    [SerializeField] private Rigidbody2D playerRigidbody;
+    [SerializeField] private CharacterController playerCharacterController;
+    private bool movementWasEnabled;
+    private bool movementIsLocked;
+    private RigidbodyConstraints2D previousRigidbodyConstraints;
+    private bool previousRigidbodyWasSimulated;
+    private bool characterControllerWasEnabled;
+
     [Header("Animation")]
     [SerializeField] private float animationDuration = 0.3f;
     [SerializeField] private float pushDistance = 80f;
@@ -129,6 +141,7 @@ public class SignboardInteractable : MonoBehaviour, IInteractable
         if (isOpen)
         {
             activeOpenSignboard = this;
+            LockPlayerMovement();
             if (audioSource != null && popupSfx != null)
             {
                 audioSource.PlayOneShot(popupSfx);
@@ -140,9 +153,89 @@ public class SignboardInteractable : MonoBehaviour, IInteractable
         else
         {
             if (activeOpenSignboard == this) activeOpenSignboard = null;
+            UnlockPlayerMovement();
             StopVoiceOverAndAutoClose();
             CloseSignboard();
         }
+    }
+
+    private void LockPlayerMovement()
+    {
+        if (movementIsLocked) return;
+        movementIsLocked = true;
+
+        if (playerMovement != null)
+        {
+            movementWasEnabled = playerMovement.enabled;
+            playerMovement.enabled = false;
+        }
+
+        if (playerRigidbody == null)
+        {
+            if (playerMovement != null)
+            {
+                playerRigidbody = playerMovement.GetComponentInParent<Rigidbody2D>();
+            }
+
+            if (playerRigidbody == null)
+            {
+                GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
+                if (playerObject != null)
+                {
+                    playerRigidbody = playerObject.GetComponentInChildren<Rigidbody2D>();
+                    if (playerCharacterController == null)
+                        playerCharacterController = playerObject.GetComponentInChildren<CharacterController>();
+                }
+            }
+        }
+
+        if (playerRigidbody != null)
+        {
+            previousRigidbodyConstraints = playerRigidbody.constraints;
+            previousRigidbodyWasSimulated = playerRigidbody.simulated;
+            playerRigidbody.linearVelocity = Vector2.zero;
+            playerRigidbody.angularVelocity = 0f;
+            playerRigidbody.constraints = RigidbodyConstraints2D.FreezePositionX
+                                        | RigidbodyConstraints2D.FreezePositionY
+                                        | RigidbodyConstraints2D.FreezeRotation;
+            playerRigidbody.simulated = true;
+        }
+
+        if (playerCharacterController == null && playerMovement == null)
+        {
+            GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
+            if (playerObject != null)
+                playerCharacterController = playerObject.GetComponentInChildren<CharacterController>();
+        }
+
+        if (playerCharacterController != null)
+        {
+            characterControllerWasEnabled = playerCharacterController.enabled;
+            playerCharacterController.enabled = false;
+        }
+    }
+
+    private void UnlockPlayerMovement()
+    {
+        if (!movementIsLocked) return;
+
+        if (playerMovement != null)
+        {
+            playerMovement.enabled = movementWasEnabled;
+        }
+
+        if (playerRigidbody != null)
+        {
+            playerRigidbody.constraints = previousRigidbodyConstraints;
+            playerRigidbody.simulated = previousRigidbodyWasSimulated;
+        }
+
+        if (playerCharacterController != null)
+        {
+            playerCharacterController.enabled = characterControllerWasEnabled;
+        }
+
+        movementIsLocked = false;
     }
 
     private void StartVoiceOverAndAutoClose()
@@ -198,6 +291,7 @@ public class SignboardInteractable : MonoBehaviour, IInteractable
         {
             isOpen = false;
             if (activeOpenSignboard == this) activeOpenSignboard = null;
+            UnlockPlayerMovement();
             AnimatePanel(false);
             CloseSignboard();
         }
@@ -272,6 +366,7 @@ public class SignboardInteractable : MonoBehaviour, IInteractable
 
     private void OnDisable()
     {
+        UnlockPlayerMovement();
         isOpen = false;
         if (activeOpenSignboard == this) activeOpenSignboard = null;
         StopVoiceOverAndAutoClose();
@@ -283,6 +378,7 @@ public class SignboardInteractable : MonoBehaviour, IInteractable
         {
             isOpen = false;
             if (activeOpenSignboard == this) activeOpenSignboard = null;
+            UnlockPlayerMovement();
             StopVoiceOverAndAutoClose();
             AnimatePanel(false);
             CloseSignboard();

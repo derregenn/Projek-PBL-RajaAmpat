@@ -5,7 +5,6 @@ using UnityEngine.Events;
 public class StealthQTEInteractable : MonoBehaviour, IInteractable
 {
     [Header("Behavior")]
-    [SerializeField] private string promptText = "Maju Perlahan";
     [SerializeField] private SequenceQTE qteToTrigger; // Referensi QTE sama seperti di BiotaInteractable
     [SerializeField] private string playerTag = "Player";
 
@@ -294,8 +293,7 @@ public class StealthQTEInteractable : MonoBehaviour, IInteractable
 
     public string GetPromptText()
     {
-        if (isDone || !QuestProgressionGate.Passes(requiredActiveObjectiveID, string.Empty, requiredCompletedQuestID)) return "";
-        return promptText;
+        return string.Empty;
     }
 
     /// <summary>

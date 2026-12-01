@@ -124,6 +124,43 @@ public class MisoolLandSceneManager : MonoBehaviour
         }
     }
 
+    public void StartTourGuideDialogueAfterTurtleRescue()
+    {
+        if (tourGuideStart == null)
+        {
+            Debug.LogError("[MisoolLandSceneManager] Tour Guide awal tidak ditemukan.", this);
+            return;
+        }
+
+        tourGuideStart.SetActive(true);
+        Dialogue dialogue = tourGuideStart.GetComponent<Dialogue>();
+        if (dialogue == null)
+        {
+            Debug.LogError("[MisoolLandSceneManager] Dialogue Tour Guide awal tidak ditemukan.", this);
+            return;
+        }
+
+        dialogue.StartDialogue();
+    }
+
+    public void GiveTourGuideQuestAfterDialogue()
+    {
+        if (tourGuideStart == null)
+        {
+            Debug.LogError("[MisoolLandSceneManager] Tour Guide awal tidak ditemukan.", this);
+            return;
+        }
+
+        QuestGiver questGiver = tourGuideStart.GetComponent<QuestGiver>();
+        if (questGiver == null)
+        {
+            Debug.LogError("[MisoolLandSceneManager] QuestGiver Tour Guide awal tidak ditemukan.", this);
+            return;
+        }
+
+        questGiver.GiveQuest();
+    }
+
     // Dipanggil saat Event OnDialogueEnd() Ibu-Ibu di Point 9 Selesai
     public void TriggerPoint9FadeAndTourGuide()
     {

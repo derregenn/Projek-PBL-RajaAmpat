@@ -202,6 +202,16 @@ public class Player : MonoBehaviour
         isCrouching = crouching;
         isCrouchingGagVariant = crouching && gagVariant;
 
+        if (HasBoolParam("isCrouching"))
+        {
+            animator.SetBool("isCrouching", crouching && !gagVariant);
+        }
+
+        if (HasBoolParam("isCrouchingGag"))
+        {
+            animator.SetBool("isCrouchingGag", crouching && gagVariant);
+        }
+
         if (crouching)
         {
             if (rb != null && rb.bodyType != RigidbodyType2D.Kinematic)
