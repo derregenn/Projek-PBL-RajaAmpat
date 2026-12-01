@@ -35,7 +35,7 @@ public class Dialogue : MonoBehaviour
     [Header("Typing Audio")]
     [SerializeField] private AudioSource typingAudioSource;
     [SerializeField] private AudioClip typingAudioClip;
-    [SerializeField, Range(0f, 1f)] private float typingAudioVolume = 0.3f;
+    [SerializeField, Range(0f, 1f)] private float typingAudioVolume = 1.0f;
     [SerializeField, Min(0f)] private float typingAudioInterval = 0.06f;
     private float nextTypingAudioTime;
 
@@ -852,6 +852,94 @@ public class Dialogue : MonoBehaviour
 
             ConfigureNextPromptVisual(nextObj);
         }
+
+        // 6. Tanda panah kecil (speech bubble tail) di bawah DialogueBox
+        EnsureDialogueBoxTailArrow(boxObj);
+    }
+
+    private static Sprite cachedTailArrowSprite;
+
+    private static Sprite GetOrCreateTailArrowSprite()
+    {
+        if (cachedTailArrowSprite != null) return cachedTailArrowSprite;
+
+        const int w = 32;
+        const int h = 20;
+        Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
+        {
+            filterMode = FilterMode.Bilinear,
+            wrapMode = TextureWrapMode.Clamp
+        };
+
+        Color[] pixels = new Color[w * h];
+        float halfW = (w - 1) * 0.5f;
+
+        // Gambar segitiga mengarah ke bawah (y = 0 di bawah, y = h-1 di atas menempel ke box)
+        for (int y = 0; y < h; y++)
+        {
+            float t = (float)y / (h - 1); // 0 di ujung bawah, 1 di pangkal atas
+            float span = t * halfW;
+            for (int x = 0; x < w; x++)
+            {
+                float dist = Mathf.Abs(x - halfW);
+                float alpha = Mathf.Clamp01(span - dist + 0.75f);
+                pixels[y * w + x] = new Color(1f, 1f, 1f, alpha);
+            }
+        }
+
+        tex.SetPixels(pixels);
+        tex.Apply();
+
+        cachedTailArrowSprite = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 1f), 100f);
+        return cachedTailArrowSprite;
+    }
+
+    public static void EnsureDialogueBoxTailArrow(GameObject boxObj)
+    {
+        if (boxObj == null || !Application.isPlaying) return;
+
+        Transform existing = boxObj.transform.Find("DialogueTailArrow");
+        GameObject arrowObj = existing != null ? existing.gameObject : new GameObject("DialogueTailArrow", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(LayoutElement));
+        if (existing == null)
+        {
+            arrowObj.transform.SetParent(boxObj.transform, false);
+        }
+
+        LayoutElement le = arrowObj.GetComponent<LayoutElement>();
+        if (le == null) le = arrowObj.AddComponent<LayoutElement>();
+        le.ignoreLayout = true;
+
+        RectTransform rt = arrowObj.GetComponent<RectTransform>();
+        if (rt != null)
+        {
+            rt.anchorMin = new Vector2(0.5f, 0f);
+            rt.anchorMax = new Vector2(0.5f, 0f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.anchoredPosition = new Vector2(0f, 2f);
+            rt.sizeDelta = new Vector2(22f, 13f);
+            rt.localScale = Vector3.one;
+        }
+
+        Image arrowImg = arrowObj.GetComponent<Image>();
+        if (arrowImg == null) arrowImg = arrowObj.AddComponent<Image>();
+        arrowImg.sprite = GetOrCreateTailArrowSprite();
+        arrowImg.raycastTarget = false;
+
+        Color boxColor = new Color(0f, 0f, 0f, 0.85f);
+        Image boxImg = boxObj.GetComponent<Image>();
+        if (boxImg != null && boxImg.enabled)
+        {
+            boxColor = boxImg.color;
+        }
+        else
+        {
+            ProceduralRoundedRect rounded = boxObj.GetComponent<ProceduralRoundedRect>();
+            if (rounded != null && rounded.enabled)
+            {
+                boxColor = rounded.color;
+            }
+        }
+        arrowImg.color = boxColor;
     }
 
     public static void ConfigureNextPromptVisual(GameObject nextObj)
@@ -1311,6 +1399,18 @@ public class Dialogue : MonoBehaviour
                 localSource.spatialBlend = 0f;
             }
             typingAudioSource = localSource;
+        }
+
+        if (typingAudioSource != null)
+        {
+            typingAudioSource.enabled = true;
+            typingAudioSource.spatialBlend = 0f;
+            typingAudioSource.volume = 1f;
+        }
+
+        if (typingAudioVolume < 0.85f)
+        {
+            typingAudioVolume = 1.0f;
         }
 
         if (typingAudioClip != null && typingAudioClip.loadState == AudioDataLoadState.Unloaded)

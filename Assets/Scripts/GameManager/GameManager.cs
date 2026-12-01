@@ -280,9 +280,7 @@ public class GameManager : MonoBehaviour
 
     public void BackToMainMenu()
     {
-        Time.timeScale = 1f;
-        isPaused = false;
-        if (PauseManager.Instance != null) PauseManager.Instance.SetPausedState(false);
+        ResumeGame();
         SceneManager.LoadScene("01_MainMenu");
     }
 

@@ -114,6 +114,10 @@ public class MainMenu : MonoBehaviour
     public void QuitGame()
     {
         Debug.Log("Game Quit!");
+        Time.timeScale = 1f;
         Application.Quit();
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#endif
     }
 }

@@ -300,11 +300,50 @@ public class QuestTabUI : MonoBehaviour
         }
     }
 
+    public void EnsureQuestIconVisible()
+    {
+        Transform leftPanel = transform.Find("LeftPanel");
+        if (questIconImage == null && leftPanel != null)
+        {
+            Transform iconTr = leftPanel.Find("QuestIcon");
+            if (iconTr != null) questIconImage = iconTr.GetComponent<Image>();
+        }
+
+        if (questIconImage == null) return;
+
+        questIconImage.enabled = true;
+        questIconImage.color = Color.white;
+        questIconImage.preserveAspect = true;
+
+        if (questIconImage.sprite == null)
+        {
+            foreach (Sprite sp in Resources.FindObjectsOfTypeAll<Sprite>())
+            {
+                if (sp != null && sp.name.StartsWith("QuestIcon"))
+                {
+                    questIconImage.sprite = sp;
+                    break;
+                }
+            }
+        }
+
+        if (leftPanel != null)
+        {
+            if (questIconImage.transform.parent != leftPanel)
+            {
+                questIconImage.transform.SetParent(leftPanel, false);
+            }
+            // Pastikan QuestIcon selalu berada di urutan paling depan agar tidak tertutup Panel/Card
+            questIconImage.transform.SetAsLastSibling();
+        }
+    }
+
     public void RegisterToJournalManager()
     {
         EnsureCanvasSortingOrder();
         EnsureStandardPageIndicator();
         EnsureSpecialAwardsInCollectibles();
+        EnsureQuestIconVisible();
 
         QuestJournalManager manager = QuestJournalManager.Instance;
         if (manager == null)

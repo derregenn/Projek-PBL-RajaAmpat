@@ -26,7 +26,7 @@ public class Dialogue2 : MonoBehaviour
     [Header("Typing Audio")]
     [SerializeField] private AudioSource typingAudioSource;
     [SerializeField] private AudioClip typingAudioClip;
-    [SerializeField, Range(0f, 1f)] private float typingAudioVolume = 0.3f;
+    [SerializeField, Range(0f, 1f)] private float typingAudioVolume = 1.0f;
     [SerializeField, Min(0f)] private float typingAudioInterval = 0.06f;
     private float nextTypingAudioTime;
 
@@ -289,6 +289,18 @@ public class Dialogue2 : MonoBehaviour
                 localSource.spatialBlend = 0f;
             }
             typingAudioSource = localSource;
+        }
+
+        if (typingAudioSource != null)
+        {
+            typingAudioSource.enabled = true;
+            typingAudioSource.spatialBlend = 0f;
+            typingAudioSource.volume = 1f;
+        }
+
+        if (typingAudioVolume < 0.85f)
+        {
+            typingAudioVolume = 1.0f;
         }
 
         if (typingAudioClip != null && typingAudioClip.loadState == AudioDataLoadState.Unloaded)

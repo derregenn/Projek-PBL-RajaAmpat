@@ -4,6 +4,10 @@ using UnityEngine.SceneManagement;
 
 public class PauseMenuBinder : MonoBehaviour
 {
+    private Image audioButtonImage;
+    private Sprite cachedSpeakerOnSprite;
+    private Sprite cachedSpeakerMuteSprite;
+
     private void Awake()
     {
         BindButtons();
@@ -16,7 +20,20 @@ public class PauseMenuBinder : MonoBehaviour
 
     private void OnEnable()
     {
+        AudioManager.OnMuteChanged -= HandleMuteChanged;
+        AudioManager.OnMuteChanged += HandleMuteChanged;
         BindButtons();
+        RefreshAudioIcon();
+    }
+
+    private void OnDisable()
+    {
+        AudioManager.OnMuteChanged -= HandleMuteChanged;
+    }
+
+    private void HandleMuteChanged(bool muted)
+    {
+        RefreshAudioIcon();
     }
 
     public void BindButtons()
@@ -44,7 +61,7 @@ public class PauseMenuBinder : MonoBehaviour
                 btn.onClick.RemoveListener(OnResumeClicked);
                 btn.onClick.AddListener(OnResumeClicked);
             }
-            else if (btnName.Contains("mainmenu") || btnName.Contains("menu"))
+            else if (btnName.Contains("mainmenu") || btnName.Contains("menu") || btnName.Contains("exit") || btnName.Contains("quit"))
             {
                 btn.onClick.RemoveListener(OnMainMenuClicked);
                 btn.onClick.AddListener(OnMainMenuClicked);
@@ -54,11 +71,67 @@ public class PauseMenuBinder : MonoBehaviour
                 btn.onClick.RemoveListener(OnSaveClicked);
                 btn.onClick.AddListener(OnSaveClicked);
             }
-            else if (btnName.Contains("audio") || btnName.Contains("sound"))
+            else if (btnName.Contains("audio") || btnName.Contains("sound") || btnName.Contains("mute"))
             {
+                audioButtonImage = btn.GetComponent<Image>();
+                if (audioButtonImage != null && cachedSpeakerOnSprite == null && audioButtonImage.sprite != null)
+                {
+                    cachedSpeakerOnSprite = audioButtonImage.sprite;
+                }
+
+                // Cek apakah button sudah memiliki listener AudioManager.ToggleAudio() di Inspector
+                // agar tidak terpanggil 2 kali (double toggle) saat diklik
+                bool hasPersistentToggleAudio = false;
+                int persistentCount = btn.onClick.GetPersistentEventCount();
+                for (int i = 0; i < persistentCount; i++)
+                {
+                    if (btn.onClick.GetPersistentMethodName(i) == "ToggleAudio")
+                    {
+                        hasPersistentToggleAudio = true;
+                        break;
+                    }
+                }
+
                 btn.onClick.RemoveListener(OnToggleAudioClicked);
-                btn.onClick.AddListener(OnToggleAudioClicked);
+                if (!hasPersistentToggleAudio)
+                {
+                    btn.onClick.AddListener(OnToggleAudioClicked);
+                }
             }
+        }
+
+        RefreshAudioIcon();
+    }
+
+    private void RefreshAudioIcon()
+    {
+        if (audioButtonImage == null) return;
+
+        bool isMuted = AudioManager.Instance != null ? AudioManager.Instance.IsMuted : (AudioListener.volume <= 0.001f);
+
+        if (cachedSpeakerOnSprite == null && AudioManager.Instance != null)
+        {
+            cachedSpeakerOnSprite = AudioManager.Instance.speakerOnSprite;
+        }
+        if (cachedSpeakerMuteSprite == null && AudioManager.Instance != null)
+        {
+            cachedSpeakerMuteSprite = AudioManager.Instance.speakerMuteSprite;
+        }
+
+        if (cachedSpeakerOnSprite == null || cachedSpeakerMuteSprite == null)
+        {
+            foreach (Sprite sp in Resources.FindObjectsOfTypeAll<Sprite>())
+            {
+                if (sp == null) continue;
+                if (cachedSpeakerOnSprite == null && sp.name.StartsWith("speaker on")) cachedSpeakerOnSprite = sp;
+                if (cachedSpeakerMuteSprite == null && sp.name.StartsWith("speaker mute")) cachedSpeakerMuteSprite = sp;
+            }
+        }
+
+        Sprite targetSprite = isMuted ? cachedSpeakerMuteSprite : cachedSpeakerOnSprite;
+        if (targetSprite != null)
+        {
+            audioButtonImage.sprite = targetSprite;
         }
     }
 

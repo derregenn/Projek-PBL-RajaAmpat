@@ -26,6 +26,8 @@ public class QuestSlider : MonoBehaviour
 
     [Header("Normalisasi Skala & Posisi")]
     [SerializeField] private bool normalizeTrackerLayout = true;
+    [Tooltip("Jika aktif, tracker tetap tampil selama objective/quest belum selesai.")]
+    [SerializeField] private bool stayVisibleWhileObjectiveActive = true;
 
     private Coroutine slideCoroutine;
 
@@ -168,8 +170,17 @@ public class QuestSlider : MonoBehaviour
         // Hentikan animasi yang sedang berjalan (jika ada) agar tidak bentrok
         if (slideCoroutine != null) StopCoroutine(slideCoroutine);
 
-        // Mulai animasi masuk -> diam -> keluar
+        // Mulai animasi masuk (dan tetap tampil jika stayVisibleWhileObjectiveActive aktif)
         slideCoroutine = StartCoroutine(SlideSequence());
+    }
+
+    public void HideQuestPopup()
+    {
+        if (!gameObject.activeInHierarchy) return;
+        if (panelRect == null) panelRect = GetComponent<RectTransform>();
+        EnsureStandardTrackerLayout();
+        if (slideCoroutine != null) StopCoroutine(slideCoroutine);
+        slideCoroutine = StartCoroutine(SlideOutSequence());
     }
 
     private IEnumerator SlideSequence()
@@ -194,13 +205,25 @@ public class QuestSlider : MonoBehaviour
         }
         panelRect.anchoredPosition = visiblePosition;
 
+        if (stayVisibleWhileObjectiveActive)
+        {
+            // Tetap tampil sampai HideQuestPopup() dipanggil saat quest/objective selesai
+            slideCoroutine = null;
+            yield break;
+        }
+
         // 2. DIAM DI LAYAR
         yield return new WaitForSeconds(displayDuration);
 
         // 3. SLIDE OUT (Keluar layar)
+        yield return SlideOutSequence();
+    }
+
+    private IEnumerator SlideOutSequence()
+    {
         PlaySfx(slideOutSfx);
-        time = 0;
-        startPos = panelRect.anchoredPosition;
+        float time = 0;
+        Vector2 startPos = panelRect.anchoredPosition;
 
         while (time < slideDuration)
         {
@@ -212,6 +235,7 @@ public class QuestSlider : MonoBehaviour
             yield return null;
         }
         panelRect.anchoredPosition = hiddenPosition;
+        slideCoroutine = null;
     }
 
     private void PlaySfx(AudioClip clip)

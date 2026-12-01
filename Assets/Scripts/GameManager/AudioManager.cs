@@ -25,12 +25,21 @@ public class AudioManager : MonoBehaviour
     [Header("Additional Audio Layers")]
     public List<AudioLayer> audioLayers = new List<AudioLayer>();
 
+    [Header("Mute UI Sprites (Opsional)")]
+    public Sprite speakerOnSprite;
+    public Sprite speakerMuteSprite;
+
     private bool isMuted = false;
+    public bool IsMuted => isMuted;
+    public static event System.Action<bool> OnMuteChanged;
 
     private void Awake()
     {
         if (Instance != null && Instance != this)
         {
+            if (Instance.speakerOnSprite == null && speakerOnSprite != null) Instance.speakerOnSprite = speakerOnSprite;
+            if (Instance.speakerMuteSprite == null && speakerMuteSprite != null) Instance.speakerMuteSprite = speakerMuteSprite;
+
             if (GetComponent<SeamlessLoopCrossfade>() != null)
             {
                 enabled = false;
@@ -41,6 +50,7 @@ public class AudioManager : MonoBehaviour
         }
 
         Instance = this;
+        isMuted = AudioListener.volume <= 0.001f;
     }
 
     private void Start()
@@ -133,5 +143,6 @@ public class AudioManager : MonoBehaviour
     {
         isMuted = !isMuted;
         AudioListener.volume = isMuted ? 0f : 1f;
+        OnMuteChanged?.Invoke(isMuted);
     }
 }

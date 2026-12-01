@@ -149,6 +149,10 @@ public class QuestController : MonoBehaviour
 
             Debug.Log($"[QuestController] HUD di-refresh & ditampilkan untuk quest aktif: '{lastActive.QuestTitle}'.");
         }
+        else if (questSliderAnim != null && ActiveQuests.Count == 0)
+        {
+            questSliderAnim.SnapToHidden();
+        }
     }
 
     // ========================================
