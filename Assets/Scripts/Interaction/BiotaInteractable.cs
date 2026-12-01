@@ -82,6 +82,9 @@ public class BiotaInteractable : MonoBehaviour, IInteractable
 
     private void OnQTESuccess()
     {
+        if (isDone) return;
+
+        isDone = true;
         StartCoroutine(CinematicSequence());
     }
 
@@ -118,7 +121,6 @@ public class BiotaInteractable : MonoBehaviour, IInteractable
             QuestController.Instance.ProgressObjective(objectiveID, 1);
         }
 
-        isDone = true;
         Debug.Log($"Interaksi dengan {biotaName} selesai!");
 
         // 7. Panggil event jika ada listener
@@ -134,5 +136,5 @@ public class BiotaInteractable : MonoBehaviour, IInteractable
         onInteractComplete?.Invoke();
     }
 
-    public string GetPromptText() => isDone ? biotaName : $"Bantu {biotaName}";
+    public string GetPromptText() => isDone ? string.Empty : $"Bantu {biotaName}";
 }

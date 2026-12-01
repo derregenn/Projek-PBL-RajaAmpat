@@ -191,10 +191,23 @@ public class StepClimbing : MonoBehaviour
         isClimbingMode = false;
         HideQTE();
 
+        ScreenFader screenFader = ScreenFader.Instance != null
+            ? ScreenFader.Instance
+            : FindFirstObjectByType<ScreenFader>();
+        UniversalFader universalFader = screenFader == null ? UniversalFader.Instance : null;
+
         // 1. Transisi Layar Hitam (Fade Out)
-        if (ScreenFader.Instance != null)
+        if (screenFader != null)
         {
-            yield return ScreenFader.Instance.FadeOutRoutine();
+            yield return screenFader.FadeOutRoutine();
+        }
+        else if (universalFader != null)
+        {
+            yield return universalFader.FadeOutRoutine();
+        }
+        else
+        {
+            Debug.LogWarning("Fader tidak ditemukan saat menyelesaikan panjatan.");
         }
 
         // 2. Pindahkan Posisi ke Puncak Bukit jika ada
@@ -257,9 +270,13 @@ public class StepClimbing : MonoBehaviour
         yield return new WaitForSeconds(0.2f);
 
         // 6. Layar Terang Kembali (Fade In)
-        if (ScreenFader.Instance != null)
+        if (screenFader != null)
         {
-            yield return ScreenFader.Instance.FadeInRoutine();
+            yield return screenFader.FadeInRoutine();
+        }
+        else if (universalFader != null)
+        {
+            yield return universalFader.FadeInRoutine();
         }
 
         isClimbingSequenceActive = false;
