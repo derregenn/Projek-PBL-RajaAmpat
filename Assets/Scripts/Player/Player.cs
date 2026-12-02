@@ -254,6 +254,19 @@ public class Player : MonoBehaviour
         isCrouching = crouching;
         isCrouchingGagVariant = crouching && gagVariant;
 
+        if (animator == null) animator = GetComponent<Animator>();
+        if (animator != null)
+        {
+            if (HasBoolParam("isCrouching"))
+            {
+                animator.SetBool("isCrouching", crouching && !isCrouchingGagVariant);
+            }
+            if (HasBoolParam("isCrouchingGag"))
+            {
+                animator.SetBool("isCrouchingGag", isCrouchingGagVariant);
+            }
+        }
+
         EnsureStandingColliderCached();
         if (cachedBoxCollider != null && hasCachedColliderDims && !isSwimming)
         {
