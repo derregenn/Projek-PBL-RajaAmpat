@@ -76,6 +76,7 @@ public class GameManager : MonoBehaviour
     {
         Scene scene = SceneManager.GetActiveScene();
         GameObject foundUI = null;
+        GameObject fallbackUI = null;
         GameObject pauseCanvas = null;
 
         if (scene.isLoaded)
@@ -87,8 +88,16 @@ public class GameManager : MonoBehaviour
                 {
                     if (child.name == "PauseMenuUI" || child.name == "PauseMenuPanel")
                     {
-                        foundUI = child.gameObject;
-                        break;
+                        Canvas parentCanvas = child.GetComponentInParent<Canvas>(true);
+                        if (parentCanvas != null && parentCanvas.name.Contains("Canvas_Pause"))
+                        {
+                            foundUI = child.gameObject;
+                            break;
+                        }
+                        if (fallbackUI == null)
+                        {
+                            fallbackUI = child.gameObject;
+                        }
                     }
 
                     if (child.name == "Canvas_Pause")
@@ -101,6 +110,7 @@ public class GameManager : MonoBehaviour
             }
         }
 
+        if (foundUI == null) foundUI = fallbackUI;
         if (foundUI == null && pauseCanvas != null)
         {
             foundUI = pauseCanvas;
@@ -110,16 +120,20 @@ public class GameManager : MonoBehaviour
         {
             NormalizePauseCanvasLayout(foundUI);
 
-            // Pastikan PauseMenuBinder terpasang agar event tombol tidak hilang saat ganti scene
+            // Pastikan PauseMenuBinder terpasang HANYA pada foundUI agar event Mute/Resume tidak ganda
             if (foundUI.GetComponent<PauseMenuBinder>() == null)
             {
                 foundUI.AddComponent<PauseMenuBinder>();
             }
 
             Transform parentCanvas = foundUI.transform.parent;
-            if (parentCanvas != null && parentCanvas.GetComponent<PauseMenuBinder>() == null)
+            if (parentCanvas != null && parentCanvas.gameObject != foundUI)
             {
-                parentCanvas.gameObject.AddComponent<PauseMenuBinder>();
+                PauseMenuBinder duplicateBinder = parentCanvas.GetComponent<PauseMenuBinder>();
+                if (duplicateBinder != null)
+                {
+                    Destroy(duplicateBinder);
+                }
             }
         }
 
@@ -171,8 +185,9 @@ public class GameManager : MonoBehaviour
 
     public void TogglePause()
     {
+        bool uiVisible = pauseMenuUI != null && pauseMenuUI.activeInHierarchy;
         bool currentlyPaused = isPaused || (PauseManager.Instance != null && PauseManager.Instance.IsPaused);
-        if (currentlyPaused)
+        if (currentlyPaused && uiVisible)
         {
             ResumeGame();
         }
@@ -194,7 +209,10 @@ public class GameManager : MonoBehaviour
 
         DeactivateAllPauseUIInActiveScene();
 
-        if (pauseMenuUI == null || pauseMenuUI.name == "Canvas" || pauseMenuUI.name == "Canvas_HUD")
+        if (pauseMenuUI == null
+            || pauseMenuUI.scene != SceneManager.GetActiveScene()
+            || pauseMenuUI.name == "Canvas"
+            || pauseMenuUI.name == "Canvas_HUD")
         {
             pauseMenuUI = FindPauseMenuUI();
         }
@@ -202,12 +220,21 @@ public class GameManager : MonoBehaviour
         if (pauseMenuUI != null)
         {
             NormalizePauseCanvasLayout(pauseMenuUI);
-            Transform parentCanvas = pauseMenuUI.transform.parent;
-            if (parentCanvas != null && parentCanvas.GetComponent<Canvas>() != null)
+            Transform ancestor = pauseMenuUI.transform;
+            while (ancestor != null)
             {
-                parentCanvas.gameObject.SetActive(true);
+                if (!ancestor.gameObject.activeSelf)
+                {
+                    ancestor.gameObject.SetActive(true);
+                }
+                ancestor = ancestor.parent;
             }
-            pauseMenuUI.SetActive(true);
+            PauseMenuBinder binder = pauseMenuUI.GetComponent<PauseMenuBinder>();
+            if (binder != null)
+            {
+                binder.BindButtons();
+                binder.RefreshMuteButtonIcon();
+            }
         }
 
         if (PauseManager.Instance != null)

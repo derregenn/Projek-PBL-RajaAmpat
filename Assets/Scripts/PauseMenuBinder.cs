@@ -71,35 +71,78 @@ public class PauseMenuBinder : MonoBehaviour
             if (btnName.Contains("resume"))
             {
                 DisablePersistentListeners(btn);
-                btn.onClick.RemoveListener(OnResumeClicked);
+                btn.onClick.RemoveAllListeners();
                 btn.onClick.AddListener(OnResumeClicked);
             }
             else if (btnName.Contains("mainmenu") || btnName.Contains("menu"))
             {
                 DisablePersistentListeners(btn);
-                btn.onClick.RemoveListener(OnMainMenuClicked);
+                btn.onClick.RemoveAllListeners();
                 btn.onClick.AddListener(OnMainMenuClicked);
             }
             else if (btnName.Contains("save"))
             {
                 DisablePersistentListeners(btn);
-                btn.onClick.RemoveListener(OnSaveClicked);
+                btn.onClick.RemoveAllListeners();
                 btn.onClick.AddListener(OnSaveClicked);
             }
             else if (btnName.Contains("audio") || btnName.Contains("sound") || btnName.Contains("mute"))
             {
                 DisablePersistentListeners(btn);
-                btn.onClick.RemoveListener(OnToggleAudioClicked);
+                btn.onClick.RemoveAllListeners();
                 btn.onClick.AddListener(OnToggleAudioClicked);
 
-                Image img = btn.GetComponent<Image>() ?? btn.GetComponentInChildren<Image>(true);
-                if (img != null)
+                Image iconImg = null;
+                Transform iconTr = btn.transform.Find("AudioIcon");
+                if (iconTr != null)
                 {
-                    muteButtonImage = img;
-                    if (defaultSpeakerOnSprite == null && img.sprite != null &&
-                        img.sprite.name.IndexOf("mute", System.StringComparison.OrdinalIgnoreCase) < 0)
+                    iconImg = iconTr.GetComponent<Image>();
+                }
+                if (iconImg == null)
+                {
+                    Image[] childImages = btn.GetComponentsInChildren<Image>(true);
+                    for (int i = 0; i < childImages.Length; i++)
                     {
-                        defaultSpeakerOnSprite = img.sprite;
+                        if (childImages[i] != null && childImages[i].transform != btn.transform)
+                        {
+                            iconImg = childImages[i];
+                            break;
+                        }
+                    }
+                }
+                if (iconImg == null)
+                {
+                    iconImg = btn.GetComponent<Image>();
+                }
+
+                if (iconImg != null && iconImg.gameObject != btn.gameObject)
+                {
+                    Image hitImg = btn.GetComponent<Image>();
+                    if (hitImg != null)
+                    {
+                        hitImg.sprite = null;
+                        hitImg.color = new Color(1f, 1f, 1f, 0f);
+                        hitImg.raycastTarget = true;
+                    }
+                    iconImg.raycastTarget = false;
+                    iconImg.type = Image.Type.Simple;
+                    iconImg.preserveAspect = true;
+                    btn.targetGraphic = iconImg;
+                }
+
+                TMPro.TMP_Text[] childTexts = btn.GetComponentsInChildren<TMPro.TMP_Text>(true);
+                for (int i = 0; i < childTexts.Length; i++)
+                {
+                    if (childTexts[i] != null) childTexts[i].raycastTarget = false;
+                }
+
+                if (iconImg != null)
+                {
+                    muteButtonImage = iconImg;
+                    if (defaultSpeakerOnSprite == null && iconImg.sprite != null &&
+                        iconImg.sprite.name.IndexOf("mute", System.StringComparison.OrdinalIgnoreCase) < 0)
+                    {
+                        defaultSpeakerOnSprite = iconImg.sprite;
                     }
                 }
             }
@@ -162,23 +205,24 @@ public class PauseMenuBinder : MonoBehaviour
     public void OnResumeClicked()
     {
         Debug.Log("[PauseMenuBinder] Resume diklik - menutup pause menu.");
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.ResumeGame();
+        }
         if (PauseManager.Instance != null)
         {
             PauseManager.Instance.ResumeGame();
         }
 
-        if (GameManager.Instance != null)
-        {
-            GameManager.Instance.ResumeGame();
-        }
-
         Time.timeScale = 1f;
 
-        // Tutup langsung GameObject ini atau parent Canvas_Pause jika masih aktif
-        gameObject.SetActive(false);
-        if (transform.parent != null && transform.parent.name.Contains("Canvas_Pause"))
+        if (GameManager.Instance == null && PauseManager.Instance == null)
         {
-            transform.parent.gameObject.SetActive(false);
+            gameObject.SetActive(false);
+            if (transform.parent != null && transform.parent.name.Contains("Canvas_Pause"))
+            {
+                transform.parent.gameObject.SetActive(false);
+            }
         }
     }
 

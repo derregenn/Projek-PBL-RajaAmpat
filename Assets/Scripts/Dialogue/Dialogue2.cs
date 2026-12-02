@@ -791,10 +791,10 @@ public class Dialogue2 : MonoBehaviour
     {
         if (collision.CompareTag("Player"))
         {
+            if (isInteracting) return;
             canInteract = false;
 
             if (InteractPrompt != null) InteractPrompt.SetActive(false);
-            if (isInteracting) EndDialogue();
         }
     }
 

@@ -1008,7 +1008,12 @@ public class Dialogue : MonoBehaviour
             }
 
             Collider2D col = cachedOwnerCollider;
-            if (col != null)
+            if (col != null && !col.enabled)
+            {
+                isPlayerInCollider = false;
+                inProximity = false;
+            }
+            else if (col != null && col.enabled)
             {
                 if (speaker2IsOtherNpc)
                 {
@@ -1482,12 +1487,33 @@ public class Dialogue : MonoBehaviour
         if (DialogueBox != null) DialogueBox.SetActive(false);
         if (PlayerDialogueBox != null) PlayerDialogueBox.SetActive(false);
         if (SecondaryNPCDialogueBox != null) SecondaryNPCDialogueBox.SetActive(false);
-        if (activeBox != null) activeBox.SetActive(true);
+
+        if (activeText == null && DialogueText != null)
+        {
+            activeBox = DialogueBox;
+            activeText = DialogueText;
+            activeNextPrompt = NextPrompt;
+        }
+
+        if (activeBox != null)
+        {
+            Canvas parentCanvas = activeBox.GetComponentInParent<Canvas>(true);
+            if (parentCanvas != null && !parentCanvas.gameObject.activeSelf)
+            {
+                parentCanvas.gameObject.SetActive(true);
+            }
+            activeBox.SetActive(true);
+        }
 
         if (activeText == null)
         {
             isTyping = false;
-            EndDialogue();
+            isInteracting = false;
+            if (activeDialogueInstance == this) activeDialogueInstance = null;
+            RestorePlayerDefaultSprite();
+            SetPlayerMovementLock(false);
+            ResetNPCSprite();
+            ResetDialogueCamera();
             yield break;
         }
 
@@ -1896,32 +1922,13 @@ public class Dialogue : MonoBehaviour
             return;
         }
 
-        // Normalisasi skala & sejajarkan posisi kaki bawah untuk sprite posing TourGuide asking_*
-        if (idleSprite != null && targetSprite.name.IndexOf("asking_", StringComparison.OrdinalIgnoreCase) >= 0)
-        {
-            const float askingScaleFactor = 0.78f;
-            Vector3 targetScale = new Vector3(
-                initialNpcLocalScale.x * askingScaleFactor,
-                initialNpcLocalScale.y * askingScaleFactor,
-                initialNpcLocalScale.z);
-            npcSpriteRenderer.transform.localScale = targetScale;
-
-            float idleFootOffsetY = idleSprite.bounds.min.y * initialNpcLocalScale.y;
-            float targetFootOffsetY = targetSprite.bounds.min.y * targetScale.y;
-            npcSpriteRenderer.transform.localPosition = new Vector3(
-                initialNpcLocalPos.x,
-                initialNpcLocalPos.y + (idleFootOffsetY - targetFootOffsetY),
-                initialNpcLocalPos.z);
-            return;
-        }
-
         if (hasCachedInitialNpcPos)
         {
             npcSpriteRenderer.transform.localPosition = initialNpcLocalPos;
         }
 
-        // Samakan ukuran visual sprite DialogueLineSprites dengan scale awal di Hierarchy
-        // (mengatasi sprite ekspresi tambahan yang resolusi/PPU-nya berbeda dengan sprite idle)
+        // Samakan ukuran visual hanya jika ada perbedaan PPU/resolusi yang signifikan (<0.75x atau >1.30x).
+        // Semua sprite pose Tour Guide (asking_*, clapping_*, talking*, Jurnal_*) mempertahankan scale & posisi idle 1:1.
         if (idleSprite != null && targetSprite != idleSprite)
         {
             float baseHeight = idleSprite.bounds.size.y;
@@ -1929,11 +1936,14 @@ public class Dialogue : MonoBehaviour
             if (baseHeight > 0.0001f && targetHeight > 0.0001f)
             {
                 float ratio = baseHeight / targetHeight;
-                npcSpriteRenderer.transform.localScale = new Vector3(
-                    initialNpcLocalScale.x * ratio,
-                    initialNpcLocalScale.y * ratio,
-                    initialNpcLocalScale.z);
-                return;
+                if (ratio < 0.75f || ratio > 1.30f)
+                {
+                    npcSpriteRenderer.transform.localScale = new Vector3(
+                        initialNpcLocalScale.x * ratio,
+                        initialNpcLocalScale.y * ratio,
+                        initialNpcLocalScale.z);
+                    return;
+                }
             }
         }
 
@@ -2063,6 +2073,8 @@ public class Dialogue : MonoBehaviour
         if (collision.CompareTag("Player"))
         {
             isPlayerInCollider = false;
+            if (isInteracting) return;
+
             if (cachedPlayerObj != null)
             {
                 float dist = Vector2.Distance(transform.position, cachedPlayerObj.transform.position);
@@ -2077,8 +2089,6 @@ public class Dialogue : MonoBehaviour
                 canInteract = false;
                 if (InteractPrompt != null) InteractPrompt.SetActive(false);
             }
-
-            if (isInteracting) EndDialogue();
         }
     }
 

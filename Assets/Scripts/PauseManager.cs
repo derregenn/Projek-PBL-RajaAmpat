@@ -60,16 +60,20 @@ public class PauseManager : MonoBehaviour
         {
             NormalizePauseCanvasLayout(pauseMenuUI);
 
-            // Pastikan binder terpasang agar tombol-tombol selalu terkoneksi
+            // Pastikan binder terpasang HANYA pada pauseMenuUI agar tombol Mute/Resume tidak terpanggil dua kali
             if (pauseMenuUI.GetComponent<PauseMenuBinder>() == null)
             {
                 pauseMenuUI.AddComponent<PauseMenuBinder>();
             }
 
             Transform parentCanvas = pauseMenuUI.transform.parent;
-            if (parentCanvas != null && parentCanvas.GetComponent<PauseMenuBinder>() == null)
+            if (parentCanvas != null && parentCanvas.gameObject != pauseMenuUI)
             {
-                parentCanvas.gameObject.AddComponent<PauseMenuBinder>();
+                PauseMenuBinder duplicateBinder = parentCanvas.GetComponent<PauseMenuBinder>();
+                if (duplicateBinder != null)
+                {
+                    Destroy(duplicateBinder);
+                }
             }
         }
     }
@@ -78,6 +82,7 @@ public class PauseManager : MonoBehaviour
     {
         if (!scene.isLoaded) return null;
 
+        GameObject fallbackPanel = null;
         GameObject pauseCanvas = null;
 
         foreach (GameObject root in scene.GetRootGameObjects())
@@ -86,13 +91,24 @@ public class PauseManager : MonoBehaviour
             foreach (Transform child in descendants)
             {
                 if (child.name == "PauseMenuUI" || child.name == "PauseMenuPanel")
-                    return child.gameObject;
+                {
+                    Canvas parentCanvas = child.GetComponentInParent<Canvas>(true);
+                    if (parentCanvas != null && parentCanvas.name.Contains("Canvas_Pause"))
+                    {
+                        return child.gameObject;
+                    }
+                    if (fallbackPanel == null)
+                    {
+                        fallbackPanel = child.gameObject;
+                    }
+                }
 
                 if (child.name == "Canvas_Pause")
                     pauseCanvas = child.gameObject;
             }
         }
 
+        if (fallbackPanel != null) return fallbackPanel;
         return pauseCanvas;
     }
 
@@ -193,7 +209,10 @@ public class PauseManager : MonoBehaviour
 
         DeactivateAllPauseUIInActiveScene();
 
-        if (pauseMenuUI == null || pauseMenuUI.name == "Canvas" || pauseMenuUI.name == "Canvas_HUD")
+        if (pauseMenuUI == null
+            || pauseMenuUI.scene != SceneManager.GetActiveScene()
+            || pauseMenuUI.name == "Canvas"
+            || pauseMenuUI.name == "Canvas_HUD")
         {
             FindAndSetupPauseMenu();
         }
@@ -201,12 +220,21 @@ public class PauseManager : MonoBehaviour
         if (pauseMenuUI != null)
         {
             NormalizePauseCanvasLayout(pauseMenuUI);
-            Transform parentCanvas = pauseMenuUI.transform.parent;
-            if (parentCanvas != null && parentCanvas.GetComponent<Canvas>() != null)
+            Transform ancestor = pauseMenuUI.transform;
+            while (ancestor != null)
             {
-                parentCanvas.gameObject.SetActive(true);
+                if (!ancestor.gameObject.activeSelf)
+                {
+                    ancestor.gameObject.SetActive(true);
+                }
+                ancestor = ancestor.parent;
             }
-            pauseMenuUI.SetActive(true);
+            PauseMenuBinder binder = pauseMenuUI.GetComponent<PauseMenuBinder>();
+            if (binder != null)
+            {
+                binder.BindButtons();
+                binder.RefreshMuteButtonIcon();
+            }
         }
 
         if (GameManager.Instance != null)

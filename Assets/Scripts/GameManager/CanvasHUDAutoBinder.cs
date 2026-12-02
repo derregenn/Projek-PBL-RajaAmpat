@@ -56,6 +56,7 @@ public class CanvasHUDAutoBinder : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        EnsureHUDInCurrentScene();
         StartCoroutine(EnsureHUDNextFrame());
     }
 
@@ -177,6 +178,7 @@ public class CanvasHUDAutoBinder : MonoBehaviour
         if (canvas != null)
         {
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.overrideSorting = true;
             canvas.sortingOrder = 50;
         }
         UnityEngine.UI.GraphicRaycaster raycaster = hudCanvas.GetComponent<UnityEngine.UI.GraphicRaycaster>();
@@ -185,6 +187,9 @@ public class CanvasHUDAutoBinder : MonoBehaviour
             raycaster = hudCanvas.AddComponent<UnityEngine.UI.GraphicRaycaster>();
         }
         raycaster.enabled = true;
+
+        // Pastikan overlay Fade yang transparan tidak menghalangi klik tombol HUD
+        UnblockTransparentFadeOverlays();
 
         // 2. Pastikan CanvasScaler Scale With Screen Size 1920x1080 (Match 0.5) persis acuan 10_Gag
         CanvasScaler scaler = hudCanvas.GetComponent<CanvasScaler>();
@@ -212,17 +217,19 @@ public class CanvasHUDAutoBinder : MonoBehaviour
                 rt.localScale = Vector3.one;
             }
 
+            Image img = btnJournalTr.GetComponent<Image>();
+            if (img != null)
+            {
+                img.raycastTarget = true;
+                if (journalButtonSprite != null && img.sprite == null) img.sprite = journalButtonSprite;
+            }
             Button btn = btnJournalTr.GetComponent<Button>();
             if (btn != null)
             {
+                btn.interactable = true;
                 DisablePersistentListeners(btn);
-                btn.onClick.RemoveListener(OnJournalButtonClicked);
+                btn.onClick.RemoveAllListeners();
                 btn.onClick.AddListener(OnJournalButtonClicked);
-            }
-            if (journalButtonSprite != null)
-            {
-                Image img = btnJournalTr.GetComponent<Image>();
-                if (img != null && img.sprite == null) img.sprite = journalButtonSprite;
             }
             currentJournalButtonGo = btnJournalTr.gameObject;
         }
@@ -243,17 +250,19 @@ public class CanvasHUDAutoBinder : MonoBehaviour
                 rt.localScale = Vector3.one;
             }
 
+            Image img = btnPauseTr.GetComponent<Image>();
+            if (img != null)
+            {
+                img.raycastTarget = true;
+                if (pauseButtonSprite != null && img.sprite == null) img.sprite = pauseButtonSprite;
+            }
             Button btn = btnPauseTr.GetComponent<Button>();
             if (btn != null)
             {
+                btn.interactable = true;
                 DisablePersistentListeners(btn);
-                btn.onClick.RemoveListener(OnPauseButtonClicked);
+                btn.onClick.RemoveAllListeners();
                 btn.onClick.AddListener(OnPauseButtonClicked);
-            }
-            if (pauseButtonSprite != null)
-            {
-                Image img = btnPauseTr.GetComponent<Image>();
-                if (img != null && img.sprite == null) img.sprite = pauseButtonSprite;
             }
         }
 
@@ -297,6 +306,28 @@ public class CanvasHUDAutoBinder : MonoBehaviour
                     ApplyControlHudLayout(rt, controlHudUnderwaterSprite);
                     ctrlTr.name = "Control Hud_Underwater";
                 }
+            }
+        }
+    }
+
+    private static void UnblockTransparentFadeOverlays()
+    {
+        GameObject[] fadeNames = new GameObject[]
+        {
+            GameObject.Find("FadePanel"),
+            GameObject.Find("FadeBlackScreen")
+        };
+        for (int i = 0; i < fadeNames.Length; i++)
+        {
+            GameObject go = fadeNames[i];
+            if (go == null) continue;
+            CanvasGroup cg = go.GetComponent<CanvasGroup>();
+            Image img = go.GetComponent<Image>();
+            float alpha = cg != null ? cg.alpha : (img != null ? img.color.a : 0f);
+            if (alpha <= 0.05f)
+            {
+                if (cg != null) cg.blocksRaycasts = false;
+                if (img != null) img.raycastTarget = false;
             }
         }
     }
