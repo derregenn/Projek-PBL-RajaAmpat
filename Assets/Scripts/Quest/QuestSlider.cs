@@ -224,6 +224,29 @@ public class QuestSlider : MonoBehaviour
         slideCoroutine = null;
     }
 
+    private IEnumerator SlideOutSequence()
+    {
+        EnsureStandardTrackerLayout();
+
+        PlaySfx(slideOutSfx);
+        float time = 0f;
+        float duration = Mathf.Max(0.01f, slideDuration);
+        Vector2 startPos = panelRect.anchoredPosition;
+
+        while (time < duration)
+        {
+            time += Time.deltaTime;
+            float t = Mathf.Clamp01(time / duration);
+            t = t * t * (3f - 2f * t);
+
+            panelRect.anchoredPosition = Vector2.Lerp(startPos, hiddenPosition, t);
+            yield return null;
+        }
+
+        panelRect.anchoredPosition = hiddenPosition;
+        slideCoroutine = null;
+    }
+
     private void PlaySfx(AudioClip clip)
     {
         if (sfxAudioSource != null && clip != null)

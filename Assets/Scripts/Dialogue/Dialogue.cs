@@ -74,7 +74,7 @@ public class Dialogue : MonoBehaviour
     private bool hasSavedDialogueFollowOffset = false;
 
     [Header("Dialogue Events")]
-    [SerializeField] private UnityEvent onDialogueEnd;
+    [SerializeField] private UnityEvent onDialogueEnd = new UnityEvent();
 
     [Header("Post Quest / Free Roam Loop Dialogue")]
     [Tooltip("Dialog berulang yang dimainkan terus saat berinteraksi setelah quest selesai atau di mode free roam")]
@@ -89,6 +89,9 @@ public class Dialogue : MonoBehaviour
 
     public bool IsPostQuestLoop => isPostQuestLoop;
     public bool HasPostQuestLoopLines => postQuestLoopLines != null && postQuestLoopLines.Length > 0;
+    public bool IsDialogueActive => isInteracting && gameObject.activeInHierarchy;
+    public UnityEvent OnDialogueEndEvent => onDialogueEnd;
+    private bool ShouldHideInteractPrompt => hasCompletedInitialDialogue && !HasPostQuestLoopLines && !IsMapNPC();
 
     private int lineIndex = 0;
     private bool isInteracting = false;
@@ -168,6 +171,26 @@ public class Dialogue : MonoBehaviour
         {
             ApplyInteractPromptOutline(InteractPrompt);
         }
+    }
+
+    public void HideInteractPrompt()
+    {
+        canInteract = false;
+        if (InteractPrompt != null)
+        {
+            InteractPrompt.SetActive(false);
+        }
+    }
+
+    public void HideAllDialogueBoxesImmediate()
+    {
+        if (DialogueBox != null) DialogueBox.SetActive(false);
+        if (PlayerDialogueBox != null) PlayerDialogueBox.SetActive(false);
+        if (SecondaryNPCDialogueBox != null) SecondaryNPCDialogueBox.SetActive(false);
+        if (NextPrompt != null) NextPrompt.SetActive(false);
+        if (PlayerNextPrompt != null) PlayerNextPrompt.SetActive(false);
+        if (SecondaryNPCNextPrompt != null) SecondaryNPCNextPrompt.SetActive(false);
+        HideInteractPrompt();
     }
 
     public static void ApplyInteractPromptOutline(GameObject promptObj)
@@ -1752,7 +1775,7 @@ public class Dialogue : MonoBehaviour
             ResetNPCSprite();
         }
 
-        if (npcSpriteRenderer != null && hasCachedInitialNpcFlipX)
+        if (npcSpriteRenderer != null && hasCachedInitialNpcFlipX && !IsPlayerSpriteRenderer())
         {
             npcSpriteRenderer.flipX = initialNpcFlipX;
         }
@@ -1766,7 +1789,14 @@ public class Dialogue : MonoBehaviour
 
         ResetDialogueCamera();
 
-        CheckProximity();
+        if (ShouldHideInteractPrompt)
+        {
+            HideInteractPrompt();
+        }
+        else
+        {
+            CheckProximity();
+        }
 
         // Selesaikan QuestObjectiveTrigger yang menempel pada NPC ini (misal serahkan barang / bicara dengan NPC)
         // SEBELUM onDialogueEnd memicu QuestGiver untuk quest berikutnya!
@@ -1816,7 +1846,10 @@ public class Dialogue : MonoBehaviour
             npcSpriteRenderer = GetComponentInChildren<SpriteRenderer>();
         }
 
-        FaceNpcTowardPlayer(npcSpriteRenderer, cachedPlayerObj != null ? cachedPlayerObj.transform : null);
+        if (!IsPlayerSpriteRenderer())
+        {
+            FaceNpcTowardPlayer(npcSpriteRenderer, cachedPlayerObj != null ? cachedPlayerObj.transform : null);
+        }
     }
 
     private bool IsMapNPC()
@@ -1977,7 +2010,7 @@ public class Dialogue : MonoBehaviour
 
     private void ApplyNPCSpriteWithScale(Sprite targetSprite)
     {
-        if (npcSpriteRenderer == null || targetSprite == null) return;
+        if (npcSpriteRenderer == null || targetSprite == null || IsPlayerSpriteRenderer()) return;
 
         if (!hasCachedInitialNpcScale)
         {
@@ -2041,6 +2074,8 @@ public class Dialogue : MonoBehaviour
 
     private void ResetNPCSprite()
     {
+        if (IsPlayerSpriteRenderer()) return;
+
         if (npcSpriteRenderer != null && idleSprite != null)
         {
             ApplyNPCSpriteWithScale(idleSprite);
@@ -2053,7 +2088,7 @@ public class Dialogue : MonoBehaviour
 
     private void FacePlayerDuringDialogue()
     {
-        if (npcSpriteRenderer == null || CheckIsCutscene() || speaker2IsOtherNpc) return;
+        if (npcSpriteRenderer == null || IsPlayerSpriteRenderer() || CheckIsCutscene() || speaker2IsOtherNpc) return;
         if (idleSprite != null && idleSprite.name.IndexOf("Tiduran_Gag", StringComparison.OrdinalIgnoreCase) >= 0) return;
         if (gameObject.name.IndexOf("Perahu", StringComparison.OrdinalIgnoreCase) >= 0
             || (npcSpriteRenderer.sprite != null && npcSpriteRenderer.sprite.name.IndexOf("Perahu", StringComparison.OrdinalIgnoreCase) >= 0))
@@ -2078,6 +2113,20 @@ public class Dialogue : MonoBehaviour
             bool negScaleX = npcSpriteRenderer.transform.lossyScale.x < 0f;
             npcSpriteRenderer.flipX = negScaleX ? !playerIsOnLeft : playerIsOnLeft;
         }
+    }
+
+    private bool IsPlayerSpriteRenderer()
+    {
+        if (npcSpriteRenderer == null) return false;
+
+        Transform rendererTransform = npcSpriteRenderer.transform;
+        if (cachedPlayerObj != null)
+        {
+            Transform playerTransform = cachedPlayerObj.transform;
+            return rendererTransform == playerTransform || rendererTransform.IsChildOf(playerTransform);
+        }
+
+        return rendererTransform.root.CompareTag("Player");
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
