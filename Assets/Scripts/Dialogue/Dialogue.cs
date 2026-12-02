@@ -89,6 +89,7 @@ public class Dialogue : MonoBehaviour
 
     public bool IsPostQuestLoop => isPostQuestLoop;
     public bool HasPostQuestLoopLines => postQuestLoopLines != null && postQuestLoopLines.Length > 0;
+    private bool ShouldHideInteractPrompt => hasCompletedInitialDialogue && !HasPostQuestLoopLines && !IsMapNPC();
 
     private int lineIndex = 0;
     private bool isInteracting = false;
@@ -217,6 +218,16 @@ public class Dialogue : MonoBehaviour
     private Transform GetCharacterTransform()
     {
         return GetCharacterOwnerObject().transform;
+    }
+
+    internal static void FaceNpcTowardPlayer(SpriteRenderer npcRenderer, Transform playerTransform)
+    {
+        if (npcRenderer == null || playerTransform == null) return;
+
+        float playerOffsetX = playerTransform.position.x - npcRenderer.transform.position.x;
+        if (Mathf.Approximately(playerOffsetX, 0f)) return;
+
+        npcRenderer.flipX = playerOffsetX < 0f;
     }
 
     private Canvas FindDialogueCanvas()
@@ -1024,6 +1035,7 @@ public class Dialogue : MonoBehaviour
     {
         bool blockedByActiveState = isInteracting
             || !allowManualInteract
+            || ShouldHideInteractPrompt
             || !PassesQuestPrerequisite()
             || (activeDialogueInstance != null && activeDialogueInstance.isInteracting)
             || InteractionInputLock.IsAnyOverlayBlockingDialogue
@@ -1196,7 +1208,7 @@ public class Dialogue : MonoBehaviour
 
         if (npcSpriteRenderer == null)
         {
-            npcSpriteRenderer = GetComponent<SpriteRenderer>();
+            npcSpriteRenderer = GetComponentInChildren<SpriteRenderer>();
         }
 
         if (npcSpriteRenderer != null)
@@ -1334,6 +1346,7 @@ public class Dialogue : MonoBehaviour
         canInteract = false;
         isInteracting = true;
         activeDialogueInstance = this;
+        FaceNpcTowardPlayer();
         lineIndex = 0;
         currentNpcPoseSprite = null;
         isPlayerSpriteOverriddenByLine = false;
@@ -1613,6 +1626,10 @@ public class Dialogue : MonoBehaviour
 
         isTyping = false;
         isInteracting = false;
+        if (!isPostQuestLoop && !IsMapNPC())
+        {
+            hasCompletedInitialDialogue = true;
+        }
         InteractionInputLock.ConsumeInteractKeyThisFrame();
         if (activeDialogueInstance == this)
         {
@@ -1649,7 +1666,6 @@ public class Dialogue : MonoBehaviour
 
         ResetDialogueCamera();
 
-        // Aktifkan lagi izin interaksi & prompt jika masih dekat
         CheckProximity();
 
         // Selesaikan QuestObjectiveTrigger yang menempel pada NPC ini (misal serahkan barang / bicara dengan NPC)
@@ -1685,6 +1701,22 @@ public class Dialogue : MonoBehaviour
 
         onDialogueCompleteCallback?.Invoke();
         onDialogueCompleteCallback = null;
+    }
+
+    private void FaceNpcTowardPlayer()
+    {
+        if (cachedPlayerObj == null)
+        {
+            cachedPlayerObj = GameObject.FindGameObjectWithTag("Player");
+            if (cachedPlayerObj == null) cachedPlayerObj = GameObject.Find("Player");
+        }
+
+        if (npcSpriteRenderer == null)
+        {
+            npcSpriteRenderer = GetComponentInChildren<SpriteRenderer>();
+        }
+
+        FaceNpcTowardPlayer(npcSpriteRenderer, cachedPlayerObj != null ? cachedPlayerObj.transform : null);
     }
 
     private bool IsMapNPC()
@@ -1874,6 +1906,13 @@ public class Dialogue : MonoBehaviour
         if (!PassesQuestPrerequisite()) return;
         if (collision.CompareTag("Player"))
         {
+            if (ShouldHideInteractPrompt)
+            {
+                canInteract = false;
+                if (InteractPrompt != null) InteractPrompt.SetActive(false);
+                return;
+            }
+
             isPlayerInCollider = true;
             if (InteractionInputLock.IsAnyOverlayBlockingDialogue)
             {
@@ -1914,7 +1953,7 @@ public class Dialogue : MonoBehaviour
     private void OnTriggerStay2D(Collider2D collision)
     {
         if (CheckIsCutscene()) return;
-        if (!PassesQuestPrerequisite() || InteractionInputLock.IsAnyOverlayBlockingDialogue)
+        if (ShouldHideInteractPrompt || !PassesQuestPrerequisite() || InteractionInputLock.IsAnyOverlayBlockingDialogue)
         {
             canInteract = false;
             if (InteractPrompt != null && InteractPrompt.activeSelf)
@@ -2036,6 +2075,7 @@ public class Dialogue : MonoBehaviour
         canInteract = false;
         isInteracting = true;
         activeDialogueInstance = this;
+        FaceNpcTowardPlayer();
         lineIndex = 0;
         currentNpcPoseSprite = null;
         isPlayerSpriteOverriddenByLine = false;

@@ -60,6 +60,7 @@ public class Dialogue2 : MonoBehaviour
     private bool canInteract = false;
     private bool isTyping = false;
     private bool hasBeenTriggered = false;
+    private bool hasCompletedInitialDialogue;
 
     private QuestGiver questGiver;
     private Coroutine typingCoroutine;
@@ -84,6 +85,7 @@ public class Dialogue2 : MonoBehaviour
     private PlayerSwim cachedPlayerSwim;
     private Rigidbody2D cachedPlayerRb;
     private Animator cachedPlayerAnim;
+    private bool ShouldHideInteractPrompt => hasCompletedInitialDialogue && (postQuestLoopLines == null || postQuestLoopLines.Length == 0);
 
     private void EnsureInteractPrompt()
     {
@@ -138,6 +140,16 @@ public class Dialogue2 : MonoBehaviour
     private void CheckProximity()
     {
         if (isInteracting) return;
+        if (ShouldHideInteractPrompt)
+        {
+            canInteract = false;
+            if (InteractPrompt != null && InteractPrompt.activeSelf)
+            {
+                InteractPrompt.SetActive(false);
+            }
+            return;
+        }
+
         if (InteractionInputLock.IsAnyOverlayBlockingDialogue || InteractionInputLock.IsDialogueActive)
         {
             canInteract = false;
@@ -265,7 +277,7 @@ public class Dialogue2 : MonoBehaviour
         // Auto-assign SpriteRenderer jika belum diisi di Inspector
         if (npcSpriteRenderer == null)
         {
-            npcSpriteRenderer = GetComponent<SpriteRenderer>();
+            npcSpriteRenderer = GetComponentInChildren<SpriteRenderer>();
         }
 
         // Simpan sprite default jika idleSprite belum di-set
@@ -488,6 +500,7 @@ public class Dialogue2 : MonoBehaviour
         canInteract = false;
         isInteracting = true;
         activeDialogue2Instance = this;
+        FaceNpcTowardPlayer();
         lineIndex = 0;
         lastAppliedOrtho = -1f;
         InteractionInputLock.ConsumeInteractKeyThisFrame();
@@ -681,6 +694,10 @@ public class Dialogue2 : MonoBehaviour
 
         isTyping = false;
         isInteracting = false;
+        if (!isPostQuestLoop)
+        {
+            hasCompletedInitialDialogue = true;
+        }
         InteractionInputLock.ConsumeInteractKeyThisFrame();
         if (activeDialogue2Instance == this)
         {
@@ -744,6 +761,22 @@ public class Dialogue2 : MonoBehaviour
         }
     }
 
+    private void FaceNpcTowardPlayer()
+    {
+        if (cachedPlayerObj == null)
+        {
+            cachedPlayerObj = GameObject.FindGameObjectWithTag("Player");
+            if (cachedPlayerObj == null) cachedPlayerObj = GameObject.Find("Player");
+        }
+
+        if (npcSpriteRenderer == null)
+        {
+            npcSpriteRenderer = GetComponentInChildren<SpriteRenderer>();
+        }
+
+        Dialogue.FaceNpcTowardPlayer(npcSpriteRenderer, cachedPlayerObj != null ? cachedPlayerObj.transform : null);
+    }
+
     private void OnDisable()
     {
         if (activeDialogue2Instance == this) activeDialogue2Instance = null;
@@ -755,6 +788,13 @@ public class Dialogue2 : MonoBehaviour
     {
         if (collision.CompareTag("Player"))
         {
+            if (ShouldHideInteractPrompt)
+            {
+                canInteract = false;
+                if (InteractPrompt != null) InteractPrompt.SetActive(false);
+                return;
+            }
+
             if (InteractionInputLock.IsAnyOverlayBlockingDialogue)
             {
                 canInteract = false;
@@ -782,6 +822,13 @@ public class Dialogue2 : MonoBehaviour
     {
         if (collision.CompareTag("Player"))
         {
+            if (ShouldHideInteractPrompt)
+            {
+                canInteract = false;
+                if (InteractPrompt != null) InteractPrompt.SetActive(false);
+                return;
+            }
+
             if (InteractionInputLock.IsAnyOverlayBlockingDialogue)
             {
                 canInteract = false;
