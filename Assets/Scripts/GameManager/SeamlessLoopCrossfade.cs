@@ -99,6 +99,11 @@ public class SeamlessLoopCrossfade : MonoBehaviour
         waitingForClipLoad = false;
         hasStarted = true;
 
+        if (!playOnStart && AudioManager.Instance != null)
+        {
+            AudioManager.Instance.StopBGM();
+        }
+
         // Aktifkan centang kedua AudioSource baru tepat saat momen trigger terjadi
         for (int i = 0; i < 2; i++)
         {

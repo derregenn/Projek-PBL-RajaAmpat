@@ -78,11 +78,46 @@ public class ArborekFaderManager : MonoBehaviour
 
         IslandCompletedStateRestorer.SetObjectsActive(gameObject.scene, false,
             "NPC_TetuaAdat_Awal",
+            "NPC_TetuaAdat_TerimaUmpan",
+            "NPC_TetuaAdat_TerimaKarang",
             "Umpan",
             "Kerang",
-            "TitikSasi_1",
-            "TitikSasi_2",
             "AreaFoto_Sasi");
+
+        // Pertahankan visual Patok Sasi yang sudah ditancapkan tanpa collider interaksi
+        SasiInteractable[] sasiPoints = FindObjectsByType<SasiInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        for (int i = 0; i < sasiPoints.Length; i++)
+        {
+            SasiInteractable sasi = sasiPoints[i];
+            if (sasi == null || sasi.gameObject.scene != gameObject.scene) continue;
+            sasi.gameObject.SetActive(true);
+            Collider2D sasiCol = sasi.GetComponent<Collider2D>();
+            if (sasiCol != null) sasiCol.enabled = false;
+            sasi.enabled = false;
+            foreach (Transform child in sasi.transform)
+            {
+                if (child != null && child.name.Contains("Sasi"))
+                {
+                    child.gameObject.SetActive(true);
+                }
+            }
+        }
+
+        // Pertahankan Tetua Adat di depan Gapura dalam mode Dialog Loop pasca-quest (sesuai brief naskah)
+        if (npcFotografi != null)
+        {
+            npcFotografi.SetActive(true);
+            Collider2D col = npcFotografi.GetComponent<Collider2D>();
+            if (col != null) col.enabled = true;
+            NPCTourGuide quizGuide = npcFotografi.GetComponent<NPCTourGuide>();
+            if (quizGuide != null) quizGuide.enabled = false;
+            Dialogue dlg = npcFotografi.GetComponentInChildren<Dialogue>(true);
+            if (dlg != null)
+            {
+                dlg.enabled = true;
+                dlg.SwitchToLoopDialogue();
+            }
+        }
     }
 
     // --- METHOD PEMANGGIL TRANSISI ---
@@ -175,6 +210,7 @@ public class ArborekFaderManager : MonoBehaviour
     {
         isTransitioning = true;
         IsAnyTransitioning = true;
+        FreezePlayerDuringFade(true);
 
         if (ScreenFader.Instance != null)
         {
@@ -228,24 +264,29 @@ public class ArborekFaderManager : MonoBehaviour
         // Penanganan alur quest spesifik per transisi Arborek:
         if (transitionType == 1)
         {
-            // Setelah serahkan karang -> arahkan pemain ke Tetua Adat di area Sasi
-            SetTrackerHint("Temui Tetua Adat di pantai untuk ritual Sasi");
+            // Setelah serahkan kerang -> arahkan pemain ke Tetua Adat untuk ritual Sasi
+            SetTrackerHint("Temui Tetua Adat untuk ritual Sasi");
         }
         else if (transitionType == 2)
         {
-            // Setelah kedua Titik Sasi dipasang -> berikan Quest06_Arborek ("Bicara dengan Tetua Adat")
-            if (npcSasiBefore != null)
+            // Setelah kedua Titik Sasi dipasang -> pastikan Quest06_Arborek aktif
+            if (QuestController.Instance == null || !QuestController.Instance.IsQuestActive("06_Arborek"))
             {
-                QuestGiver sasiDoneGiver = npcSasiBefore.GetComponent<QuestGiver>();
-                if (sasiDoneGiver != null)
+                QuestGiver sasiDoneGiver = null;
+                if (npcSasiBefore != null) sasiDoneGiver = npcSasiBefore.GetComponent<QuestGiver>();
+                if (sasiDoneGiver != null && sasiDoneGiver.QuestToGive != null && sasiDoneGiver.QuestToGive.QuestID == "06_Arborek")
                 {
                     sasiDoneGiver.GiveQuest();
+                }
+                else
+                {
+                    SetTrackerHint("Bicara kembali dengan Tetua Adat");
                 }
             }
         }
         else if (transitionType == 3)
         {
-            // Setelah bicara dengan NPC_TetuaAdat_Sasi_After -> berikan Quest04_Arborek ("Bicara dengan Tetua Adat di Pohon Kelapa")
+            // Setelah bicara dengan NPC_TetuaAdat_Sasi_After -> berikan Quest04_Arborek ("Temui tetua adat di depan Gapura")
             if (npcMatiTransisi2 != null)
             {
                 QuestGiver quizPrepGiver = npcMatiTransisi2.GetComponent<QuestGiver>();
@@ -261,12 +302,11 @@ public class ArborekFaderManager : MonoBehaviour
             SetTrackerHint("Bicara dengan Tour Guide");
         }
 
-        isTransitioning = false;
-        IsAnyTransitioning = false;
-
         if (targetStageAfterFade >= 0 && MasterQuestManager.Instance != null && MasterQuestManager.Instance.CurrentStage < targetStageAfterFade)
         {
+            IsAnyTransitioning = false;
             MasterQuestManager.Instance.AdvanceStageTo(targetStageAfterFade);
+            IsAnyTransitioning = true;
         }
 
         yield return new WaitForSecondsRealtime(Mathf.Max(0f, durasiTahanHitam));
@@ -279,12 +319,27 @@ public class ArborekFaderManager : MonoBehaviour
         {
             yield return new WaitForSecondsRealtime(durasiMenujuTerang);
         }
+
+        isTransitioning = false;
+        IsAnyTransitioning = false;
+        FreezePlayerDuringFade(false);
+
+        // Pada Transisi 3 (setelah trivia Sasi), langsung mulai dialog Tour Guide secara otomatis sesuai Rules naskah
+        if (transitionType == 4 && npcToEnable != null && npcToEnable.activeInHierarchy)
+        {
+            Dialogue tgDialogue = npcToEnable.GetComponentInChildren<Dialogue>();
+            if (tgDialogue != null)
+            {
+                tgDialogue.StartDialogue();
+            }
+        }
     }
 
     private IEnumerator FadeAndHideBoth(GameObject npc1, GameObject npc2, int targetStageAfterFade = 7)
     {
         isTransitioning = true;
         IsAnyTransitioning = true;
+        FreezePlayerDuringFade(true);
 
         // 1. Fade ke hitam hingga layar benar-benar gelap sebelum NPC hilang
         if (ScreenFader.Instance != null)
@@ -296,13 +351,23 @@ public class ArborekFaderManager : MonoBehaviour
             yield return new WaitForSecondsRealtime(durasiMenujuHitam);
         }
 
-        // 2. Hilangkan kedua NPC & reset kamera saat layar hitam pekat
+        // 2. Sembunyikan TourGuide, ubah Tetua Adat di depan Gapura ke mode Dialog Loop pasca-quest, & reset kamera saat layar hitam pekat
         CloseDialogueUI();
 
         if (npc1 != null)
         {
             ResetNPCCamera(npc1);
-            npc1.SetActive(false);
+            npc1.SetActive(true);
+            Collider2D col = npc1.GetComponent<Collider2D>();
+            if (col != null) col.enabled = true;
+            NPCTourGuide quizGuide = npc1.GetComponent<NPCTourGuide>();
+            if (quizGuide != null) quizGuide.enabled = false;
+            Dialogue dlg = npc1.GetComponentInChildren<Dialogue>(true);
+            if (dlg != null)
+            {
+                dlg.enabled = true;
+                dlg.SwitchToLoopDialogue();
+            }
         }
 
         if (npc2 != null)
@@ -344,6 +409,41 @@ public class ArborekFaderManager : MonoBehaviour
         else
         {
             yield return new WaitForSecondsRealtime(durasiMenujuTerang);
+        }
+
+        FreezePlayerDuringFade(false);
+    }
+
+    private void FreezePlayerDuringFade(bool freeze)
+    {
+        GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+        if (playerObj == null) playerObj = GameObject.Find("Player");
+        if (playerObj == null) return;
+
+        Player player = playerObj.GetComponent<Player>();
+        if (player != null)
+        {
+            player.isMovementLocked = freeze;
+        }
+
+        Rigidbody2D rb = playerObj.GetComponent<Rigidbody2D>();
+        if (rb != null && rb.bodyType != RigidbodyType2D.Kinematic)
+        {
+            rb.linearVelocity = Vector2.zero;
+            rb.angularVelocity = 0f;
+            rb.constraints = freeze
+                ? (RigidbodyConstraints2D.FreezePositionX | RigidbodyConstraints2D.FreezeRotation)
+                : RigidbodyConstraints2D.FreezeRotation;
+        }
+
+        if (freeze)
+        {
+            Animator anim = playerObj.GetComponent<Animator>();
+            if (anim == null) anim = playerObj.GetComponentInChildren<Animator>();
+            if (anim != null && anim.HasState(0, Animator.StringToHash("Player_Idle")))
+            {
+                anim.Play("Player_Idle");
+            }
         }
     }
 

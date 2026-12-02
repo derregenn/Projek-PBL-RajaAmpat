@@ -26,8 +26,6 @@ public class QuestSlider : MonoBehaviour
 
     [Header("Normalisasi Skala & Posisi")]
     [SerializeField] private bool normalizeTrackerLayout = true;
-    [Tooltip("Jika aktif, tracker tetap tampil selama objective/quest belum selesai.")]
-    [SerializeField] private bool stayVisibleWhileObjectiveActive = true;
 
     private Coroutine slideCoroutine;
 
@@ -205,30 +203,18 @@ public class QuestSlider : MonoBehaviour
         }
         panelRect.anchoredPosition = visiblePosition;
 
-        if (stayVisibleWhileObjectiveActive)
-        {
-            // Tetap tampil sampai HideQuestPopup() dipanggil saat quest/objective selesai
-            slideCoroutine = null;
-            yield break;
-        }
-
         // 2. DIAM DI LAYAR
         yield return new WaitForSeconds(displayDuration);
 
         // 3. SLIDE OUT (Keluar layar)
-        yield return SlideOutSequence();
-    }
-
-    private IEnumerator SlideOutSequence()
-    {
         PlaySfx(slideOutSfx);
-        float time = 0;
-        Vector2 startPos = panelRect.anchoredPosition;
+        time = 0;
+        startPos = panelRect.anchoredPosition;
 
         while (time < slideDuration)
         {
             time += Time.deltaTime;
-            float t = time / slideDuration;
+            float t = time / Mathf.Max(0.01f, slideDuration);
             t = t * t * (3f - 2f * t);
 
             panelRect.anchoredPosition = Vector2.Lerp(startPos, hiddenPosition, t);

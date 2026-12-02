@@ -22,12 +22,14 @@ public static class InteractionInputLock
     public static bool IsTriviaActive => TriviaQuizUI.IsAnyQuizActive;
     public static bool IsWorldMapOpen => NPCMapTrigger.IsAnyMapOpen;
     public static bool IsCutscenePlaying => CutsceneTransitionManager.IsCutsceneActive;
+    public static bool IsHoldQTEActive => QTE2.IsAnyQTE2Active || SasiInteractable.IsAnySasiQTEActive;
+    public static bool IsSceneTransitioning => ArborekFaderManager.IsAnyTransitioning;
 
     public static bool IsAnyModalBlockingWorldInteract =>
-        IsDialogueActive || IsTriviaActive || IsInfographicOpen || IsWorldMapOpen || IsCutscenePlaying;
+        IsDialogueActive || IsTriviaActive || IsInfographicOpen || IsWorldMapOpen || IsCutscenePlaying || IsHoldQTEActive || IsSceneTransitioning;
 
     public static bool IsAnyOverlayBlockingDialogue =>
-        IsSignboardOpen || IsInfographicOpen || IsTriviaActive || IsWorldMapOpen || IsCutscenePlaying;
+        IsSignboardOpen || IsInfographicOpen || IsTriviaActive || IsWorldMapOpen || IsCutscenePlaying || IsHoldQTEActive || IsSceneTransitioning;
 
     public static void ConsumeInteractKeyThisFrame()
     {

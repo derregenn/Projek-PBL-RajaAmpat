@@ -41,11 +41,19 @@ public class LevelMinimap : MonoBehaviour
     void Awake()
     {
         EnsureRequiredReferences();
+        NormalizeMinimapLayout();
+    }
+
+    void OnEnable()
+    {
+        EnsureRequiredReferences();
+        NormalizeMinimapLayout();
     }
 
     void Start()
     {
         EnsureRequiredReferences();
+        NormalizeMinimapLayout();
 
         if (trackBar != null)
         {
@@ -59,6 +67,86 @@ public class LevelMinimap : MonoBehaviour
         }
 
         SpawnQuestIcons();
+    }
+
+    public void NormalizeMinimapLayout()
+    {
+        RectTransform targetRt = trackBar != null ? trackBar : GetComponent<RectTransform>();
+        if (targetRt == null) return;
+
+        float refW = 800f;
+        float refH = 600f;
+        Canvas parentCanvas = targetRt.GetComponentInParent<Canvas>(true);
+        if (parentCanvas != null)
+        {
+            CanvasScaler scaler = parentCanvas.GetComponent<CanvasScaler>();
+            if (scaler != null && scaler.uiScaleMode == CanvasScaler.ScaleMode.ScaleWithScreenSize &&
+                scaler.referenceResolution.x > 1f && scaler.referenceResolution.y > 1f)
+            {
+                refW = scaler.referenceResolution.x;
+                refH = scaler.referenceResolution.y;
+            }
+            else
+            {
+                RectTransform canvasRt = parentCanvas.GetComponent<RectTransform>();
+                if (canvasRt != null && canvasRt.rect.width > 10f && canvasRt.rect.height > 10f)
+                {
+                    refW = canvasRt.rect.width;
+                    refH = canvasRt.rect.height;
+                }
+            }
+        }
+
+        if (cachedTrackRawImage == null)
+        {
+            cachedTrackRawImage = targetRt.GetComponent<RawImage>();
+        }
+
+        float aspect = 2.038f;
+        if (cachedTrackRawImage != null && cachedTrackRawImage.texture != null && cachedTrackRawImage.texture.height > 0)
+        {
+            aspect = (float)cachedTrackRawImage.texture.width / cachedTrackRawImage.texture.height;
+        }
+        else if (targetRt.sizeDelta.x > 1f && targetRt.sizeDelta.y > 1f)
+        {
+            aspect = targetRt.sizeDelta.x / targetRt.sizeDelta.y;
+        }
+
+        aspect = Mathf.Clamp(aspect, 1.4f, 6f);
+        float targetW = Mathf.Clamp(refW * 0.30f, 200f, 620f);
+        float targetH = targetW / aspect;
+
+        targetRt.anchorMin = Vector2.zero;
+        targetRt.anchorMax = Vector2.zero;
+        targetRt.pivot = Vector2.zero;
+        targetRt.localScale = Vector3.one;
+        targetRt.sizeDelta = new Vector2(targetW, targetH);
+        targetRt.anchoredPosition = new Vector2(refW * 0.02f, refH * 0.025f);
+        trackWidth = targetW;
+
+        if (questContainer != null && questContainer != targetRt)
+        {
+            RectTransform qcRt = questContainer as RectTransform;
+            if (qcRt != null)
+            {
+                qcRt.anchorMin = Vector2.zero;
+                qcRt.anchorMax = Vector2.one;
+                qcRt.offsetMin = Vector2.zero;
+                qcRt.offsetMax = Vector2.zero;
+                qcRt.localScale = Vector3.one;
+            }
+        }
+
+        if (playerIcon != null)
+        {
+            float iconSize = Mathf.Clamp(targetH * 0.16f, 14f, 48f);
+            playerIcon.anchorMin = new Vector2(0f, 0.5f);
+            playerIcon.anchorMax = new Vector2(0f, 0.5f);
+            playerIcon.pivot = new Vector2(0.5f, 0.5f);
+            playerIcon.localScale = Vector3.one;
+            playerIcon.sizeDelta = new Vector2(iconSize, iconSize);
+            playerIcon.anchoredPosition = new Vector2(playerIcon.anchoredPosition.x, 0f);
+        }
     }
 
     void Update()
@@ -231,9 +319,14 @@ public class LevelMinimap : MonoBehaviour
             iconRect.anchorMin = new Vector2(0, 0.5f);
             iconRect.anchorMax = new Vector2(0, 0.5f);
             iconRect.pivot = new Vector2(0.5f, 0.5f);
+            iconRect.localScale = Vector3.one;
+
+            float trackHeight = trackBar != null && trackBar.sizeDelta.y > 0f ? trackBar.sizeDelta.y : currentTrackWidth * 0.49f;
+            float questIconSize = Mathf.Clamp(trackHeight * 0.22f, 18f, 56f);
+            iconRect.sizeDelta = new Vector2(questIconSize, questIconSize);
 
             float trackX = Mathf.Lerp(usableStartX, usableEndX, questProgress);
-            float offsetY = (i % 2 == 0) ? 25f : -25f;
+            float offsetY = (i % 2 == 0) ? trackHeight * 0.13f : -trackHeight * 0.13f;
             iconRect.anchoredPosition = new Vector2(containerLeftOffsetInTrack + trackX, offsetY);
 
             // Set teks abjad (0 = 'A', 1 = 'B', 2 = 'C', dst.)

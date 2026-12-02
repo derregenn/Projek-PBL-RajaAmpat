@@ -56,6 +56,7 @@ public class CanvasHUDAutoBinder : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        EnsureHUDInCurrentScene();
         StartCoroutine(EnsureHUDNextFrame());
     }
 
@@ -172,13 +173,23 @@ public class CanvasHUDAutoBinder : MonoBehaviour
     {
         bool isUnderwater = sceneName.Contains("Laut");
 
-        // 1. Pastikan Canvas_HUD menggunakan Screen Space - Overlay persis acuan 10_Gag
+        // 1. Pastikan Canvas_HUD menggunakan Screen Space - Overlay dengan sortingOrder 50 di atas Canvas gameplay
         Canvas canvas = hudCanvas.GetComponent<Canvas>();
         if (canvas != null)
         {
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 0;
+            canvas.overrideSorting = true;
+            canvas.sortingOrder = 50;
         }
+        UnityEngine.UI.GraphicRaycaster raycaster = hudCanvas.GetComponent<UnityEngine.UI.GraphicRaycaster>();
+        if (raycaster == null)
+        {
+            raycaster = hudCanvas.AddComponent<UnityEngine.UI.GraphicRaycaster>();
+        }
+        raycaster.enabled = true;
+
+        // Pastikan overlay Fade yang transparan tidak menghalangi klik tombol HUD
+        UnblockTransparentFadeOverlays();
 
         // 2. Pastikan CanvasScaler Scale With Screen Size 1920x1080 (Match 0.5) persis acuan 10_Gag
         CanvasScaler scaler = hudCanvas.GetComponent<CanvasScaler>();
@@ -206,16 +217,19 @@ public class CanvasHUDAutoBinder : MonoBehaviour
                 rt.localScale = Vector3.one;
             }
 
+            Image img = btnJournalTr.GetComponent<Image>();
+            if (img != null)
+            {
+                img.raycastTarget = true;
+                if (journalButtonSprite != null && img.sprite == null) img.sprite = journalButtonSprite;
+            }
             Button btn = btnJournalTr.GetComponent<Button>();
             if (btn != null)
             {
-                btn.onClick.RemoveListener(OnJournalButtonClicked);
+                btn.interactable = true;
+                DisablePersistentListeners(btn);
+                btn.onClick.RemoveAllListeners();
                 btn.onClick.AddListener(OnJournalButtonClicked);
-            }
-            if (journalButtonSprite != null)
-            {
-                Image img = btnJournalTr.GetComponent<Image>();
-                if (img != null && img.sprite == null) img.sprite = journalButtonSprite;
             }
             currentJournalButtonGo = btnJournalTr.gameObject;
         }
@@ -236,16 +250,19 @@ public class CanvasHUDAutoBinder : MonoBehaviour
                 rt.localScale = Vector3.one;
             }
 
+            Image img = btnPauseTr.GetComponent<Image>();
+            if (img != null)
+            {
+                img.raycastTarget = true;
+                if (pauseButtonSprite != null && img.sprite == null) img.sprite = pauseButtonSprite;
+            }
             Button btn = btnPauseTr.GetComponent<Button>();
             if (btn != null)
             {
-                btn.onClick.RemoveListener(OnPauseButtonClicked);
+                btn.interactable = true;
+                DisablePersistentListeners(btn);
+                btn.onClick.RemoveAllListeners();
                 btn.onClick.AddListener(OnPauseButtonClicked);
-            }
-            if (pauseButtonSprite != null)
-            {
-                Image img = btnPauseTr.GetComponent<Image>();
-                if (img != null && img.sprite == null) img.sprite = pauseButtonSprite;
             }
         }
 
@@ -272,6 +289,7 @@ public class CanvasHUDAutoBinder : MonoBehaviour
             Image img = ctrlTr.GetComponent<Image>();
             if (img != null)
             {
+                img.raycastTarget = false;
                 img.preserveAspect = true;
                 if (img.sprite == null)
                 {
@@ -289,6 +307,38 @@ public class CanvasHUDAutoBinder : MonoBehaviour
                     ctrlTr.name = "Control Hud_Underwater";
                 }
             }
+        }
+    }
+
+    private static void UnblockTransparentFadeOverlays()
+    {
+        GameObject[] fadeNames = new GameObject[]
+        {
+            GameObject.Find("FadePanel"),
+            GameObject.Find("FadeBlackScreen")
+        };
+        for (int i = 0; i < fadeNames.Length; i++)
+        {
+            GameObject go = fadeNames[i];
+            if (go == null) continue;
+            CanvasGroup cg = go.GetComponent<CanvasGroup>();
+            Image img = go.GetComponent<Image>();
+            float alpha = cg != null ? cg.alpha : (img != null ? img.color.a : 0f);
+            if (alpha <= 0.05f)
+            {
+                if (cg != null) cg.blocksRaycasts = false;
+                if (img != null) img.raycastTarget = false;
+            }
+        }
+    }
+
+    private static void DisablePersistentListeners(Button btn)
+    {
+        if (btn == null) return;
+        int persistentCount = btn.onClick.GetPersistentEventCount();
+        for (int i = 0; i < persistentCount; i++)
+        {
+            btn.onClick.SetPersistentListenerState(i, UnityEngine.Events.UnityEventCallState.Off);
         }
     }
 
@@ -351,6 +401,7 @@ public class CanvasHUDAutoBinder : MonoBehaviour
         Image imgCtrl = ctrlGo.AddComponent<Image>();
         imgCtrl.sprite = fallbackCtrlSprite;
         imgCtrl.preserveAspect = true;
+        imgCtrl.raycastTarget = false;
 
         Debug.Log($"[CanvasHUDAutoBinder] Berhasil membuat Canvas_HUD otomatis untuk scene '{sceneName}'.");
         return canvasGo;
@@ -376,8 +427,9 @@ public class CanvasHUDAutoBinder : MonoBehaviour
 
     private static void StandardizePromptPanelAndQTE2(Scene scene)
     {
-        if (!scene.IsValid() || scene.name == "10_Gag" || scene.name == "01_MainMenu") return;
+        if (!scene.IsValid() || scene.name == "01_MainMenu") return;
 
+        bool skipQte2 = scene.name == "10_Gag";
         GameObject[] roots = scene.GetRootGameObjects();
         for (int r = 0; r < roots.Length; r++)
         {
@@ -403,6 +455,8 @@ public class CanvasHUDAutoBinder : MonoBehaviour
                     }
                 }
             }
+
+            if (skipQte2) continue;
 
             QTE2[] qtes = roots[r].GetComponentsInChildren<QTE2>(true);
             for (int i = 0; i < qtes.Length; i++)

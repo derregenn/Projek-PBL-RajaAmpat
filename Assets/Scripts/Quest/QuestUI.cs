@@ -173,6 +173,15 @@ public class QuestUI : MonoBehaviour
             QuestJournalManager.Instance.AddCompletedQuest();
             QuestJournalManager.Instance.UnlockPianemoAward();
         }
+
+        if (panelHUD != null)
+        {
+            QuestSlider slider = panelHUD.GetComponent<QuestSlider>();
+            if (slider != null)
+            {
+                slider.HideQuestPopup();
+            }
+        }
     }
 
     private void SyncToJournal(string title)

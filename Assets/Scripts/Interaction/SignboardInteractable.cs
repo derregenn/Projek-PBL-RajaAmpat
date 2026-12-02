@@ -30,6 +30,8 @@ public class SignboardInteractable : MonoBehaviour, IInteractable
     [SerializeField] private bool triggerOnce = true;
     [SerializeField] private string objectiveID = "papan_informasi";
     [SerializeField] private string requiredCompletedQuestID = "";
+    [Tooltip("Opsional: ID halaman Travel Journal yang otomatis terbuka saat papan edukasi selesai dibaca (-1 = nonaktif)")]
+    [SerializeField] private int unlockJournalPageID = -1;
     private bool hasTriggered = false;
 
     [Header("Events")]
@@ -71,6 +73,8 @@ public class SignboardInteractable : MonoBehaviour, IInteractable
     private bool hasInitializedPanel = false;
     private Coroutine animationCoroutine;
     private Coroutine voAutoCloseCoroutine;
+    private GameObject autoBackdropObj;
+    private CanvasGroup autoBackdropGroup;
 
     private bool PassesQuestGate()
     {
@@ -107,11 +111,73 @@ public class SignboardInteractable : MonoBehaviour, IInteractable
         panelRect = infoPanel.GetComponent<RectTransform>();
         if (panelRect != null)
         {
+            EnsurePosterReadableSizeAndBackdrop();
             panelOpenPosition = panelRect.anchoredPosition;
             panelRect.anchoredPosition = panelOpenPosition - Vector2.up * pushDistance;
         }
 
         infoPanel.SetActive(false);
+        if (autoBackdropObj != null) autoBackdropObj.SetActive(false);
+    }
+
+    private void EnsurePosterReadableSizeAndBackdrop()
+    {
+        if (panelRect == null) return;
+
+        Canvas parentCanvas = infoPanel.GetComponentInParent<Canvas>(true);
+        RectTransform canvasRect = parentCanvas != null ? parentCanvas.GetComponent<RectTransform>() : null;
+        float canvasH = (canvasRect != null && canvasRect.rect.height > 100f) ? canvasRect.rect.height : 1080f;
+        float canvasW = (canvasRect != null && canvasRect.rect.width > 100f) ? canvasRect.rect.width : 1920f;
+
+        UnityEngine.UI.Image panelImg = infoPanel.GetComponent<UnityEngine.UI.Image>();
+        if (panelImg != null && panelImg.sprite != null)
+        {
+            panelImg.preserveAspect = true;
+            float renderedW = panelRect.rect.width * Mathf.Abs(panelRect.localScale.x);
+            float renderedH = panelRect.rect.height * Mathf.Abs(panelRect.localScale.y);
+            float maxAllowedH = canvasH * 0.80f;
+            float maxAllowedW = canvasW * 0.72f;
+
+            if (renderedH > maxAllowedH || renderedW > maxAllowedW)
+            {
+                float ratio = Mathf.Min(maxAllowedH / Mathf.Max(1f, renderedH), maxAllowedW / Mathf.Max(1f, renderedW));
+                panelRect.localScale *= ratio;
+            }
+        }
+
+        // Buat backdrop gelap otomatis tepat di belakang infoPanel jika belum ada overlay gelap penuh
+        if (autoBackdropObj == null && infoPanel.transform.parent != null)
+        {
+            bool parentAlreadyFullBackdrop = false;
+            UnityEngine.UI.Image parentImg = infoPanel.transform.parent.GetComponent<UnityEngine.UI.Image>();
+            if (parentImg != null && parentImg.enabled && parentImg.color.a > 0.35f && parentImg.sprite == null)
+            {
+                parentAlreadyFullBackdrop = true;
+            }
+
+            if (!parentAlreadyFullBackdrop)
+            {
+                autoBackdropObj = new GameObject("SignboardDarkBackdrop_" + infoPanel.name, typeof(RectTransform), typeof(CanvasRenderer), typeof(UnityEngine.UI.Image), typeof(CanvasGroup));
+                autoBackdropObj.transform.SetParent(infoPanel.transform.parent, false);
+                int idx = infoPanel.transform.GetSiblingIndex();
+                autoBackdropObj.transform.SetSiblingIndex(idx);
+
+                RectTransform bgRt = autoBackdropObj.GetComponent<RectTransform>();
+                bgRt.anchorMin = Vector2.zero;
+                bgRt.anchorMax = Vector2.one;
+                bgRt.offsetMin = new Vector2(-200f, -200f);
+                bgRt.offsetMax = new Vector2(200f, 200f);
+                bgRt.localScale = Vector3.one;
+
+                UnityEngine.UI.Image bgImg = autoBackdropObj.GetComponent<UnityEngine.UI.Image>();
+                bgImg.color = new Color(0f, 0f, 0f, 0.72f);
+                bgImg.raycastTarget = true;
+
+                autoBackdropGroup = autoBackdropObj.GetComponent<CanvasGroup>();
+                autoBackdropGroup.alpha = 0f;
+                autoBackdropObj.SetActive(false);
+            }
+        }
     }
 
     private void Awake()
@@ -337,6 +403,11 @@ public class SignboardInteractable : MonoBehaviour, IInteractable
 
     private void CloseSignboard()
     {
+        if (unlockJournalPageID > 0 && QuestJournalManager.Instance != null)
+        {
+            QuestJournalManager.Instance.UnlockNewPage(unlockJournalPageID);
+        }
+
         if (!hasTriggered || !triggerOnce)
         {
             if (QuestController.Instance != null)
@@ -368,11 +439,24 @@ public class SignboardInteractable : MonoBehaviour, IInteractable
 
         if (animationCoroutine != null) StopCoroutine(animationCoroutine);
 
-        if (opening) infoPanel.SetActive(true);
+        if (opening)
+        {
+            if (autoBackdropObj != null)
+            {
+                autoBackdropObj.SetActive(true);
+                int panelIdx = infoPanel.transform.GetSiblingIndex();
+                if (autoBackdropObj.transform.GetSiblingIndex() > panelIdx)
+                {
+                    autoBackdropObj.transform.SetSiblingIndex(panelIdx);
+                }
+            }
+            infoPanel.SetActive(true);
+        }
 
         if (panelRect == null)
         {
             infoPanel.SetActive(opening);
+            if (autoBackdropObj != null) autoBackdropObj.SetActive(opening);
             return;
         }
 
@@ -385,6 +469,8 @@ public class SignboardInteractable : MonoBehaviour, IInteractable
         Vector2 targetPosition = opening
             ? panelOpenPosition
             : panelOpenPosition - Vector2.up * pushDistance;
+        float startBgAlpha = autoBackdropGroup != null ? autoBackdropGroup.alpha : (opening ? 0f : 1f);
+        float targetBgAlpha = opening ? 1f : 0f;
         float elapsed = 0f;
         float duration = Mathf.Max(0.01f, animationDuration);
 
@@ -394,11 +480,20 @@ public class SignboardInteractable : MonoBehaviour, IInteractable
             float progress = Mathf.Clamp01(elapsed / duration);
             float easedProgress = progress * progress * (3f - 2f * progress);
             panelRect.anchoredPosition = Vector2.LerpUnclamped(startPosition, targetPosition, easedProgress);
+            if (autoBackdropGroup != null)
+            {
+                autoBackdropGroup.alpha = Mathf.Lerp(startBgAlpha, targetBgAlpha, easedProgress);
+            }
             yield return null;
         }
 
         panelRect.anchoredPosition = targetPosition;
-        if (!opening) infoPanel.SetActive(false);
+        if (autoBackdropGroup != null) autoBackdropGroup.alpha = targetBgAlpha;
+        if (!opening)
+        {
+            infoPanel.SetActive(false);
+            if (autoBackdropObj != null) autoBackdropObj.SetActive(false);
+        }
         animationCoroutine = null;
     }
 
@@ -407,6 +502,7 @@ public class SignboardInteractable : MonoBehaviour, IInteractable
         UnlockPlayerMovement();
         isOpen = false;
         if (activeOpenSignboard == this) activeOpenSignboard = null;
+        if (autoBackdropObj != null) autoBackdropObj.SetActive(false);
         StopVoiceOverAndAutoClose();
     }
 

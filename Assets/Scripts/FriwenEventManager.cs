@@ -63,6 +63,12 @@ public class FriwenEventManager : MonoBehaviour
         if (perahuMenjauh) perahuMenjauh.SetActive(false);
         if (npcWarlok1) npcWarlok1.SetActive(false);
         if (tourGuide) tourGuide.SetActive(false);
+        if (areaFotoPasirTimbul != null
+            && QuestController.Instance != null
+            && !QuestController.Instance.IsQuestActive("03_Friwen"))
+        {
+            areaFotoPasirTimbul.SetActive(false);
+        }
     }
 
     /// <summary>
@@ -105,6 +111,12 @@ public class FriwenEventManager : MonoBehaviour
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (hasTriggeredPerahu) return;
+        if (QuestJournalManager.HasCompletedQuestIDPersistent("01_Friwen")
+            || (MasterQuestManager.Instance != null && MasterQuestManager.Instance.CurrentStage >= 2))
+        {
+            hasTriggeredPerahu = true;
+            return;
+        }
 
         if (other.CompareTag("Player"))
         {
@@ -124,19 +136,14 @@ public class FriwenEventManager : MonoBehaviour
         FreezePlayer(true);
 
         if (camViewPerahu != null) camViewPerahu.Priority.Value = 30;
-        yield return new WaitForSeconds(2.0f);
-
-        if (fader != null) yield return StartCoroutine(fader.FadeOutRoutine());
-
-        // Kamera tetap di camViewPerahu saat QTE, baru di-reset di RoutineQTESelesai / RoutineQTEGagal
-        if (fader != null) yield return StartCoroutine(fader.FadeInRoutine());
+        yield return new WaitForSeconds(0.85f);
 
         SetPlayerCrouch(true);
-        
-        if (qtePanel != null) 
+
+        if (qtePanel != null)
         {
-            qtePanel.SetActive(true); 
-            
+            qtePanel.SetActive(true);
+
             SequenceQTE seq = qtePanel.GetComponent<SequenceQTE>();
             if (seq != null)
             {
@@ -147,6 +154,21 @@ public class FriwenEventManager : MonoBehaviour
 
     public void QTESelesai()
     {
+        StartCoroutine(RoutineQTESelesai());
+    }
+
+    private void CompleteWarlok1QuestAndSwitchLoop()
+    {
+        if (npcWarlok1 != null)
+        {
+            Dialogue warlokDlg = npcWarlok1.GetComponentInChildren<Dialogue>(true);
+            if (warlokDlg != null)
+            {
+                warlokDlg.OnDialogueEndEvent.RemoveListener(CompleteWarlok1QuestAndSwitchLoop);
+                warlokDlg.SwitchToLoopDialogue();
+            }
+        }
+
         if (QuestController.Instance != null)
         {
             QuestController.Instance.ProgressObjective("perahu_friwen", 1);
@@ -156,11 +178,10 @@ public class FriwenEventManager : MonoBehaviour
         {
             QuestJournalManager.Instance.RecordCompletedQuest("01_Friwen", "Tarik perahu");
         }
-        StartCoroutine(RoutineQTESelesai());
     }
 
     // ==========================================
-    // ALUR SUKSES QTE (DENGAN JEDA SFX)
+    // ALUR SUKSES QTE (DENGAN JEDA SFX & AUTO-DIALOG)
     // ==========================================
     private IEnumerator RoutineQTESelesai()
     {
@@ -169,6 +190,19 @@ public class FriwenEventManager : MonoBehaviour
 
         // 2. Baru matikan UI QTE dan animasi crouch
         if (qtePanel != null) qtePanel.SetActive(false);
+        QuestUI questUI = FindFirstObjectByType<QuestUI>();
+        if (questUI != null && questUI.panelHUD != null)
+        {
+            QuestSlider slider = questUI.panelHUD.GetComponent<QuestSlider>();
+            if (slider != null)
+            {
+                slider.HideQuestPopup();
+            }
+            else
+            {
+                questUI.panelHUD.SetActive(false);
+            }
+        }
         SetPlayerCrouch(false);
 
         // 3. Lanjutkan Fade Out ke perahu terikat
@@ -182,8 +216,28 @@ public class FriwenEventManager : MonoBehaviour
         if (playerCamera != null) playerCamera.Priority.Value = 10;
 
         if (fader != null) yield return StartCoroutine(fader.FadeInRoutine());
-        
+
         FreezePlayer(false);
+
+        // 4. Auto-trigger dialog terima kasih Warlok 1; Quest 2 baru dibuka setelah dialog ini selesai
+        if (npcWarlok1 != null)
+        {
+            Dialogue warlokDlg = npcWarlok1.GetComponentInChildren<Dialogue>(true);
+            if (warlokDlg != null)
+            {
+                warlokDlg.OnDialogueEndEvent.RemoveListener(CompleteWarlok1QuestAndSwitchLoop);
+                warlokDlg.OnDialogueEndEvent.AddListener(CompleteWarlok1QuestAndSwitchLoop);
+                warlokDlg.StartDialogueForced(true);
+            }
+            else
+            {
+                CompleteWarlok1QuestAndSwitchLoop();
+            }
+        }
+        else
+        {
+            CompleteWarlok1QuestAndSwitchLoop();
+        }
     }
 
     public void QTEGagal()
@@ -266,6 +320,8 @@ public class FriwenEventManager : MonoBehaviour
 
     public void MunculkanTourGuide()
     {
+        if (!gameObject.activeSelf) gameObject.SetActive(true);
+        if (fader == null) fader = ScreenFader.Instance != null ? ScreenFader.Instance : FindFirstObjectByType<ScreenFader>();
         StartCoroutine(RoutineMunculTourGuide());
     }
 
@@ -294,7 +350,40 @@ public class FriwenEventManager : MonoBehaviour
 
     public void OnPhotoTakenSequence()
     {
+        if (!gameObject.activeSelf) gameObject.SetActive(true);
+        if (fader == null) fader = ScreenFader.Instance != null ? ScreenFader.Instance : FindFirstObjectByType<ScreenFader>();
         StartCoroutine(RoutinePostFotoSequence());
+    }
+
+    private void CompleteTourGuidePasirTimbul()
+    {
+        if (tourGuide != null)
+        {
+            Dialogue dialogueTourGuide = tourGuide.GetComponentInChildren<Dialogue>(true);
+            if (dialogueTourGuide != null)
+            {
+                dialogueTourGuide.OnDialogueEndEvent.RemoveListener(CompleteTourGuidePasirTimbul);
+                dialogueTourGuide.SwitchToLoopDialogue();
+            }
+        }
+
+        if (QuestJournalManager.Instance != null)
+        {
+            QuestJournalManager.Instance.UnlockIslandAward(IslandName.Friwen);
+            QuestJournalManager.Instance.currentOngoingQuest = "Kembali ke perahu untuk menuju pulau berikutnya";
+            QuestJournalManager.Instance.RefreshQuestTabText();
+        }
+
+        if (MasterQuestManager.Instance != null)
+        {
+            MasterQuestManager.Instance.AdvanceStageTo(4);
+        }
+
+        QuestUI ui = FindFirstObjectByType<QuestUI>();
+        if (ui != null)
+        {
+            ui.ShowStandalonePrompt("Kembali ke perahu untuk menuju pulau berikutnya");
+        }
     }
 
     private IEnumerator RoutinePostFotoSequence()
@@ -302,6 +391,11 @@ public class FriwenEventManager : MonoBehaviour
         FreezePlayer(true);
 
         if (fader != null) yield return StartCoroutine(fader.FadeOutRoutine());
+
+        if (QuestJournalManager.Instance != null)
+        {
+            QuestJournalManager.Instance.HidePolaroidPopup();
+        }
 
         if (tourGuide != null)
         {
@@ -318,19 +412,29 @@ public class FriwenEventManager : MonoBehaviour
             areaFotoPasirTimbul.SetActive(false);
         }
 
-        yield return new WaitForSeconds(0.3f);
+        yield return new WaitForSeconds(0.15f);
 
         if (fader != null) yield return StartCoroutine(fader.FadeInRoutine());
 
+        FreezePlayer(false);
+
         if (tourGuide != null)
         {
-            Dialogue dialogueTourGuide = tourGuide.GetComponent<Dialogue>();
+            Dialogue dialogueTourGuide = tourGuide.GetComponentInChildren<Dialogue>(true);
             if (dialogueTourGuide != null)
             {
-                dialogueTourGuide.StartDialogue();
+                dialogueTourGuide.OnDialogueEndEvent.RemoveListener(CompleteTourGuidePasirTimbul);
+                dialogueTourGuide.OnDialogueEndEvent.AddListener(CompleteTourGuidePasirTimbul);
+                dialogueTourGuide.StartDialogueForced(true);
+            }
+            else
+            {
+                CompleteTourGuidePasirTimbul();
             }
         }
-
-        FreezePlayer(false);
+        else
+        {
+            CompleteTourGuidePasirTimbul();
+        }
     }
 }

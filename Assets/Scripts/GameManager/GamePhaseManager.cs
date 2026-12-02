@@ -284,11 +284,6 @@ public class GamePhaseManager : MonoBehaviour
             if (questID == "03_Friwen") return completedQuestIDs.Contains("09") || QuestJournalManager.HasCompletedQuestIDPersistent("09");
             if (questID == "04_Friwen") return completedQuestIDs.Contains("10") || QuestJournalManager.HasCompletedQuestIDPersistent("10");
         }
-        if (island == IslandName.Gag && questID.EndsWith("_Gag", StringComparison.Ordinal))
-        {
-            string shortId = questID.Substring(0, 2);
-            return completedQuestIDs.Contains(shortId) || QuestJournalManager.HasCompletedQuestIDPersistent(shortId);
-        }
 
         return false;
     }

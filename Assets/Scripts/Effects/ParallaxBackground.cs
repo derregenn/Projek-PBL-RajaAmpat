@@ -19,8 +19,10 @@ public class ParallaxBackground : MonoBehaviour
     [Header("Seamless Dual-Tile Tiling")]
     [Tooltip("Aktifkan untuk background layar lebar (seperti laut & langit) agar mengulang secara seamless tanpa ada jeda kosong")]
     [SerializeField] private bool isSeamlessLoop = false;
+    [Tooltip("Mirror horizontal pada tile kedua (langit & air laut) agar sambungan ombak/awan mulus tanpa patahan")]
+    [SerializeField] private bool mirrorSeamlessClone = true;
     [Tooltip("Offset overlap antar-tile untuk mencegah garis celah subpixel")]
-    [SerializeField] private float seamOverlap = 0.02f;
+    [SerializeField] private float seamOverlap = 0.03f;
 
     [Header("Flock / Single Object Settings")]
     [Tooltip("Jarak aman di luar layar kamera sebelum objek berpindah")]
@@ -125,8 +127,12 @@ public class ParallaxBackground : MonoBehaviour
         {
             float minX = float.MaxValue;
             float maxX = float.MinValue;
+            float minWideWidth = float.MaxValue;
+            float wideCenterMinX = float.MaxValue;
+            float wideCenterMaxX = float.MinValue;
             float maxSingleWidth = 0f;
             bool foundAny = false;
+            bool foundBaseLayer = false;
 
             for (int i = 0; i < renderers.Length; i++)
             {
@@ -145,20 +151,44 @@ public class ParallaxBackground : MonoBehaviour
                 if (rMin < minX) minX = rMin;
                 if (rMax > maxX) maxX = rMax;
                 foundAny = true;
+
+                // Untuk seamless background kapal, gunakan lebar minimum dari layer dasar lebar (Sky / Air Laut >= 35 unit)
+                // supaya Sky (52.89) dan Air Laut No Stroke (52.90) selalu merapat tanpa celah garis vertikal
+                string spName = sr.sprite != null ? sr.sprite.name.ToLowerInvariant() : string.Empty;
+                bool isWideBase = b.size.x >= 35f || spName.Contains("sky background") || spName.Contains("air laut");
+                if (isSeamlessLoop && isWideBase)
+                {
+                    if (b.size.x < minWideWidth)
+                    {
+                        minWideWidth = b.size.x;
+                        wideCenterMinX = rMin;
+                        wideCenterMaxX = rMax;
+                    }
+                    foundBaseLayer = true;
+                }
             }
 
             if (foundAny)
             {
                 if (isSeamlessLoop)
                 {
-                    // Gunakan rentang visual aktual seluruh child agar posisi cloneTile presisi tanpa celah atau overlap
-                    width = maxX - minX;
-                    if (width <= 0f)
+                    if (foundBaseLayer)
                     {
-                        width = maxSingleWidth > 0f ? maxSingleWidth : manualWidth;
+                        localMin = wideCenterMinX;
+                        localMax = wideCenterMaxX;
+                        width = localMax - localMin;
+                        seamOverlap = Mathf.Max(seamOverlap, 0.08f);
                     }
-                    localMin = minX;
-                    localMax = maxX;
+                    else
+                    {
+                        width = maxX - minX;
+                        if (width <= 0f)
+                        {
+                            width = maxSingleWidth > 0f ? maxSingleWidth : manualWidth;
+                        }
+                        localMin = minX;
+                        localMax = maxX;
+                    }
                 }
                 else
                 {
@@ -209,6 +239,32 @@ public class ParallaxBackground : MonoBehaviour
         cloneTile.transform.position = transform.position + new Vector3(lengthX - seamOverlap, 0f, 0f);
         cloneTile.transform.rotation = transform.rotation;
         cloneTile.transform.localScale = transform.localScale;
+
+        if (mirrorSeamlessClone)
+        {
+            SpriteRenderer[] cloneRenderers = cloneTile.GetComponentsInChildren<SpriteRenderer>(true);
+            for (int i = 0; i < cloneRenderers.Length; i++)
+            {
+                SpriteRenderer sr = cloneRenderers[i];
+                if (sr == null || sr.sprite == null) continue;
+
+                string spName = sr.sprite.name.ToLowerInvariant();
+                bool isWideSeaOrSky = sr.bounds.size.x >= 35f || spName.Contains("sky") || spName.Contains("air laut");
+                if (isWideSeaOrSky)
+                {
+                    sr.flipX = !sr.flipX;
+                    Vector3 lp = sr.transform.localPosition;
+                    lp.x = -lp.x;
+                    sr.transform.localPosition = lp;
+                }
+                else if (spName.Contains("siluet") || spName.Contains("bukit"))
+                {
+                    // Sembunyikan duplikat siluet pulau pada tile mirror agar pulau tidak kembar terbalik terlalu rapat
+                    sr.gameObject.SetActive(false);
+                }
+            }
+        }
+
         cloneTile.SetActive(gameObject.activeInHierarchy);
     }
 

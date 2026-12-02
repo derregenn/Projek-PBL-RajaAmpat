@@ -11,6 +11,11 @@ public class ProceduralRoundedRect : MaskableGraphic
     [Min(0f)] public float outlineThickness = 0f;
     public Color outlineColor = Color.clear;
 
+    [Header("Speech Bubble Arrow")]
+    public bool showBottomArrow = false;
+    [Min(0f)] public float arrowWidth = 24f;
+    [Min(0f)] public float arrowHeight = 14f;
+
     public void SetOutline(bool visible, Color targetColor, float thickness = 14f)
     {
         outlineColor = visible ? targetColor : Color.clear;
@@ -34,51 +39,75 @@ public class ProceduralRoundedRect : MaskableGraphic
         if (outlineThickness > 0.01f && outlineColor.a > 0.001f)
         {
             DrawOutlineRing(vh, rect, radius, outlineThickness, outlineColor);
+            if (showBottomArrow && arrowWidth > 0.01f && arrowHeight > 0.01f)
+            {
+                DrawBottomArrow(vh, rect, radius, arrowWidth + outlineThickness * 2f, arrowHeight + outlineThickness * 1.4f, outlineColor);
+            }
         }
 
         if (radius <= 0)
         {
             DrawQuad(vh, rect);
-            return;
         }
-
-        // Add Center Vertex (with UV mapping)
-        int centerIndex = vh.currentVertCount;
-        Vector2 centerUV = GetUV(rect.center, rect);
-        vh.AddVert(new Vector3(rect.center.x, rect.center.y, 0), color, centerUV);
-
-        // Corrected counter-clockwise corner order matching 0 to 2*PI rotation
-        Vector2[] cornerCenters = new Vector2[]
+        else
         {
-            new Vector2(rect.xMax - radius, rect.yMax - radius), // 1. Top Right (0 to 90°)
-            new Vector2(rect.xMin + radius, rect.yMax - radius), // 2. Top Left (90° to 180°)
-            new Vector2(rect.xMin + radius, rect.yMin + radius), // 3. Bottom Left (180° to 270°)
-            new Vector2(rect.xMax - radius, rect.yMin + radius)  // 4. Bottom Right (270° to 360°)
-        };
+            // Add Center Vertex (with UV mapping)
+            int centerIndex = vh.currentVertCount;
+            Vector2 centerUV = GetUV(rect.center, rect);
+            vh.AddVert(new Vector3(rect.center.x, rect.center.y, 0), color, centerUV);
 
-        float angleStep = (Mathf.PI * 0.5f) / cornerSegments;
-
-        // Generate Outer Perimeter Vertices
-        int ringStart = vh.currentVertCount;
-        for (int i = 0; i < 4; i++)
-        {
-            float startAngle = i * (Mathf.PI * 0.5f);
-            for (int j = 0; j <= cornerSegments; j++)
+            // Corrected counter-clockwise corner order matching 0 to 2*PI rotation
+            Vector2[] cornerCenters = new Vector2[]
             {
-                float angle = startAngle + (j * angleStep);
-                Vector2 pos = cornerCenters[i] + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
-                vh.AddVert(new Vector3(pos.x, pos.y, 0), color, GetUV(pos, rect));
+                new Vector2(rect.xMax - radius, rect.yMax - radius), // 1. Top Right (0 to 90°)
+                new Vector2(rect.xMin + radius, rect.yMax - radius), // 2. Top Left (90° to 180°)
+                new Vector2(rect.xMin + radius, rect.yMin + radius), // 3. Bottom Left (180° to 270°)
+                new Vector2(rect.xMax - radius, rect.yMin + radius)  // 4. Bottom Right (270° to 360°)
+            };
+
+            float angleStep = (Mathf.PI * 0.5f) / cornerSegments;
+
+            // Generate Outer Perimeter Vertices
+            int ringStart = vh.currentVertCount;
+            for (int i = 0; i < 4; i++)
+            {
+                float startAngle = i * (Mathf.PI * 0.5f);
+                for (int j = 0; j <= cornerSegments; j++)
+                {
+                    float angle = startAngle + (j * angleStep);
+                    Vector2 pos = cornerCenters[i] + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
+                    vh.AddVert(new Vector3(pos.x, pos.y, 0), color, GetUV(pos, rect));
+                }
+            }
+
+            // Build Triangles connecting Center to Outer Perimeter
+            int totalOuterVerts = 4 * (cornerSegments + 1);
+            for (int i = 0; i < totalOuterVerts; i++)
+            {
+                int cur = ringStart + i;
+                int next = ringStart + ((i + 1) % totalOuterVerts);
+                vh.AddTriangle(centerIndex, cur, next);
             }
         }
 
-        // Build Triangles connecting Center to Outer Perimeter
-        int totalOuterVerts = 4 * (cornerSegments + 1);
-        for (int i = 0; i < totalOuterVerts; i++)
+        if (showBottomArrow && arrowWidth > 0.01f && arrowHeight > 0.01f)
         {
-            int cur = ringStart + i;
-            int next = ringStart + ((i + 1) % totalOuterVerts);
-            vh.AddTriangle(centerIndex, cur, next);
+            DrawBottomArrow(vh, rect, radius, arrowWidth, arrowHeight, color);
         }
+    }
+
+    private void DrawBottomArrow(VertexHelper vh, Rect rect, float radius, float triWidth, float triHeight, Color triColor)
+    {
+        float halfW = Mathf.Min(triWidth * 0.5f, Mathf.Max(2f, rect.width * 0.5f - radius));
+        float cx = rect.center.x;
+        float topY = rect.yMin + 1f;
+        float tipY = rect.yMin - triHeight;
+
+        int baseIdx = vh.currentVertCount;
+        vh.AddVert(new Vector3(cx - halfW, topY, 0), triColor, new Vector2(0.5f, 0f));
+        vh.AddVert(new Vector3(cx + halfW, topY, 0), triColor, new Vector2(0.5f, 0f));
+        vh.AddVert(new Vector3(cx, tipY, 0), triColor, new Vector2(0.5f, 0f));
+        vh.AddTriangle(baseIdx, baseIdx + 1, baseIdx + 2);
     }
 
     private void DrawOutlineRing(VertexHelper vh, Rect innerRect, float innerRadius, float thickness, Color ringColor)

@@ -33,7 +33,7 @@ public class MapController : MonoBehaviour
     [SerializeField] private Color markerTextColor = Color.white;
     [SerializeField] private bool animateLocationMarker = true;
 
-    private bool isMinimapOpen = true; // Default tampil di layar
+    private bool isMinimapOpen = false; // Default tersembunyi sampai pemain menekan Q
     private Coroutine minimapFadeRoutine;
     private Coroutine worldMapFadeRoutine;
     private Vector2 markerBaseAnchoredPos;
@@ -46,13 +46,21 @@ public class MapController : MonoBehaviour
         // Auto-bind minimapCanvasGroup jika belum diatur di Inspector
         if (minimapCanvasGroup == null)
         {
-            LevelMinimap lm = FindFirstObjectByType<LevelMinimap>();
+            LevelMinimap lm = FindFirstObjectByType<LevelMinimap>(FindObjectsInactive.Include);
             if (lm != null)
             {
                 minimapCanvasGroup = lm.GetComponent<CanvasGroup>();
                 if (minimapCanvasGroup == null) minimapCanvasGroup = lm.gameObject.AddComponent<CanvasGroup>();
             }
         }
+
+        if (minimapCanvasGroup != null)
+        {
+            LevelMinimap lm = minimapCanvasGroup.GetComponent<LevelMinimap>();
+            if (lm != null) lm.NormalizeMinimapLayout();
+            HideCanvasGroupImmediate(minimapCanvasGroup);
+        }
+        isMinimapOpen = false;
 
         // Pastikan World Map tertutup di awal game
         if (worldMapCanvasGroup != null)
@@ -93,7 +101,23 @@ public class MapController : MonoBehaviour
     // --- LOGIKA MINIMAP LINEAR (Q KEY) ---
     public void ToggleMinimap()
     {
+        if (minimapCanvasGroup == null)
+        {
+            LevelMinimap lm = FindFirstObjectByType<LevelMinimap>(FindObjectsInactive.Include);
+            if (lm != null)
+            {
+                minimapCanvasGroup = lm.GetComponent<CanvasGroup>();
+                if (minimapCanvasGroup == null) minimapCanvasGroup = lm.gameObject.AddComponent<CanvasGroup>();
+            }
+        }
+        if (minimapCanvasGroup == null) return;
+
         isMinimapOpen = !isMinimapOpen;
+        if (isMinimapOpen)
+        {
+            LevelMinimap lm = minimapCanvasGroup.GetComponent<LevelMinimap>();
+            if (lm != null) lm.NormalizeMinimapLayout();
+        }
 
         if (minimapFadeRoutine != null) StopCoroutine(minimapFadeRoutine);
         minimapFadeRoutine = StartCoroutine(FadeGroup(minimapCanvasGroup, isMinimapOpen, false));
@@ -112,6 +136,7 @@ public class MapController : MonoBehaviour
 
         EnsureStandardMapPanelSetup();
         RefreshGagButtonState();
+        UpdateCompletedIslandBadges();
         UpdateCurrentLocationMarker();
         UpdateCompletedIslandCheckmarks();
         if (worldMapFadeRoutine != null) StopCoroutine(worldMapFadeRoutine);
@@ -200,6 +225,100 @@ public class MapController : MonoBehaviour
         }
 
         RefreshGagButtonState();
+        UpdateCompletedIslandBadges();
+    }
+
+    private static readonly (IslandName island, string[] buttonNames)[] IslandBadgeMappings =
+    {
+        (IslandName.Waisai, new[] { "Btn_Waisai" }),
+        (IslandName.Piaynemo, new[] { "Btn_Piaynemo", "Btn_Pianemo" }),
+        (IslandName.Misool, new[] { "Btn_Misool" }),
+        (IslandName.Arborek, new[] { "Btn_Arborek" }),
+        (IslandName.Sawinggrai, new[] { "Btn_Sawinggrai" }),
+        (IslandName.Friwen, new[] { "Btn_Friwen" }),
+        (IslandName.Gag, new[] { "Btn_Gag" })
+    };
+
+    public void UpdateCompletedIslandBadges()
+    {
+        if (worldMapCanvasGroup == null) return;
+
+        for (int i = 0; i < IslandBadgeMappings.Length; i++)
+        {
+            var entry = IslandBadgeMappings[i];
+            Transform btnTr = null;
+            for (int b = 0; b < entry.buttonNames.Length && btnTr == null; b++)
+            {
+                btnTr = FindChildByName(worldMapCanvasGroup.transform, entry.buttonNames[b]);
+            }
+            if (btnTr == null) continue;
+
+            bool isCompleted = entry.island == IslandName.Gag
+                ? QuestJournalManager.IsIslandCompletedPersistent(IslandName.Gag)
+                : QuestJournalManager.IsPrerequisiteIslandCompleted(entry.island);
+
+            Transform badgeTr = btnTr.Find("DoneBadge");
+            if (badgeTr == null)
+            {
+                if (!isCompleted) continue;
+                badgeTr = CreateDoneBadge(btnTr);
+            }
+
+            if (badgeTr != null)
+            {
+                badgeTr.SetAsLastSibling();
+                badgeTr.gameObject.SetActive(isCompleted);
+            }
+        }
+    }
+
+    private static Transform CreateDoneBadge(Transform parentButton)
+    {
+        GameObject badgeGo = new GameObject("DoneBadge", typeof(RectTransform), typeof(CanvasRenderer), typeof(ProceduralRoundedRect));
+        badgeGo.layer = parentButton.gameObject.layer;
+        badgeGo.transform.SetParent(parentButton, false);
+
+        RectTransform badgeRt = badgeGo.GetComponent<RectTransform>();
+        badgeRt.anchorMin = new Vector2(1f, 1f);
+        badgeRt.anchorMax = new Vector2(1f, 1f);
+        badgeRt.pivot = new Vector2(0.5f, 0.5f);
+        badgeRt.anchoredPosition = new Vector2(-18f, -18f);
+        badgeRt.sizeDelta = new Vector2(40f, 40f);
+        badgeRt.localScale = Vector3.one;
+
+        ProceduralRoundedRect bg = badgeGo.GetComponent<ProceduralRoundedRect>();
+        bg.cornerRadius = 20f;
+        bg.cornerSegments = 14;
+        bg.color = new Color(0.14f, 0.72f, 0.30f, 0.98f);
+        bg.outlineThickness = 3f;
+        bg.outlineColor = Color.white;
+        bg.raycastTarget = false;
+
+        // Gambar centang putih (2 garis miring) agar selalu tajam tanpa bergantung glyph font
+        CreateCheckStroke(badgeGo.transform, "CheckShort", new Vector2(-4.5f, -1.5f), new Vector2(11f, 4.5f), -45f);
+        CreateCheckStroke(badgeGo.transform, "CheckLong", new Vector2(3.5f, 0.5f), new Vector2(19f, 4.5f), 45f);
+
+        return badgeGo.transform;
+    }
+
+    private static void CreateCheckStroke(Transform parent, string name, Vector2 anchoredPos, Vector2 size, float zAngle)
+    {
+        GameObject stroke = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        stroke.layer = parent.gameObject.layer;
+        stroke.transform.SetParent(parent, false);
+
+        RectTransform rt = stroke.GetComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0.5f, 0.5f);
+        rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = anchoredPos;
+        rt.sizeDelta = size;
+        rt.localRotation = Quaternion.Euler(0f, 0f, zAngle);
+        rt.localScale = Vector3.one;
+
+        Image img = stroke.GetComponent<Image>();
+        img.color = Color.white;
+        img.raycastTarget = false;
     }
 
     private void RefreshGagButtonState()

@@ -33,6 +33,7 @@ public class GagFaderManager : MonoBehaviour
             "NPC_Peneliti_Awal",
             "NPC_Peneliti_Quest2",
             "NPC_Peneliti_Quest3",
+            "NPC_AsistenPeneliti",
             "NPC_Tetua_Lemas",
             "NPC_Tetua_Lemas2",
             "NPC_Tetua_Lemas3",
@@ -90,7 +91,51 @@ public class GagFaderManager : MonoBehaviour
         return sceneTujuanEnding;
     }
 
-    // 1. Panggil ini di On Dialogue End NPC_Peneliti_Awal saat MC minta air bersih
+    // 1. Panggil ini di On Dialogue End NPC_Peneliti_Quest2 setelah menyerahkan sampel air keruh
+    public void SelesaiSerahkanSampelKePeneliti()
+    {
+        if (QuestController.Instance != null)
+        {
+            QuestController.Instance.ProgressObjective("serahkan_sampel", 1);
+            QuestController.Instance.MarkQuestCompleted("01_Gag");
+        }
+
+        if (QuestJournalManager.Instance != null)
+        {
+            QuestJournalManager.Instance.CheckJournalPageUnlocks("01_Gag");
+        }
+
+        QuestGiver qg = GetComponent<QuestGiver>();
+        if (qg != null)
+        {
+            qg.GiveQuest();
+        }
+
+        UnityEngine.SceneManagement.Scene scene = gameObject.scene;
+        GameObject tetua1 = IslandCompletedStateRestorer.FindObjectInScene(scene, "NPC_Tetua_Lemas");
+        if (tetua1 != null)
+        {
+            tetua1.SetActive(true);
+            Collider2D col = tetua1.GetComponent<Collider2D>();
+            if (col != null) col.enabled = true;
+        }
+
+        GameObject peneliti2 = IslandCompletedStateRestorer.FindObjectInScene(scene, "NPC_Peneliti_Quest2");
+        if (peneliti2 != null)
+        {
+            Dialogue dlg = peneliti2.GetComponentInChildren<Dialogue>(true);
+            if (dlg != null)
+            {
+                dlg.SetPostQuestLoopLines(new string[]
+                {
+                    "Tolong bawa sampel air keruh itu ke Tetua Adat di gubuk ujung kanan ya."
+                });
+                dlg.SwitchToLoopDialogue();
+            }
+        }
+    }
+
+    // 1b. Panggil ini di On Dialogue End NPC_Peneliti_Quest3 saat MC minta air bersih lalu peneliti pamit pulang
     public void PenelitiPulang()
     {
         if (!isTransitioning) StartCoroutine(RoutinePenelitiPulang());
@@ -208,6 +253,12 @@ public class GagFaderManager : MonoBehaviour
             npcPeneliti.SetActive(false);
         }
 
+        UnityEngine.SceneManagement.Scene scene = gameObject.scene;
+        IslandCompletedStateRestorer.SetObjectsActive(scene, false,
+            "NPC_Peneliti_Awal",
+            "NPC_Peneliti_Quest2",
+            "NPC_AsistenPeneliti");
+
         yield return new WaitForSeconds(0.3f);
 
         // Fade in kembali ke game
@@ -218,6 +269,7 @@ public class GagFaderManager : MonoBehaviour
         if (QuestController.Instance != null)
         {
             QuestController.Instance.ProgressObjective("serahkan_sampel", 1);
+            QuestController.Instance.ProgressObjective("bicara_peneliti", 1);
         }
 
         OnPenelitiPulangFadeCompleted?.Invoke();

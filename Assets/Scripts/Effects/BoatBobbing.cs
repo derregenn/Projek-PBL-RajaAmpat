@@ -14,7 +14,14 @@ public class BoatBobbing : MonoBehaviour
     [Tooltip("Otomatis kunci posisi NPC Tour Guide jika ada di kapal")]
     [SerializeField] private bool autoAnchorNPC = true;
 
+    [Header("Splash Sprite Animation")]
+    [SerializeField] private SpriteRenderer boatSpriteRenderer;
+    [SerializeField] private Sprite[] splashSprites;
+    [SerializeField] private float splashSwapInterval = 0.24f;
+
     private Vector3 startPos;
+    private float splashTimer = 0f;
+    private int splashIndex = 0;
 
     private class AnchoredPassenger
     {
@@ -32,6 +39,14 @@ public class BoatBobbing : MonoBehaviour
     private void Awake()
     {
         startPos = transform.position;
+        if (boatSpriteRenderer == null)
+        {
+            boatSpriteRenderer = GetComponent<SpriteRenderer>();
+        }
+        if (boatSpriteRenderer != null && splashSprites != null && splashSprites.Length > 0 && splashSprites[0] != null)
+        {
+            boatSpriteRenderer.sprite = splashSprites[0];
+        }
     }
 
     private void Start()
@@ -169,6 +184,21 @@ public class BoatBobbing : MonoBehaviour
         // Sedikit rotasi membal
         float tilt = Mathf.Sin(Time.time * floatSpeed * 0.8f) * tiltAmount;
         transform.rotation = Quaternion.Euler(0, 0, tilt);
+
+        // Animasi pergantian sprite cipratan air perahu (Splash 1 & Splash 2)
+        if (boatSpriteRenderer != null && splashSprites != null && splashSprites.Length > 1 && splashSwapInterval > 0.02f)
+        {
+            splashTimer += Time.deltaTime;
+            if (splashTimer >= splashSwapInterval)
+            {
+                splashTimer -= splashSwapInterval;
+                splashIndex = (splashIndex + 1) % splashSprites.Length;
+                if (splashSprites[splashIndex] != null)
+                {
+                    boatSpriteRenderer.sprite = splashSprites[splashIndex];
+                }
+            }
+        }
     }
 
     private void LateUpdate()

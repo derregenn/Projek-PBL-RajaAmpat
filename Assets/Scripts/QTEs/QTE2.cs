@@ -39,11 +39,29 @@ public class QTE2 : MonoBehaviour
     private float timeRemaining = 0f;
     private bool isActive = false;
     private bool isCompleted = false;
+    private static QTE2 activeQTEInstance;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticState()
+    {
+        activeQTEInstance = null;
+    }
+
+    public static bool IsAnyQTE2Active =>
+        activeQTEInstance != null
+        && activeQTEInstance.isActive
+        && activeQTEInstance.gameObject.activeInHierarchy;
 
     // Otomatis running saat GameObject di-SetActive(true)
     private void OnEnable()
     {
         InitQTE();
+    }
+
+    private void OnDisable()
+    {
+        isActive = false;
+        if (activeQTEInstance == this) activeQTEInstance = null;
     }
 
     private void Update()
@@ -120,6 +138,7 @@ public class QTE2 : MonoBehaviour
     {
         ResetQTE();
         isActive = true;
+        activeQTEInstance = this;
     }
 
     private void AutoBindIfNeeded()
