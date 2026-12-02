@@ -4,6 +4,10 @@ using UnityEngine.SceneManagement;
 
 public class PauseMenuBinder : MonoBehaviour
 {
+    [Header("Speaker Icon Sprites")]
+    public Sprite speakerOnSprite;
+    public Sprite speakerMuteSprite;
+
     private Image muteButtonImage;
     private Sprite defaultSpeakerOnSprite;
     private Sprite cachedSpeakerMuteSprite;
@@ -155,7 +159,9 @@ public class PauseMenuBinder : MonoBehaviour
     {
         if (muteButtonImage == null) return;
 
-        bool isMuted = AudioManager.Instance != null ? AudioManager.Instance.IsMuted : AudioManager.IsAudioMuted;
+        bool isMuted = AudioManager.Instance != null
+            ? AudioManager.Instance.IsMuted
+            : (AudioManager.IsAudioMuted || AudioListener.volume <= 0.01f);
         ResolveSpeakerSprites(out Sprite onSprite, out Sprite muteSprite);
 
         Sprite targetSprite = isMuted ? muteSprite : onSprite;
@@ -169,14 +175,14 @@ public class PauseMenuBinder : MonoBehaviour
 
     private void ResolveSpeakerSprites(out Sprite onSprite, out Sprite muteSprite)
     {
-        onSprite = defaultSpeakerOnSprite;
-        muteSprite = cachedSpeakerMuteSprite;
+        onSprite = speakerOnSprite != null ? speakerOnSprite : defaultSpeakerOnSprite;
+        muteSprite = speakerMuteSprite != null ? speakerMuteSprite : cachedSpeakerMuteSprite;
 
         if (AudioManager.Instance != null)
         {
-            if (AudioManager.Instance.speakerOnSprite != null)
+            if (onSprite == null && AudioManager.Instance.speakerOnSprite != null)
                 onSprite = AudioManager.Instance.speakerOnSprite;
-            if (AudioManager.Instance.speakerMuteSprite != null)
+            if (muteSprite == null && AudioManager.Instance.speakerMuteSprite != null)
                 muteSprite = AudioManager.Instance.speakerMuteSprite;
         }
 
