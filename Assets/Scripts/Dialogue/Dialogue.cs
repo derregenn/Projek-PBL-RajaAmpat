@@ -2142,6 +2142,11 @@ public class Dialogue : MonoBehaviour
 
     public void StartDialogueForced()
     {
+        StartDialogueForced(false);
+    }
+
+    public void StartDialogueForced(bool ignorePostQuestLoop)
+    {
         EnsureHierarchyActiveForCoroutine();
 
         if (isInteracting) return;
@@ -2175,7 +2180,21 @@ public class Dialogue : MonoBehaviour
                 idleSprite = npcSpriteRenderer.sprite;
             }
         }
-        RefreshPostQuestLoopState();
+        if (ignorePostQuestLoop)
+        {
+            if (isPostQuestLoop && hasCachedInitialDialogueData && initialDialogueLines != null && initialDialogueLines.Length > 0)
+            {
+                DialogueLines = (string[])initialDialogueLines.Clone();
+                DialogueLineSpeakers = initialDialogueLineSpeakers != null ? (DialogueSpeaker[])initialDialogueLineSpeakers.Clone() : null;
+                DialogueLineSprites = initialDialogueLineSprites != null ? (Sprite[])initialDialogueLineSprites.Clone() : null;
+            }
+            isPostQuestLoop = false;
+            hasCompletedInitialDialogue = false;
+        }
+        else
+        {
+            RefreshPostQuestLoopState();
+        }
 
         if (InteractPrompt != null) InteractPrompt.SetActive(false);
 

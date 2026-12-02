@@ -190,6 +190,19 @@ public class FriwenEventManager : MonoBehaviour
 
         // 2. Baru matikan UI QTE dan animasi crouch
         if (qtePanel != null) qtePanel.SetActive(false);
+        QuestUI questUI = FindFirstObjectByType<QuestUI>();
+        if (questUI != null && questUI.panelHUD != null)
+        {
+            QuestSlider slider = questUI.panelHUD.GetComponent<QuestSlider>();
+            if (slider != null)
+            {
+                slider.HideQuestPopup();
+            }
+            else
+            {
+                questUI.panelHUD.SetActive(false);
+            }
+        }
         SetPlayerCrouch(false);
 
         // 3. Lanjutkan Fade Out ke perahu terikat
@@ -214,7 +227,7 @@ public class FriwenEventManager : MonoBehaviour
             {
                 warlokDlg.OnDialogueEndEvent.RemoveListener(CompleteWarlok1QuestAndSwitchLoop);
                 warlokDlg.OnDialogueEndEvent.AddListener(CompleteWarlok1QuestAndSwitchLoop);
-                warlokDlg.StartDialogueForced();
+                warlokDlg.StartDialogueForced(true);
             }
             else
             {
@@ -367,9 +380,9 @@ public class FriwenEventManager : MonoBehaviour
         }
 
         QuestUI ui = FindFirstObjectByType<QuestUI>();
-        if (ui != null && ui.hudQuestTitle != null)
+        if (ui != null)
         {
-            ui.hudQuestTitle.text = "Kembali ke perahu untuk menuju pulau berikutnya";
+            ui.ShowStandalonePrompt("Kembali ke perahu untuk menuju pulau berikutnya");
         }
     }
 
@@ -412,7 +425,7 @@ public class FriwenEventManager : MonoBehaviour
             {
                 dialogueTourGuide.OnDialogueEndEvent.RemoveListener(CompleteTourGuidePasirTimbul);
                 dialogueTourGuide.OnDialogueEndEvent.AddListener(CompleteTourGuidePasirTimbul);
-                dialogueTourGuide.StartDialogueForced();
+                dialogueTourGuide.StartDialogueForced(true);
             }
             else
             {
