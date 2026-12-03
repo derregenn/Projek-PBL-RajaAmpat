@@ -18,6 +18,8 @@ public class SignboardInteractable : MonoBehaviour, IInteractable
     private RigidbodyConstraints2D previousRigidbodyConstraints;
     private bool previousRigidbodyWasSimulated;
     private bool characterControllerWasEnabled;
+    private Player cachedPlayer;
+    private PlayerSwim cachedPlayerSwim;
 
     [Header("Animation")]
     [SerializeField] private float animationDuration = 0.3f;
@@ -236,6 +238,33 @@ public class SignboardInteractable : MonoBehaviour, IInteractable
             playerMovement.enabled = false;
         }
 
+        GameObject foundPlayerObj = GameObject.FindGameObjectWithTag("Player");
+        if (foundPlayerObj == null) foundPlayerObj = GameObject.Find("Player");
+
+        if (foundPlayerObj != null)
+        {
+            cachedPlayer = foundPlayerObj.GetComponent<Player>() ?? foundPlayerObj.GetComponentInChildren<Player>();
+            cachedPlayerSwim = foundPlayerObj.GetComponent<PlayerSwim>() ?? foundPlayerObj.GetComponentInChildren<PlayerSwim>();
+
+            if (cachedPlayer != null)
+            {
+                cachedPlayer.isMovementLocked = true;
+            }
+            if (cachedPlayerSwim != null)
+            {
+                cachedPlayerSwim.isMovementLocked = true;
+            }
+
+            Animator anim = foundPlayerObj.GetComponent<Animator>() ?? foundPlayerObj.GetComponentInChildren<Animator>();
+            if (anim != null && anim.enabled)
+            {
+                if (cachedPlayer != null && cachedPlayer.isSwimming)
+                    anim.Play("Player_swim");
+                else
+                    anim.Play("Player_Idle");
+            }
+        }
+
         if (playerRigidbody == null)
         {
             if (playerMovement != null)
@@ -288,6 +317,15 @@ public class SignboardInteractable : MonoBehaviour, IInteractable
         if (playerMovement != null)
         {
             playerMovement.enabled = movementWasEnabled;
+        }
+
+        if (cachedPlayer != null)
+        {
+            cachedPlayer.isMovementLocked = false;
+        }
+        if (cachedPlayerSwim != null)
+        {
+            cachedPlayerSwim.isMovementLocked = false;
         }
 
         if (playerRigidbody != null)

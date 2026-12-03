@@ -47,6 +47,10 @@ public class QuestJournalManager : MonoBehaviour
     public Image popupPhotoDisplay;
     [Tooltip("Lama tampilan Polaroid sebelum menghilang / lanjut transisi (detik, default 5 detik).")]
     [SerializeField] private float polaroidDisplayDuration = 5f;
+    [Header("Photo Capture Feedback")]
+    [SerializeField] private AudioClip cameraShutterSfx;
+    [SerializeField, Range(0f, 1f)] private float cameraShutterVolume = 0.8f;
+    [SerializeField, Min(0f)] private float playerPhotoPoseDuration = 0.6f;
 
     [Header("Travel Journal Panel")]
     public GameObject questTabPanel;
@@ -106,6 +110,7 @@ public class QuestJournalManager : MonoBehaviour
 
     private int currentJournalIndex = 0;
     private bool isFlashing = false;
+    private Coroutine playerPhotoPoseRoutine;
     private GamePhaseManager subscribedGamePhaseManager;
     private bool isListeningToGameEvents;
 
@@ -2225,6 +2230,23 @@ public class QuestJournalManager : MonoBehaviour
         TakeSpecificPhoto(photoID, null);
     }
 
+    public void CaptureSpecificPhoto(int photoID, Action onComplete = null)
+    {
+        CaptureSpecificPhoto(photoID, null, null, onComplete);
+    }
+
+    public void CaptureSpecificPhoto(int photoID, AudioClip captureSfx, Sprite photoPoseSprite, Action onComplete = null)
+    {
+        if (isFlashing)
+        {
+            onComplete?.Invoke();
+            return;
+        }
+
+        PlayPhotoCaptureFeedback(captureSfx, photoPoseSprite);
+        TakeSpecificPhoto(photoID, onComplete);
+    }
+
     public void TakeSpecificPhoto(int photoID, Action onComplete)
     {
         if (isFlashing)
@@ -2249,6 +2271,70 @@ public class QuestJournalManager : MonoBehaviour
         }
 
         StartCoroutine(PhotoSequence(onComplete));
+    }
+
+    private void PlayPhotoCaptureFeedback(AudioClip captureSfx, Sprite photoPoseSprite)
+    {
+        Player player = FindFirstObjectByType<Player>();
+        AudioClip shutterSfx = captureSfx != null ? captureSfx : cameraShutterSfx;
+        Sprite poseSprite = photoPoseSprite;
+
+        if (shutterSfx != null)
+        {
+            Vector3 soundPosition = player != null ? player.transform.position : transform.position;
+            AudioSource.PlayClipAtPoint(shutterSfx, soundPosition, cameraShutterVolume);
+        }
+
+        if (player == null || poseSprite == null)
+            return;
+
+        if (playerPhotoPoseRoutine != null)
+            StopCoroutine(playerPhotoPoseRoutine);
+
+        playerPhotoPoseRoutine = StartCoroutine(ShowPlayerPhotoPose(player, poseSprite));
+    }
+
+    private IEnumerator ShowPlayerPhotoPose(Player player, Sprite photoPoseSprite)
+    {
+        SpriteRenderer playerRenderer = player.GetComponent<SpriteRenderer>();
+        if (playerRenderer == null)
+            playerRenderer = player.GetComponentInChildren<SpriteRenderer>();
+        if (playerRenderer == null)
+        {
+            Debug.LogWarning("[QuestJournalManager] SpriteRenderer Player tidak ditemukan; pose foto dilewati.");
+            playerPhotoPoseRoutine = null;
+            yield break;
+        }
+
+        Animator playerAnimator = player.GetComponent<Animator>();
+        Sprite previousSprite = playerRenderer.sprite;
+        Vector3 previousRendererPosition = playerRenderer.transform.localPosition;
+        bool animatorWasEnabled = playerAnimator != null && playerAnimator.enabled;
+        bool movementWasLocked = player.isMovementLocked;
+
+        player.isMovementLocked = true;
+        if (playerAnimator != null)
+            playerAnimator.enabled = false;
+        if (previousSprite != null)
+        {
+            Vector3 pivotOffset = previousSprite.bounds.min - photoPoseSprite.bounds.min;
+            playerRenderer.transform.position += playerRenderer.transform.TransformVector(pivotOffset);
+        }
+        playerRenderer.sprite = photoPoseSprite;
+
+        yield return new WaitForSecondsRealtime(playerPhotoPoseDuration);
+
+        if (playerRenderer != null)
+        {
+            playerRenderer.sprite = previousSprite;
+            playerRenderer.transform.localPosition = previousRendererPosition;
+        }
+        if (playerAnimator != null)
+            playerAnimator.enabled = animatorWasEnabled;
+        if (player != null)
+            player.isMovementLocked = movementWasLocked;
+
+        playerPhotoPoseRoutine = null;
     }
 
     public void HidePolaroidPopup()

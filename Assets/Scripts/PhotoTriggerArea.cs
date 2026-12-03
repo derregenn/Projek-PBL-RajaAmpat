@@ -18,6 +18,11 @@ public class PhotoTriggerArea : MonoBehaviour
     [Tooltip("ID Halaman Jurnal yang ingin dibuka saat foto ini diambil")]
     public int pageIDToUnlock = 1;
 
+    [Header("Photo Capture Feedback")]
+    [SerializeField] private AudioClip photoCaptureSfx;
+    [Tooltip("Kosongkan jika pose foto pemain tidak diperlukan.")]
+    [SerializeField] private Sprite playerPhotoPoseSprite;
+
     [Header("Input Settings")]
     public KeyCode interactKey = KeyCode.F; // Tombol F sesuai permintaan
 
@@ -227,7 +232,7 @@ public class PhotoTriggerArea : MonoBehaviour
             QuestJournalManager.Instance.UnlockNewPage(pageIDToUnlock);
             if (waitForPolaroidBeforeEnd)
             {
-                QuestJournalManager.Instance.TakeSpecificPhoto(photoID, () =>
+                QuestJournalManager.Instance.CaptureSpecificPhoto(photoID, photoCaptureSfx, playerPhotoPoseSprite, () =>
                 {
                     onObjectiveEnd?.Invoke();
                     if (this != null && gameObject != null) gameObject.SetActive(false);
@@ -235,7 +240,7 @@ public class PhotoTriggerArea : MonoBehaviour
             }
             else
             {
-                QuestJournalManager.Instance.TakeSpecificPhoto(photoID);
+                QuestJournalManager.Instance.CaptureSpecificPhoto(photoID, photoCaptureSfx, playerPhotoPoseSprite);
                 onObjectiveEnd?.Invoke();
                 gameObject.SetActive(false);
             }

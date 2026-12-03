@@ -114,13 +114,7 @@ public class MainMenu : MonoBehaviour
     public void QuitGame()
     {
         Debug.Log("Game Quit!");
-#if UNITY_EDITOR
-        UnityEditor.EditorApplication.isPlaying = false;
-#elif UNITY_WEBGL
-        ShowWebGLExitOverlay();
-#else
         Application.Quit();
-#endif
     }
 
 #if UNITY_WEBGL && !UNITY_EDITOR

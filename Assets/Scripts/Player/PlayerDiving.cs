@@ -28,14 +28,19 @@ public class PlayerDiving : MonoBehaviour
 
     private void Update()
     {
-        if (isDiving && rb != null)
-        {
-            // Kontrol renang bebas (kiri, kanan, atas, bawah) saat di air
-            float moveX = Input.GetAxisRaw("Horizontal");
-            float moveY = Input.GetAxisRaw("Vertical");
+        if (!isDiving || rb == null) return;
 
-            rb.linearVelocity = new Vector2(moveX * swimSpeed, moveY * swimSpeed);
+        if (playerScript != null && playerScript.isMovementLocked)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
         }
+
+        // Kontrol renang bebas (kiri, kanan, atas, bawah) saat di air
+        float moveX = Input.GetAxisRaw("Horizontal");
+        float moveY = Input.GetAxisRaw("Vertical");
+
+        rb.linearVelocity = new Vector2(moveX * swimSpeed, moveY * swimSpeed);
     }
 
     public void StartDiving()

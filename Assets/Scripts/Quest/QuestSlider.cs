@@ -26,7 +26,6 @@ public class QuestSlider : MonoBehaviour
 
     [Header("Normalisasi Skala & Posisi")]
     [SerializeField] private bool normalizeTrackerLayout = true;
-    [SerializeField] private bool keepVisibleUntilCleared = true;
 
     private Coroutine slideCoroutine;
 
@@ -169,8 +168,17 @@ public class QuestSlider : MonoBehaviour
         // Hentikan animasi yang sedang berjalan (jika ada) agar tidak bentrok
         if (slideCoroutine != null) StopCoroutine(slideCoroutine);
 
-        // Mulai animasi masuk -> diam -> keluar
+        // Mulai animasi masuk (dan tetap tampil jika stayVisibleWhileObjectiveActive aktif)
         slideCoroutine = StartCoroutine(SlideSequence());
+    }
+
+    public void HideQuestPopup()
+    {
+        if (!gameObject.activeInHierarchy) return;
+        if (panelRect == null) panelRect = GetComponent<RectTransform>();
+        EnsureStandardTrackerLayout();
+        if (slideCoroutine != null) StopCoroutine(slideCoroutine);
+        slideCoroutine = StartCoroutine(SlideOutSequence());
     }
 
     private IEnumerator SlideSequence()
@@ -195,43 +203,13 @@ public class QuestSlider : MonoBehaviour
         }
         panelRect.anchoredPosition = visiblePosition;
 
-        // Objective tracker tetap terlihat selama masih ada objective yang belum tercapai
-        if (keepVisibleUntilCleared)
-        {
-            slideCoroutine = null;
-            yield break;
-        }
-
         // 2. DIAM DI LAYAR
         yield return new WaitForSeconds(displayDuration);
 
         // 3. SLIDE OUT (Keluar layar)
-        yield return SlideOutRoutine();
-    }
-
-    public void HideQuestPopup()
-    {
-        if (panelRect == null) panelRect = GetComponent<RectTransform>();
-        if (panelRect == null) return;
-
-        EnsureStandardTrackerLayout();
-        if (slideCoroutine != null) StopCoroutine(slideCoroutine);
-
-        if (!isActiveAndEnabled)
-        {
-            panelRect.anchoredPosition = hiddenPosition;
-            slideCoroutine = null;
-            return;
-        }
-
-        slideCoroutine = StartCoroutine(SlideOutRoutine());
-    }
-
-    private IEnumerator SlideOutRoutine()
-    {
         PlaySfx(slideOutSfx);
-        float time = 0f;
-        Vector2 startPos = panelRect.anchoredPosition;
+        time = 0;
+        startPos = panelRect.anchoredPosition;
 
         while (time < slideDuration)
         {
@@ -242,6 +220,29 @@ public class QuestSlider : MonoBehaviour
             panelRect.anchoredPosition = Vector2.Lerp(startPos, hiddenPosition, t);
             yield return null;
         }
+        panelRect.anchoredPosition = hiddenPosition;
+        slideCoroutine = null;
+    }
+
+    private IEnumerator SlideOutSequence()
+    {
+        EnsureStandardTrackerLayout();
+
+        PlaySfx(slideOutSfx);
+        float time = 0f;
+        float duration = Mathf.Max(0.01f, slideDuration);
+        Vector2 startPos = panelRect.anchoredPosition;
+
+        while (time < duration)
+        {
+            time += Time.deltaTime;
+            float t = Mathf.Clamp01(time / duration);
+            t = t * t * (3f - 2f * t);
+
+            panelRect.anchoredPosition = Vector2.Lerp(startPos, hiddenPosition, t);
+            yield return null;
+        }
+
         panelRect.anchoredPosition = hiddenPosition;
         slideCoroutine = null;
     }

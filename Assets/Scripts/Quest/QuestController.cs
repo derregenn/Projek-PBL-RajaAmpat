@@ -139,6 +139,7 @@ public class QuestController : MonoBehaviour
         if (questUI != null && ActiveQuests.Count > 0)
         {
             Quest lastActive = ActiveQuests[ActiveQuests.Count - 1];
+            SyncPersistedCollectibleProgress(lastActive);
             questUI.SetQuest(lastActive);
             questUI.UpdateQuestUI();
 
@@ -148,6 +149,10 @@ public class QuestController : MonoBehaviour
             }
 
             Debug.Log($"[QuestController] HUD di-refresh & ditampilkan untuk quest aktif: '{lastActive.QuestTitle}'.");
+        }
+        else if (questSliderAnim != null && ActiveQuests.Count == 0)
+        {
+            questSliderAnim.SnapToHidden();
         }
     }
 
@@ -207,6 +212,7 @@ public class QuestController : MonoBehaviour
 
         quest.ResetProgress();
         ActiveQuests.Add(quest);
+        SyncPersistedCollectibleProgress(quest);
 
         Debug.Log("QUEST ACCEPTED: " + quest.QuestTitle);
 
@@ -426,6 +432,29 @@ public class QuestController : MonoBehaviour
                 return new string[] { objectiveID, "Kembali" };
             default:
                 return new string[] { objectiveID };
+        }
+    }
+
+    private void SyncPersistedCollectibleProgress(Quest quest)
+    {
+        if (quest == null || quest.Objectives == null)
+            return;
+
+        MasterQuestManager masterQuest = MasterQuestManager.Instance;
+        if (masterQuest == null)
+            return;
+
+        foreach (QuestObjective objective in quest.Objectives)
+        {
+            if (objective == null)
+                continue;
+
+            if (objective.ObjectiveID == "collect_buluseribu")
+            {
+                int count = Mathf.Clamp(masterQuest.CollectibleCount, 0, objective.RequiredAmount);
+                objective.CurrentAmount = count;
+                return;
+            }
         }
     }
 

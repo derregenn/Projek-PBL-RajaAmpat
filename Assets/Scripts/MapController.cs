@@ -194,6 +194,7 @@ public class MapController : MonoBehaviour
         RefreshGagButtonState();
         UpdateCompletedIslandBadges();
         UpdateCurrentLocationMarker();
+        UpdateCompletedIslandCheckmarks();
         if (worldMapFadeRoutine != null) StopCoroutine(worldMapFadeRoutine);
         worldMapFadeRoutine = StartCoroutine(FadeGroup(worldMapCanvasGroup, true, true));
     }
@@ -533,6 +534,141 @@ public class MapController : MonoBehaviour
         tmp.fontSizeMax = 18f;
         tmp.raycastTarget = false;
         currentLocationText = tmp;
+    }
+
+    private static Sprite cachedMapDoneSprite;
+
+    private static Sprite GetOrCreateMapDoneSprite()
+    {
+        if (cachedMapDoneSprite != null) return cachedMapDoneSprite;
+
+        const int size = 64;
+        Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        {
+            filterMode = FilterMode.Bilinear,
+            wrapMode = TextureWrapMode.Clamp
+        };
+
+        Color[] pixels = new Color[size * size];
+        Vector2 center = new Vector2((size - 1) * 0.5f, (size - 1) * 0.5f);
+        float radius = size * 0.44f;
+        Color badgeGreen = new Color(0.16f, 0.72f, 0.32f, 1f);
+        Color borderWhite = new Color(1f, 1f, 1f, 1f);
+
+        // Titik segmen tanda centang (koordinat 0..63, y ke atas)
+        Vector2 p1 = new Vector2(18f, 33f);
+        Vector2 p2 = new Vector2(28f, 22f);
+        Vector2 p3 = new Vector2(46f, 43f);
+
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                Vector2 p = new Vector2(x, y);
+                float distCenter = Vector2.Distance(p, center);
+                if (distCenter > radius + 1.5f)
+                {
+                    pixels[y * size + x] = Color.clear;
+                    continue;
+                }
+
+                float circleAlpha = Mathf.Clamp01((radius + 1f) - distCenter);
+                float dCheck = Mathf.Min(DistanceToSegment(p, p1, p2), DistanceToSegment(p, p2, p3));
+
+                if (dCheck <= 3.6f)
+                {
+                    float checkBlend = Mathf.Clamp01(3.6f - dCheck);
+                    Color col = Color.Lerp(badgeGreen, borderWhite, checkBlend);
+                    col.a = circleAlpha;
+                    pixels[y * size + x] = col;
+                }
+                else if (distCenter >= radius - 2.6f)
+                {
+                    Color col = borderWhite;
+                    col.a = circleAlpha;
+                    pixels[y * size + x] = col;
+                }
+                else
+                {
+                    Color col = badgeGreen;
+                    col.a = circleAlpha;
+                    pixels[y * size + x] = col;
+                }
+            }
+        }
+
+        tex.SetPixels(pixels);
+        tex.Apply();
+
+        cachedMapDoneSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+        return cachedMapDoneSprite;
+    }
+
+    private static float DistanceToSegment(Vector2 p, Vector2 a, Vector2 b)
+    {
+        Vector2 ab = b - a;
+        float lenSq = ab.sqrMagnitude;
+        if (lenSq <= 0.0001f) return Vector2.Distance(p, a);
+        float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / lenSq);
+        return Vector2.Distance(p, a + t * ab);
+    }
+
+    private static readonly (string buttonName, IslandName island)[] IslandDoneBadgeMappings =
+    {
+        ("Btn_Piaynemo", IslandName.Piaynemo),
+        ("Btn_Pianemo", IslandName.Piaynemo),
+        ("Btn_Misool", IslandName.Misool),
+        ("Btn_Arborek", IslandName.Arborek),
+        ("Btn_Sawinggrai", IslandName.Sawinggrai),
+        ("Btn_Friwen", IslandName.Friwen),
+        ("Btn_Gag", IslandName.Gag)
+    };
+
+    private void UpdateCompletedIslandCheckmarks()
+    {
+        if (worldMapCanvasGroup == null) return;
+
+        foreach (var (buttonName, island) in IslandDoneBadgeMappings)
+        {
+            Transform btnTr = FindChildByName(worldMapCanvasGroup.transform, buttonName);
+            if (btnTr == null || !btnTr.gameObject.activeInHierarchy) continue;
+
+            bool isDone = QuestJournalManager.IsPrerequisiteIslandCompleted(island);
+
+            Transform badgeTr = btnTr.Find("map_done");
+            if (badgeTr == null) badgeTr = btnTr.Find("MapDone");
+            if (badgeTr == null) badgeTr = btnTr.Find("Checkmark");
+
+            if (badgeTr == null && isDone)
+            {
+                GameObject badgeObj = new GameObject("map_done", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                badgeObj.transform.SetParent(btnTr, false);
+                badgeTr = badgeObj.transform;
+
+                RectTransform rt = badgeObj.GetComponent<RectTransform>();
+                rt.anchorMin = new Vector2(1f, 1f);
+                rt.anchorMax = new Vector2(1f, 1f);
+                rt.pivot = new Vector2(0.5f, 0.5f);
+                rt.anchoredPosition = new Vector2(-14f, -14f);
+                rt.sizeDelta = new Vector2(46f, 46f);
+                rt.localScale = Vector3.one;
+
+                Image img = badgeObj.GetComponent<Image>();
+                img.sprite = GetOrCreateMapDoneSprite();
+                img.color = Color.white;
+                img.preserveAspect = true;
+                img.raycastTarget = false;
+            }
+
+            if (badgeTr != null)
+            {
+                badgeTr.gameObject.SetActive(isDone);
+                if (isDone)
+                {
+                    badgeTr.SetAsLastSibling();
+                }
+            }
+        }
     }
 
     private static string ResolveCurrentIslandButtonName(string sceneName)
