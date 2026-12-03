@@ -44,6 +44,19 @@ public class QTE1 : MonoBehaviour
     private bool isActive = false;
     private bool isCompleted = false;
     private RectTransform rectTransform;
+    private static QTE1 activeQTE1Instance;
+    private static int lastActiveFrame = -1;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticState()
+    {
+        activeQTE1Instance = null;
+        lastActiveFrame = -1;
+    }
+
+    public static bool IsAnyQTE1Active =>
+        (activeQTE1Instance != null && !activeQTE1Instance.isCompleted && activeQTE1Instance.gameObject.activeInHierarchy)
+        || (lastActiveFrame >= 0 && Time.frameCount <= lastActiveFrame + 1);
 
     void Awake()
     {
@@ -55,9 +68,20 @@ public class QTE1 : MonoBehaviour
         InitQTE();
     }
 
+    void OnDisable()
+    {
+        if (isActive)
+        {
+            lastActiveFrame = Time.frameCount;
+            isActive = false;
+        }
+        if (activeQTE1Instance == this) activeQTE1Instance = null;
+    }
+
     void Update()
     {
         if (!isActive || isCompleted) return;
+        lastActiveFrame = Time.frameCount;
 
         currentTimer -= Time.deltaTime;
 
@@ -98,6 +122,9 @@ public class QTE1 : MonoBehaviour
         }
 
         isActive = true;
+        activeQTE1Instance = this;
+        lastActiveFrame = Time.frameCount;
+        MapController.CloseActiveMinimapImmediate();
     }
 
     public void RandomizeUIPosition()
@@ -113,6 +140,7 @@ public class QTE1 : MonoBehaviour
     private void OnSinglePressSuccess()
     {
         isActive = false;
+        lastActiveFrame = Time.frameCount;
         StartCoroutine(ProcessPressRoutine());
     }
 
@@ -165,6 +193,8 @@ public class QTE1 : MonoBehaviour
     private void Fail()
     {
         isActive = false;
+        lastActiveFrame = Time.frameCount;
+        if (activeQTE1Instance == this) activeQTE1Instance = null;
         currentPressCount = 0;
         Debug.Log("[QTE1] Gagal (Waktu Habis)!");
 

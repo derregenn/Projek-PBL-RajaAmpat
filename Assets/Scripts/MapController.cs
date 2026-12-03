@@ -37,9 +37,27 @@ public class MapController : MonoBehaviour
     private Coroutine minimapFadeRoutine;
     private Coroutine worldMapFadeRoutine;
     private Vector2 markerBaseAnchoredPos;
+    private static MapController activeInstance;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticState()
+    {
+        activeInstance = null;
+    }
+
+    private void Awake()
+    {
+        activeInstance = this;
+    }
+
+    private void OnDestroy()
+    {
+        if (activeInstance == this) activeInstance = null;
+    }
 
     void Start()
     {
+        activeInstance = this;
         EnsureStandardMapPanelSetup();
         UpdateCurrentLocationMarker();
 
@@ -74,14 +92,18 @@ public class MapController : MonoBehaviour
 
     void Update()
     {
-        // Tekan Q hanya untuk toggle MinimapTrack (jika peta NPC sedang tidak terbuka)
-        if (Input.GetKeyDown(toggleKey))
+        if (IsAnyQTEActive())
+        {
+            if (isMinimapOpen) ForceCloseMinimapImmediate();
+        }
+        // Tekan Q hanya untuk toggle MinimapTrack (jika peta NPC sedang tidak terbuka & tidak sedang QTE)
+        else if (Input.GetKeyDown(toggleKey))
         {
             if (worldMapCanvasGroup != null && worldMapCanvasGroup.gameObject.activeSelf)
             {
                 CloseWorldMap(); // Jika world map lagi aktif, tombol Q bisa dipakai menutupnya
             }
-            else
+            else if (IsMinimapAllowedInCurrentScene())
             {
                 ToggleMinimap();
             }
@@ -98,9 +120,43 @@ public class MapController : MonoBehaviour
         }
     }
 
+    public static bool IsAnyQTEActive()
+    {
+        return SequenceQTE.IsAnySequenceQTEActive || QTE1.IsAnyQTE1Active || QTE2.IsAnyQTE2Active;
+    }
+
+    public static void CloseActiveMinimapImmediate()
+    {
+        if (activeInstance == null) return;
+        activeInstance.ForceCloseMinimapImmediate();
+    }
+
+    public void ForceCloseMinimapImmediate()
+    {
+        if (minimapFadeRoutine != null)
+        {
+            StopCoroutine(minimapFadeRoutine);
+            minimapFadeRoutine = null;
+        }
+        isMinimapOpen = false;
+        HideCanvasGroupImmediate(minimapCanvasGroup);
+    }
+
+    private static bool IsMinimapAllowedInCurrentScene()
+    {
+        string name = SceneManager.GetActiveScene().name;
+        if (string.IsNullOrEmpty(name)) return false;
+        string lower = name.ToLowerInvariant();
+        if (lower.Contains("cutscene") || lower.Contains("mainmenu") || lower.Contains("waisai"))
+            return false;
+        return true;
+    }
+
     // --- LOGIKA MINIMAP LINEAR (Q KEY) ---
     public void ToggleMinimap()
     {
+        if (IsAnyQTEActive() || !IsMinimapAllowedInCurrentScene()) return;
+
         if (minimapCanvasGroup == null)
         {
             LevelMinimap lm = FindFirstObjectByType<LevelMinimap>(FindObjectsInactive.Include);
