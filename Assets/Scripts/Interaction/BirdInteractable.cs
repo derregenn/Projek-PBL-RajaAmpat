@@ -38,6 +38,17 @@ public class BirdInteractable : MonoBehaviour
     private Coroutine birdCameraRoutine;
     private bool followBirdCamera;
 
+    [Header("SFX Cenderawasih")]
+    [SerializeField] private AudioSource birdAudioSource;
+    [SerializeField] private AudioClip[] birdCallClips;
+    [SerializeField] private AudioClip birdLoopClip;
+    [SerializeField, Min(0f)] private float callVolume = 1f;
+
+    [Header("Photo Capture Feedback")]
+    [SerializeField] private AudioClip photoCaptureSfx;
+    [Tooltip("Kosongkan jika pose foto pemain tidak diperlukan.")]
+    [SerializeField] private Sprite playerPhotoPoseSprite;
+
     [Header("Setup Poin 10 (Ambil Foto)")]
     [SerializeField] private KeyCode photoKey = KeyCode.F;
     [SerializeField] private GameObject promptFotoUI; // UI tulisan "Tekan F"
@@ -65,6 +76,7 @@ public class BirdInteractable : MonoBehaviour
         if (promptFotoUI != null) promptFotoUI.SetActive(false);
         if (flashEffect != null) flashEffect.SetActive(false);
         if (birdAnimator != null) birdAnimator.enabled = false;
+        EnsureBirdAudioSource();
         if (birdShowcaseCamera != null)
         {
             birdShowcaseCamera.enabled = true;
@@ -106,6 +118,7 @@ public class BirdInteractable : MonoBehaviour
     {
         currentQTEProgress++;
         Debug.Log($"[Cenderawasih] Berhasil QTE! Progres: {currentQTEProgress}/3");
+        PlayRandomBirdCall();
 
         if (currentQTEProgress >= 3)
         {
@@ -170,6 +183,14 @@ public class BirdInteractable : MonoBehaviour
             }
 
             qte.SetActive(true);
+            StealthQTEInteractable stealthTrigger = qte.GetComponent<StealthQTEInteractable>();
+            if (stealthTrigger != null)
+                stealthTrigger.ResetArea();
+
+            QuestObjectiveTrigger objectiveTrigger = qte.GetComponent<QuestObjectiveTrigger>();
+            if (objectiveTrigger != null)
+                objectiveTrigger.ResetTrigger();
+
             resetCount++;
             Debug.Log($"[Cenderawasih] QTE Trigger '{qte.name}' diaktifkan kembali.");
         }
@@ -189,6 +210,7 @@ public class BirdInteractable : MonoBehaviour
         if (birdShowcaseCamera != null)
             birdShowcaseCamera.Priority.Value = activePriority;
         followBirdCamera = birdShowcaseCamera != null;
+        PlayBirdLoop();
 
         yield return new WaitForSeconds(Mathf.Max(0f, delayBeforeBirdAnimation));
 
@@ -204,6 +226,7 @@ public class BirdInteractable : MonoBehaviour
         followBirdCamera = false;
         if (birdShowcaseCamera != null)
             birdShowcaseCamera.Priority.Value = defaultPriority;
+        StopBirdLoop();
         ResetBirdToIdle();
         birdCameraRoutine = null;
     }
@@ -226,6 +249,7 @@ public class BirdInteractable : MonoBehaviour
     private void SiapAmbilFoto()
     {
         canTakePhoto = true;
+        PlayRandomBirdCall();
 
         if (promptFotoUI != null)
             promptFotoUI.SetActive(true);
@@ -250,7 +274,7 @@ public class BirdInteractable : MonoBehaviour
 
         if (QuestJournalManager.Instance != null)
         {
-            QuestJournalManager.Instance.TakeSpecificPhoto(photoID);
+            QuestJournalManager.Instance.CaptureSpecificPhoto(photoID, photoCaptureSfx, playerPhotoPoseSprite);
             QuestJournalManager.Instance.UnlockNewPage(pageIDToUnlock);
             Debug.Log($"[Cenderawasih] Foto ID {photoID} diambil & halaman jurnal ID {pageIDToUnlock} dibuka.");
         }
@@ -271,5 +295,50 @@ public class BirdInteractable : MonoBehaviour
     private void MatikanFlash()
     {
         if (flashEffect != null) flashEffect.SetActive(false);
+    }
+
+    private void EnsureBirdAudioSource()
+    {
+        if (birdAudioSource == null)
+            birdAudioSource = GetComponent<AudioSource>();
+        if (birdAudioSource == null)
+        {
+            birdAudioSource = gameObject.AddComponent<AudioSource>();
+            birdAudioSource.playOnAwake = false;
+            birdAudioSource.spatialBlend = 0f;
+        }
+    }
+
+    private void PlayRandomBirdCall()
+    {
+        EnsureBirdAudioSource();
+        if (birdAudioSource == null || birdCallClips == null || birdCallClips.Length == 0)
+            return;
+
+        AudioClip clip = birdCallClips[Random.Range(0, birdCallClips.Length)];
+        if (clip != null)
+            birdAudioSource.PlayOneShot(clip, callVolume);
+    }
+
+    private void PlayBirdLoop()
+    {
+        EnsureBirdAudioSource();
+        if (birdAudioSource == null || birdLoopClip == null)
+            return;
+
+        birdAudioSource.Stop();
+        birdAudioSource.loop = true;
+        birdAudioSource.clip = birdLoopClip;
+        birdAudioSource.volume = callVolume;
+        birdAudioSource.Play();
+    }
+
+    private void StopBirdLoop()
+    {
+        if (birdAudioSource == null)
+            return;
+
+        birdAudioSource.loop = false;
+        birdAudioSource.Stop();
     }
 }
