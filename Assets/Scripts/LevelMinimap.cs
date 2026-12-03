@@ -10,6 +10,7 @@ public class LevelMinimap : MonoBehaviour
     {
         public Transform target;
         public RectTransform iconUI;
+        public int targetIndex;
         public bool isPassed = false;
     }
 
@@ -23,6 +24,8 @@ public class LevelMinimap : MonoBehaviour
     public RectTransform playerIcon;
     public GameObject questIconPrefab;
     public Transform questContainer;
+    [Tooltip("Opsional: Override tekstur latar Island Map (dari Assets/Assets/UI/HUD/Map Player per-pulau/).")]
+    public Texture mapBackgroundTexture;
 
     [Header("Quest Targets")]
     public List<Transform> questTargets = new List<Transform>();
@@ -34,6 +37,7 @@ public class LevelMinimap : MonoBehaviour
     [SerializeField] private float phoneRightMarginNormalized = 0.17f;
 
     private float trackWidth;
+    private float lastMarkerLayoutWidth = -1f;
     private List<QuestMarker> questMarkers = new List<QuestMarker>();
     private bool hasSpawnedIcons = false;
     private RawImage cachedTrackRawImage;
@@ -41,18 +45,26 @@ public class LevelMinimap : MonoBehaviour
     void Awake()
     {
         EnsureRequiredReferences();
+        ApplyTrackTextureOverride();
         NormalizeMinimapLayout();
     }
 
     void OnEnable()
     {
         EnsureRequiredReferences();
+        ApplyTrackTextureOverride();
         NormalizeMinimapLayout();
+        if (!hasSpawnedIcons)
+        {
+            SpawnQuestIcons();
+        }
+        UpdatePlayerIconPosition();
     }
 
     void Start()
     {
         EnsureRequiredReferences();
+        ApplyTrackTextureOverride();
         NormalizeMinimapLayout();
 
         if (trackBar != null)
@@ -67,10 +79,25 @@ public class LevelMinimap : MonoBehaviour
         }
 
         SpawnQuestIcons();
+        UpdatePlayerIconPosition();
+    }
+
+    private void ApplyTrackTextureOverride()
+    {
+        if (cachedTrackRawImage == null)
+        {
+            RectTransform targetRt = trackBar != null ? trackBar : GetComponent<RectTransform>();
+            if (targetRt != null) cachedTrackRawImage = targetRt.GetComponent<RawImage>();
+        }
+        if (mapBackgroundTexture != null && cachedTrackRawImage != null && cachedTrackRawImage.texture != mapBackgroundTexture)
+        {
+            cachedTrackRawImage.texture = mapBackgroundTexture;
+        }
     }
 
     public void NormalizeMinimapLayout()
     {
+        ApplyTrackTextureOverride();
         RectTransform targetRt = trackBar != null ? trackBar : GetComponent<RectTransform>();
         if (targetRt == null) return;
 
@@ -126,11 +153,16 @@ public class LevelMinimap : MonoBehaviour
 
         if (questContainer != null && questContainer != targetRt)
         {
+            if (!questContainer.gameObject.activeSelf)
+            {
+                questContainer.gameObject.SetActive(true);
+            }
             RectTransform qcRt = questContainer as RectTransform;
             if (qcRt != null)
             {
                 qcRt.anchorMin = Vector2.zero;
                 qcRt.anchorMax = Vector2.one;
+                qcRt.pivot = new Vector2(0.5f, 0.5f);
                 qcRt.offsetMin = Vector2.zero;
                 qcRt.offsetMax = Vector2.zero;
                 qcRt.localScale = Vector3.one;
@@ -139,6 +171,10 @@ public class LevelMinimap : MonoBehaviour
 
         if (playerIcon != null)
         {
+            if (!playerIcon.gameObject.activeSelf)
+            {
+                playerIcon.gameObject.SetActive(true);
+            }
             float iconSize = Mathf.Clamp(targetH * 0.16f, 14f, 48f);
             playerIcon.anchorMin = new Vector2(0f, 0.5f);
             playerIcon.anchorMax = new Vector2(0f, 0.5f);
@@ -146,6 +182,7 @@ public class LevelMinimap : MonoBehaviour
             playerIcon.localScale = Vector3.one;
             playerIcon.sizeDelta = new Vector2(iconSize, iconSize);
             playerIcon.anchoredPosition = new Vector2(playerIcon.anchoredPosition.x, 0f);
+            playerIcon.SetAsLastSibling();
         }
     }
 
@@ -175,22 +212,45 @@ public class LevelMinimap : MonoBehaviour
         float totalDistance = endPoint.position.x - startPoint.position.x;
         if (Mathf.Abs(totalDistance) <= 0.01f) return;
 
-        // 4. Hitung progresi pergerakan player (0 = startPoint, 1 = endPoint)
+        UpdatePlayerIconPosition();
+
+        if (Mathf.Abs(trackWidth - lastMarkerLayoutWidth) > 0.5f)
+        {
+            RefreshQuestMarkerPositions(trackWidth, totalDistance);
+        }
+
+        CheckPassedQuests();
+    }
+
+    private void UpdatePlayerIconPosition()
+    {
+        if (player == null || startPoint == null || endPoint == null || trackBar == null || playerIcon == null)
+            return;
+
+        float currentTrackWidth = trackBar.rect.width > 0 ? trackBar.rect.width : trackBar.sizeDelta.x;
+        if (currentTrackWidth <= 0.01f) currentTrackWidth = trackWidth;
+        if (currentTrackWidth <= 0.01f) return;
+        trackWidth = currentTrackWidth;
+
+        float totalDistance = endPoint.position.x - startPoint.position.x;
+        if (Mathf.Abs(totalDistance) <= 0.01f) return;
+
+        // Progresi pergerakan player: mengikuti arah fisik pulau (totalDistance < 0 berarti Kanan -> Kiri seperti Friwen)
         float playerProgress = (player.position.x - startPoint.position.x) / totalDistance;
         playerProgress = Mathf.Clamp01(playerProgress);
 
         GetUsableTrackRangeX(trackWidth, out float usableStartX, out float usableEndX);
-        float iconHalfWidth = playerIcon.rect.width * Mathf.Abs(playerIcon.localScale.x) * 0.5f;
+        float iconWidth = playerIcon.rect.width > 0.01f ? playerIcon.rect.width : playerIcon.sizeDelta.x;
+        float iconHalfWidth = iconWidth * Mathf.Abs(playerIcon.localScale.x) * 0.5f;
         float maxInset = Mathf.Max(0f, (usableEndX - usableStartX) * 0.45f);
         float iconOffset = Mathf.Min(iconHalfWidth, maxInset);
-        float playerX = Mathf.Lerp(usableStartX + iconOffset, usableEndX - iconOffset, playerProgress);
+        float uiPlayerProgress = totalDistance >= 0f ? playerProgress : (1f - playerProgress);
+        float playerX = Mathf.Lerp(usableStartX + iconOffset, usableEndX - iconOffset, uiPlayerProgress);
 
         if (Mathf.Abs(playerIcon.anchoredPosition.x - playerX) > 0.01f)
         {
             playerIcon.anchoredPosition = new Vector2(playerX, playerIcon.anchoredPosition.y);
         }
-
-        CheckPassedQuests();
     }
 
     private void GetUsableTrackRangeX(float fullTrackWidth, out float usableStartX, out float usableEndX)
@@ -288,16 +348,7 @@ public class LevelMinimap : MonoBehaviour
         GetUsableTrackRangeX(currentTrackWidth, out float usableStartX, out float usableEndX);
 
         RectTransform containerRt = questContainer as RectTransform;
-        float containerLeftOffsetInTrack = 0f;
-        if (containerRt != null && trackBar != null && containerRt != trackBar)
-        {
-            // Konversi posisi ujung kiri trackBar (anchored (0, 0.5)) ke koordinat local questContainer (anchor (0, 0.5))
-            float trackLeftLocalX = -trackBar.pivot.x * currentTrackWidth;
-            Vector3 trackLeftWorld = trackBar.TransformPoint(new Vector3(trackLeftLocalX, 0f, 0f));
-            Vector3 trackLeftInContainer = containerRt.InverseTransformPoint(trackLeftWorld);
-            float containerLeftInContainer = -containerRt.pivot.x * containerRt.rect.width;
-            containerLeftOffsetInTrack = trackLeftInContainer.x - containerLeftInContainer;
-        }
+        float containerLeftOffsetInTrack = GetContainerLeftOffsetInTrack(containerRt, currentTrackWidth);
 
         for (int i = 0; i < questTargets.Count; i++)
         {
@@ -313,7 +364,10 @@ public class LevelMinimap : MonoBehaviour
             {
                 Image iconImage = iconObj.GetComponentInChildren<Image>();
                 if (iconImage != null)
+                {
                     iconImage.sprite = questTargetIcons[i];
+                    iconImage.preserveAspect = true;
+                }
             }
 
             iconRect.anchorMin = new Vector2(0, 0.5f);
@@ -325,7 +379,8 @@ public class LevelMinimap : MonoBehaviour
             float questIconSize = Mathf.Clamp(trackHeight * 0.22f, 18f, 56f);
             iconRect.sizeDelta = new Vector2(questIconSize, questIconSize);
 
-            float trackX = Mathf.Lerp(usableStartX, usableEndX, questProgress);
+            float uiQuestProgress = totalDistance >= 0f ? questProgress : (1f - questProgress);
+            float trackX = Mathf.Lerp(usableStartX, usableEndX, uiQuestProgress);
             float offsetY = (i % 2 == 0) ? trackHeight * 0.13f : -trackHeight * 0.13f;
             iconRect.anchoredPosition = new Vector2(containerLeftOffsetInTrack + trackX, offsetY);
 
@@ -341,8 +396,54 @@ public class LevelMinimap : MonoBehaviour
             {
                 target = questTargets[i],
                 iconUI = iconRect,
+                targetIndex = i,
                 isPassed = false
             });
+        }
+
+        lastMarkerLayoutWidth = currentTrackWidth;
+        RefreshQuestMarkerPositions(currentTrackWidth, totalDistance);
+    }
+
+    private float GetContainerLeftOffsetInTrack(RectTransform containerRt, float currentTrackWidth)
+    {
+        if (containerRt == null || trackBar == null || containerRt == trackBar || containerRt.parent == trackBar)
+        {
+            return 0f;
+        }
+
+        // Fallback jika questContainer berada di luar hierarki trackBar
+        float trackLeftLocalX = -trackBar.pivot.x * currentTrackWidth;
+        Vector3 trackLeftWorld = trackBar.TransformPoint(new Vector3(trackLeftLocalX, 0f, 0f));
+        Vector3 trackLeftInContainer = containerRt.InverseTransformPoint(trackLeftWorld);
+        float containerLeftInContainer = -containerRt.pivot.x * containerRt.rect.width;
+        return trackLeftInContainer.x - containerLeftInContainer;
+    }
+
+    private void RefreshQuestMarkerPositions(float currentTrackWidth, float totalDistance)
+    {
+        if (startPoint == null || endPoint == null || Mathf.Abs(totalDistance) <= 0.01f) return;
+
+        lastMarkerLayoutWidth = currentTrackWidth;
+        GetUsableTrackRangeX(currentTrackWidth, out float usableStartX, out float usableEndX);
+
+        RectTransform containerRt = questContainer as RectTransform;
+        float containerLeftOffsetInTrack = GetContainerLeftOffsetInTrack(containerRt, currentTrackWidth);
+        float trackHeight = trackBar != null && trackBar.sizeDelta.y > 0f ? trackBar.sizeDelta.y : currentTrackWidth * 0.49f;
+        float questIconSize = Mathf.Clamp(trackHeight * 0.22f, 18f, 56f);
+
+        for (int i = 0; i < questMarkers.Count; i++)
+        {
+            QuestMarker marker = questMarkers[i];
+            if (marker == null || marker.isPassed || marker.iconUI == null || marker.target == null) continue;
+
+            float questProgress = Mathf.Clamp01((marker.target.position.x - startPoint.position.x) / totalDistance);
+            float uiQuestProgress = totalDistance >= 0f ? questProgress : (1f - questProgress);
+            float trackX = Mathf.Lerp(usableStartX, usableEndX, uiQuestProgress);
+            float offsetY = (marker.targetIndex % 2 == 0) ? trackHeight * 0.13f : -trackHeight * 0.13f;
+
+            marker.iconUI.sizeDelta = new Vector2(questIconSize, questIconSize);
+            marker.iconUI.anchoredPosition = new Vector2(containerLeftOffsetInTrack + trackX, offsetY);
         }
     }
 
