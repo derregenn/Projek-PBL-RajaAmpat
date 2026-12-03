@@ -237,7 +237,7 @@ public class IslandSceneTransition : MonoBehaviour, IInteractable
         while (timer < fadeDuration)
         {
             timer += Time.deltaTime;
-            float alpha = Mathf.Clamp01(timer / fadeDuration);
+            float alpha = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(timer / fadeDuration));
             SetFadeAlpha(alpha);
             yield return null;
         }

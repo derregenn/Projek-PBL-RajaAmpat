@@ -362,7 +362,8 @@ public class CutsceneTransitionManager : MonoBehaviour
         while (time < duration)
         {
             time += Time.deltaTime;
-            c.a = Mathf.Lerp(startAlpha, targetAlpha, time / duration);
+            float progress = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(time / duration));
+            c.a = Mathf.Lerp(startAlpha, targetAlpha, progress);
             img.color = c;
             yield return null;
         }

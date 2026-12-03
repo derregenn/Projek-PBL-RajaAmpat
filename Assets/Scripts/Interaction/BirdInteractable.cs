@@ -265,11 +265,12 @@ public class BirdInteractable : MonoBehaviour
         // Matikan tulisan "Tekan F"
         if (promptFotoUI != null) promptFotoUI.SetActive(false);
 
-        // Nyalakan efek flash kamera sebentar
         if (flashEffect != null)
         {
-            flashEffect.SetActive(true);
-            Invoke(nameof(MatikanFlash), 1f);
+            float delay = QuestJournalManager.Instance != null
+                ? QuestJournalManager.Instance.PhotoCaptureFeedbackDelay
+                : 0.4f;
+            StartCoroutine(FlashAfterPhotoPose(delay));
         }
 
         if (QuestJournalManager.Instance != null)
@@ -295,6 +296,15 @@ public class BirdInteractable : MonoBehaviour
     private void MatikanFlash()
     {
         if (flashEffect != null) flashEffect.SetActive(false);
+    }
+
+    private IEnumerator FlashAfterPhotoPose(float delay)
+    {
+        yield return new WaitForSecondsRealtime(delay);
+        if (flashEffect == null) yield break;
+
+        flashEffect.SetActive(true);
+        Invoke(nameof(MatikanFlash), 1f);
     }
 
     private void EnsureBirdAudioSource()

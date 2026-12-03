@@ -211,7 +211,7 @@ public class SeaSceneTransition : MonoBehaviour
             while (timer < fadeDuration)
             {
                 timer += Time.unscaledDeltaTime;
-                c.a = Mathf.Clamp01(timer / fadeDuration);
+                c.a = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(timer / fadeDuration));
                 fadeBlackScreen.color = c;
                 yield return null;
             }

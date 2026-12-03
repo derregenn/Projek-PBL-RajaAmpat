@@ -50,7 +50,9 @@ public class QuestJournalManager : MonoBehaviour
     [Header("Photo Capture Feedback")]
     [SerializeField] private AudioClip cameraShutterSfx;
     [SerializeField, Range(0f, 1f)] private float cameraShutterVolume = 0.8f;
+    [SerializeField, Min(0f)] private float photoCaptureFeedbackDelay = 0.4f;
     [SerializeField, Min(0f)] private float playerPhotoPoseDuration = 0.6f;
+    public float PhotoCaptureFeedbackDelay => photoCaptureFeedbackDelay;
 
     [Header("Travel Journal Panel")]
     public GameObject questTabPanel;
@@ -2243,11 +2245,17 @@ public class QuestJournalManager : MonoBehaviour
             return;
         }
 
-        PlayPhotoCaptureFeedback(captureSfx, photoPoseSprite);
-        TakeSpecificPhoto(photoID, onComplete);
+        PlayPhotoCaptureFeedback(photoPoseSprite);
+        float feedbackDelay = photoPoseSprite != null ? photoCaptureFeedbackDelay : 0f;
+        StartPhotoSequence(photoID, onComplete, captureSfx, feedbackDelay, true);
     }
 
     public void TakeSpecificPhoto(int photoID, Action onComplete)
+    {
+        StartPhotoSequence(photoID, onComplete, null, 0f, false);
+    }
+
+    private void StartPhotoSequence(int photoID, Action onComplete, AudioClip captureSfx, float feedbackDelay, bool playCaptureSfx)
     {
         if (isFlashing)
         {
@@ -2270,28 +2278,19 @@ public class QuestJournalManager : MonoBehaviour
             }
         }
 
-        StartCoroutine(PhotoSequence(onComplete));
+        StartCoroutine(PhotoSequence(onComplete, captureSfx, feedbackDelay, playCaptureSfx));
     }
 
-    private void PlayPhotoCaptureFeedback(AudioClip captureSfx, Sprite photoPoseSprite)
+    private void PlayPhotoCaptureFeedback(Sprite photoPoseSprite)
     {
         Player player = FindFirstObjectByType<Player>();
-        AudioClip shutterSfx = captureSfx != null ? captureSfx : cameraShutterSfx;
-        Sprite poseSprite = photoPoseSprite;
-
-        if (shutterSfx != null)
-        {
-            Vector3 soundPosition = player != null ? player.transform.position : transform.position;
-            AudioSource.PlayClipAtPoint(shutterSfx, soundPosition, cameraShutterVolume);
-        }
-
-        if (player == null || poseSprite == null)
+        if (player == null || photoPoseSprite == null)
             return;
 
         if (playerPhotoPoseRoutine != null)
             StopCoroutine(playerPhotoPoseRoutine);
 
-        playerPhotoPoseRoutine = StartCoroutine(ShowPlayerPhotoPose(player, poseSprite));
+        playerPhotoPoseRoutine = StartCoroutine(ShowPlayerPhotoPose(player, photoPoseSprite));
     }
 
     private IEnumerator ShowPlayerPhotoPose(Player player, Sprite photoPoseSprite)
@@ -2308,26 +2307,45 @@ public class QuestJournalManager : MonoBehaviour
 
         Animator playerAnimator = player.GetComponent<Animator>();
         Sprite previousSprite = playerRenderer.sprite;
-        Vector3 previousRendererPosition = playerRenderer.transform.localPosition;
+        bool rendererWasEnabled = playerRenderer.enabled;
         bool animatorWasEnabled = playerAnimator != null && playerAnimator.enabled;
         bool movementWasLocked = player.isMovementLocked;
+        float photoScale = previousSprite != null && photoPoseSprite.bounds.size.y > Mathf.Epsilon
+            ? previousSprite.bounds.size.y / photoPoseSprite.bounds.size.y
+            : 1f;
+        GameObject poseObject = new GameObject("PlayerPhotoPose");
+        poseObject.layer = playerRenderer.gameObject.layer;
+        poseObject.transform.SetParent(playerRenderer.transform, false);
+        poseObject.transform.localPosition = previousSprite != null
+            ? previousSprite.bounds.min - photoPoseSprite.bounds.min * photoScale
+            : Vector3.zero;
+        poseObject.transform.localScale = Vector3.one * photoScale;
 
         player.isMovementLocked = true;
         if (playerAnimator != null)
             playerAnimator.enabled = false;
-        if (previousSprite != null)
-        {
-            Vector3 pivotOffset = previousSprite.bounds.min - photoPoseSprite.bounds.min;
-            playerRenderer.transform.position += playerRenderer.transform.TransformVector(pivotOffset);
-        }
-        playerRenderer.sprite = photoPoseSprite;
+        playerRenderer.enabled = false;
+
+        SpriteRenderer poseRenderer = poseObject.AddComponent<SpriteRenderer>();
+        poseRenderer.sprite = photoPoseSprite;
+        poseRenderer.enabled = rendererWasEnabled;
+        poseRenderer.color = playerRenderer.color;
+        poseRenderer.flipX = playerRenderer.flipX;
+        poseRenderer.flipY = playerRenderer.flipY;
+        poseRenderer.sharedMaterial = playerRenderer.sharedMaterial;
+        poseRenderer.maskInteraction = playerRenderer.maskInteraction;
+        poseRenderer.spriteSortPoint = playerRenderer.spriteSortPoint;
+        poseRenderer.sortingLayerID = playerRenderer.sortingLayerID;
+        poseRenderer.sortingOrder = playerRenderer.sortingOrder;
 
         yield return new WaitForSecondsRealtime(playerPhotoPoseDuration);
 
         if (playerRenderer != null)
+            playerRenderer.enabled = rendererWasEnabled;
+        if (poseObject != null)
         {
-            playerRenderer.sprite = previousSprite;
-            playerRenderer.transform.localPosition = previousRendererPosition;
+            poseObject.SetActive(false);
+            Destroy(poseObject);
         }
         if (playerAnimator != null)
             playerAnimator.enabled = animatorWasEnabled;
@@ -2349,9 +2367,23 @@ public class QuestJournalManager : MonoBehaviour
         }
     }
 
-    private IEnumerator PhotoSequence(Action onComplete = null)
+    private IEnumerator PhotoSequence(Action onComplete, AudioClip captureSfx, float feedbackDelay, bool playCaptureSfx)
     {
         isFlashing = true;
+
+        if (feedbackDelay > 0f)
+            yield return new WaitForSecondsRealtime(feedbackDelay);
+
+        if (playCaptureSfx)
+        {
+            Player player = FindFirstObjectByType<Player>();
+            AudioClip shutterSfx = captureSfx != null ? captureSfx : cameraShutterSfx;
+            if (shutterSfx != null)
+            {
+                Vector3 soundPosition = player != null ? player.transform.position : transform.position;
+                AudioSource.PlayClipAtPoint(shutterSfx, soundPosition, cameraShutterVolume);
+            }
+        }
 
         if (cameraFlash != null)
         {
