@@ -36,7 +36,11 @@ public class SeaToLandTeleporter : MonoBehaviour
         // Stage transition logic for Misool.
         else if (currentStage == 2)
         {
-            mqm.AdvanceStageTo(3);
+            if (MisoolUnderwaterMonologue.HasCompletedMonologue
+                || QuestJournalManager.HasCompletedQuestIDPersistent("03_Misool"))
+            {
+                mqm.AdvanceStageTo(3);
+            }
         }
         else if ((currentStage >= 3 && currentStage <= 4 && count >= 3) || currentStage == 5)
         {

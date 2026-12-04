@@ -102,6 +102,30 @@ public class FishFeedZone : MonoBehaviour
             }
         }
 
+        if (closest == null && feedSpots != null && playerObj != null)
+        {
+            for (int i = 0; i < feedSpots.Count; i++)
+            {
+                FishFeedSpot spot = feedSpots[i];
+                if (spot == null || spot.IsFed || !spot.gameObject.activeInHierarchy) continue;
+
+                float radius = 7f;
+                CircleCollider2D cc = spot.GetComponent<CircleCollider2D>();
+                if (cc != null && cc.enabled)
+                {
+                    float maxScale = Mathf.Max(Mathf.Abs(spot.transform.lossyScale.x), Mathf.Abs(spot.transform.lossyScale.y));
+                    radius = Mathf.Max(cc.radius * (maxScale > 0.01f ? maxScale : 1f), 4f);
+                }
+
+                float dist = Vector2.Distance(playerPos, spot.GetBaitPosition());
+                if (dist <= radius && dist < minDist)
+                {
+                    minDist = dist;
+                    closest = spot;
+                }
+            }
+        }
+
         return closest;
     }
 

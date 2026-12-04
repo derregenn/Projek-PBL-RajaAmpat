@@ -1,6 +1,7 @@
 using UnityEngine;
 using TMPro;
 using System.Collections;
+using System.Collections.Generic;
 using Unity.Cinemachine;
 using UnityEngine.Events;
 using System;
@@ -91,7 +92,22 @@ public class Dialogue : MonoBehaviour
     public bool HasPostQuestLoopLines => postQuestLoopLines != null && postQuestLoopLines.Length > 0;
     public bool IsDialogueActive => isInteracting && gameObject.activeInHierarchy;
     public UnityEvent OnDialogueEndEvent => onDialogueEnd;
-    private bool ShouldHideInteractPrompt => hasCompletedInitialDialogue && !HasPostQuestLoopLines && !IsMapNPC();
+    private bool HasAnyDialogueLines =>
+        (DialogueLines != null && DialogueLines.Length > 0)
+        || (isPostQuestLoop && HasPostQuestLoopLines)
+        || (hasCachedInitialDialogueData && initialDialogueLines != null && initialDialogueLines.Length > 0);
+    private bool IsOptionalRepeatableNPC()
+    {
+        if (!allowManualInteract || autoTriggerOnPlayerEnter || IsMapNPC()) return false;
+        if (!HasAnyDialogueLines) return false;
+        if (questGiver != null && questGiver.QuestToGive != null) return false;
+        if (GetComponent<QuestObjectiveTrigger>() != null) return false;
+        if (onDialogueEnd != null && onDialogueEnd.GetPersistentEventCount() > 0) return false;
+        if (onDialogueCompleteCallback != null) return false;
+        return true;
+    }
+    private bool ShouldHideInteractPrompt =>
+        hasCompletedInitialDialogue && !HasPostQuestLoopLines && !IsMapNPC() && !IsOptionalRepeatableNPC();
 
     private int lineIndex = 0;
     private bool isInteracting = false;
@@ -113,6 +129,33 @@ public class Dialogue : MonoBehaviour
     [SerializeField] private bool autoTriggerOnPlayerEnter = false;
 
     private static Dialogue activeDialogueInstance;
+    private static readonly List<Dialogue> activeDialogues = new List<Dialogue>();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticDialogueState()
+    {
+        activeDialogueInstance = null;
+        activeDialogues.Clear();
+    }
+
+    private static void HideAllInteractPrompts()
+    {
+        for (int i = activeDialogues.Count - 1; i >= 0; i--)
+        {
+            Dialogue d = activeDialogues[i];
+            if (d == null)
+            {
+                activeDialogues.RemoveAt(i);
+                continue;
+            }
+            d.canInteract = false;
+            if (d.InteractPrompt != null && d.InteractPrompt.activeSelf)
+            {
+                d.InteractPrompt.SetActive(false);
+            }
+        }
+    }
+
     public static bool IsAnyDialogueActive =>
         activeDialogueInstance != null
         && activeDialogueInstance.isInteracting
@@ -379,10 +422,16 @@ public class Dialogue : MonoBehaviour
             }
 
             TMP_Text promptText = InteractPrompt.GetComponent<TMP_Text>();
+            if (promptText == null)
+            {
+                promptText = InteractPrompt.GetComponentInChildren<TMP_Text>(true);
+            }
             if (promptText != null)
             {
                 promptText.alignment = TextAlignmentOptions.Center;
                 promptText.textWrappingMode = TextWrappingModes.NoWrap;
+                promptText.enableAutoSizing = false;
+                promptText.fontSize = 18f;
             }
             ApplyInteractPromptOutline(InteractPrompt);
         }
@@ -1068,9 +1117,10 @@ public class Dialogue : MonoBehaviour
     {
         bool blockedByActiveState = isInteracting
             || !allowManualInteract
+            || !HasAnyDialogueLines
             || ShouldHideInteractPrompt
             || !PassesQuestPrerequisite()
-            || (activeDialogueInstance != null && activeDialogueInstance.isInteracting)
+            || IsAnyDialogueActive
             || InteractionInputLock.IsAnyOverlayBlockingDialogue
             || CheckIsCutscene();
 
@@ -1296,6 +1346,10 @@ public class Dialogue : MonoBehaviour
 
     private void OnEnable()
     {
+        if (!activeDialogues.Contains(this))
+        {
+            activeDialogues.Add(this);
+        }
         lastAppliedCanvasOrtho = -1f;
         EnsureInteractPromptHierarchy();
         EnsureDialogueCanvasSorting();
@@ -1305,6 +1359,7 @@ public class Dialogue : MonoBehaviour
 
     private void OnDisable()
     {
+        activeDialogues.Remove(this);
         if (activeDialogueInstance == this)
         {
             activeDialogueInstance = null;
@@ -1403,6 +1458,14 @@ public class Dialogue : MonoBehaviour
         }
     }
 
+    private void LateUpdate()
+    {
+        if (IsAnyDialogueActive && InteractPrompt != null && InteractPrompt.activeSelf)
+        {
+            InteractPrompt.SetActive(false);
+        }
+    }
+
     public void StartDialogue()
     {
         if (isInteracting) return;
@@ -1448,6 +1511,7 @@ public class Dialogue : MonoBehaviour
         canInteract = false;
         isInteracting = true;
         activeDialogueInstance = this;
+        HideAllInteractPrompts();
         FaceNpcTowardPlayer();
         lineIndex = 0;
         currentNpcPoseSprite = null;
@@ -1744,7 +1808,7 @@ public class Dialogue : MonoBehaviour
 
         isTyping = false;
         isInteracting = false;
-        if (!isPostQuestLoop && !IsMapNPC())
+        if (!isPostQuestLoop && !IsMapNPC() && !IsOptionalRepeatableNPC())
         {
             hasCompletedInitialDialogue = true;
         }
@@ -1824,7 +1888,10 @@ public class Dialogue : MonoBehaviour
         }
         else if (!isPostQuestLoop)
         {
-            hasCompletedInitialDialogue = true;
+            if (!IsOptionalRepeatableNPC())
+            {
+                hasCompletedInitialDialogue = true;
+            }
             onDialogueEnd?.Invoke();
             SwitchToLoopDialogue();
         }
@@ -2346,6 +2413,7 @@ public class Dialogue : MonoBehaviour
         canInteract = false;
         isInteracting = true;
         activeDialogueInstance = this;
+        HideAllInteractPrompts();
         FaceNpcTowardPlayer();
         lineIndex = 0;
         currentNpcPoseSprite = null;

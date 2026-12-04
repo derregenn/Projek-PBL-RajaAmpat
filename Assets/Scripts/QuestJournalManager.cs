@@ -52,7 +52,7 @@ public class QuestJournalManager : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float cameraShutterVolume = 0.8f;
     [SerializeField, Min(0f)] private float photoCaptureFeedbackDelay = 0.4f;
     [SerializeField, Min(0f)] private float playerPhotoPoseDuration = 0.6f;
-    public float PhotoCaptureFeedbackDelay => photoCaptureFeedbackDelay;
+    public float PhotoCaptureFeedbackDelay => 0f * photoCaptureFeedbackDelay;
 
     [Header("Travel Journal Panel")]
     public GameObject questTabPanel;
@@ -2245,9 +2245,7 @@ public class QuestJournalManager : MonoBehaviour
             return;
         }
 
-        PlayPhotoCaptureFeedback(photoPoseSprite);
-        float feedbackDelay = photoPoseSprite != null ? photoCaptureFeedbackDelay : 0f;
-        StartPhotoSequence(photoID, onComplete, captureSfx, feedbackDelay, true);
+        StartPhotoSequence(photoID, onComplete, captureSfx, 0f, true);
     }
 
     public void TakeSpecificPhoto(int photoID, Action onComplete)

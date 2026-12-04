@@ -265,6 +265,12 @@ public class BirdInteractable : MonoBehaviour
         // Matikan tulisan "Tekan F"
         if (promptFotoUI != null) promptFotoUI.SetActive(false);
 
+        if (birdAnimation != null)
+        {
+            Transform indikator = birdAnimation.transform.Find("IndikatorFoto");
+            if (indikator != null) indikator.gameObject.SetActive(false);
+        }
+
         if (flashEffect != null)
         {
             float delay = QuestJournalManager.Instance != null

@@ -75,9 +75,18 @@ public class SequenceQTE : MonoBehaviour
     private Coroutine shakeCoroutine;
     private Coroutine fadeCoroutine;
     private Sprite[] originalKeyBoxSprites;
+    private bool hasInitializedUi;
 
     private void Awake()
     {
+        EnsureUiInitialized();
+    }
+
+    private void EnsureUiInitialized()
+    {
+        if (hasInitializedUi) return;
+        hasInitializedUi = true;
+
         if (keyBoxes != null)
         {
             originalKeyBoxSprites = new Sprite[keyBoxes.Length];
@@ -218,10 +227,20 @@ public class SequenceQTE : MonoBehaviour
     [ContextMenu("Start QTE Test")]
     public void StartQTE()
     {
+        EnsureUiInitialized();
         if (possibleKeys == null || possibleKeys.Length == 0)
         {
             Debug.LogWarning("QTE tidak dapat dimulai karena daftar tombol kosong.");
             return;
+        }
+
+        if (!gameObject.activeSelf)
+        {
+            gameObject.SetActive(true);
+        }
+        if (!enabled)
+        {
+            enabled = true;
         }
 
         CancelInvoke(nameof(HidePanel));
@@ -244,7 +263,14 @@ public class SequenceQTE : MonoBehaviour
         {
             qtePanelTransform.anchoredPosition = originalPanelPosition;
             qtePanelTransform.gameObject.SetActive(true);
-            fadeCoroutine = StartCoroutine(FadeCanvasGroup(0f, 1f));
+            if (gameObject.activeInHierarchy)
+            {
+                fadeCoroutine = StartCoroutine(FadeCanvasGroup(0f, 1f));
+            }
+            else if (qteCanvasGroup != null)
+            {
+                qteCanvasGroup.alpha = 1f;
+            }
         }
 
         for (int i = 0; i < 4; i++)

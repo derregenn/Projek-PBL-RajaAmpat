@@ -58,6 +58,7 @@ public class QuestTabUI : MonoBehaviour
     {
         EnsureDropShadow();
         EnsureStandardTransform();
+        EnsureStandardJournalLayout();
         EnsureCanvasSortingOrder();
         EnsureStandardPageIndicator();
         RegisterToJournalManager();
@@ -67,6 +68,7 @@ public class QuestTabUI : MonoBehaviour
     {
         EnsureDropShadow();
         EnsureStandardTransform();
+        EnsureStandardJournalLayout();
         EnsureCanvasSortingOrder();
         EnsureStandardPageIndicator();
         RegisterToJournalManager();
@@ -77,6 +79,7 @@ public class QuestTabUI : MonoBehaviour
     {
         EnsureDropShadow();
         EnsureStandardTransform();
+        EnsureStandardJournalLayout();
         EnsureCanvasSortingOrder();
         EnsureStandardPageIndicator();
         RegisterToJournalManager();
@@ -176,6 +179,82 @@ public class QuestTabUI : MonoBehaviour
         }
 
         return 1f;
+    }
+
+    public void EnsureStandardJournalLayout()
+    {
+        RectTransform leftRt = transform.Find("LeftPanel") as RectTransform;
+        if (leftRt != null)
+        {
+            leftRt.anchorMin = new Vector2(0.5f, 0.5f);
+            leftRt.anchorMax = new Vector2(0.5f, 0.5f);
+            leftRt.pivot = new Vector2(0.5f, 0.5f);
+            leftRt.sizeDelta = new Vector2(427.3478f, 337.4456f);
+            leftRt.anchoredPosition = new Vector2(-276f, -80f);
+            leftRt.localScale = Vector3.one;
+        }
+
+        RectTransform rightRt = transform.Find("RightPanel") as RectTransform;
+        if (rightRt != null)
+        {
+            rightRt.anchorMin = new Vector2(0.5f, 0.5f);
+            rightRt.anchorMax = new Vector2(0.5f, 0.5f);
+            rightRt.pivot = new Vector2(0.5f, 0.5f);
+            rightRt.sizeDelta = new Vector2(455.902f, 307.3545f);
+            rightRt.anchoredPosition = new Vector2(297f, -80f);
+            rightRt.localScale = Vector3.one;
+        }
+
+        RectTransform labelRt = journalLabel != null
+            ? journalLabel.rectTransform
+            : transform.Find("JournalLabel") as RectTransform;
+        if (labelRt != null)
+        {
+            labelRt.anchorMin = new Vector2(0.5f, 0.5f);
+            labelRt.anchorMax = new Vector2(0.5f, 0.5f);
+            labelRt.pivot = new Vector2(0.5f, 0.5f);
+            labelRt.sizeDelta = new Vector2(148.4642f, 53.5544f);
+            labelRt.anchoredPosition = new Vector2(-272f, 138.03267f);
+            labelRt.localScale = Vector3.one;
+        }
+
+        RectTransform prevRt = prevPageButton != null
+            ? prevPageButton.GetComponent<RectTransform>()
+            : transform.Find("Btn_Prev") as RectTransform;
+        if (prevRt != null)
+        {
+            prevRt.anchorMin = new Vector2(0.5f, 0.5f);
+            prevRt.anchorMax = new Vector2(0.5f, 0.5f);
+            prevRt.pivot = new Vector2(0.5f, 0.5f);
+            prevRt.sizeDelta = new Vector2(60.4324f, 53.1642f);
+            prevRt.anchoredPosition = new Vector2(-314f, 7f);
+            prevRt.localScale = Vector3.one;
+        }
+
+        RectTransform nextRt = nextPageButton != null
+            ? nextPageButton.GetComponent<RectTransform>()
+            : transform.Find("Btn_Next") as RectTransform;
+        if (nextRt != null)
+        {
+            nextRt.anchorMin = new Vector2(0.5f, 0.5f);
+            nextRt.anchorMax = new Vector2(0.5f, 0.5f);
+            nextRt.pivot = new Vector2(0.5f, 0.5f);
+            nextRt.sizeDelta = new Vector2(60.4324f, 53.1642f);
+            nextRt.anchoredPosition = new Vector2(235.4f, 6.882f);
+            nextRt.localScale = Vector3.one;
+        }
+
+        foreach (TMPro.TMP_Text tmp in GetComponentsInChildren<TMPro.TMP_Text>(true))
+        {
+            if (tmp == null) continue;
+            string t = tmp.text;
+            if (!string.IsNullOrEmpty(t) &&
+                (t.IndexOf("Lorem ipsum", System.StringComparison.OrdinalIgnoreCase) >= 0
+                 || t.IndexOf("Boskyuh", System.StringComparison.OrdinalIgnoreCase) >= 0))
+            {
+                tmp.gameObject.SetActive(false);
+            }
+        }
     }
 
     public void EnsureCanvasSortingOrder()

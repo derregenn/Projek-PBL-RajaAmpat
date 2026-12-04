@@ -2,8 +2,15 @@ using UnityEngine;
 
 public class MisoolUnderwaterMonologue : MonoBehaviour
 {
+    private const string MONOLOGUE_DONE_KEY = "Misool_MonologKarangDone";
+
+    public static bool HasCompletedMonologue => PlayerPrefs.GetInt(MONOLOGUE_DONE_KEY, 0) == 1;
+
     public void OnMonologueComplete()
     {
+        PlayerPrefs.SetInt(MONOLOGUE_DONE_KEY, 1);
+        PlayerPrefs.Save();
+
         int currentStage = MasterQuestManager.Instance != null 
             ? MasterQuestManager.Instance.CurrentStage 
             : PlayerPrefs.GetInt("Misool_QuestStage", 0);
