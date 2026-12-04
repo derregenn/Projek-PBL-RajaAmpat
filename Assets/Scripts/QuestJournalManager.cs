@@ -277,7 +277,33 @@ public class QuestJournalManager : MonoBehaviour
                 questTabPanel.SetActive(false);
             }
         }
+        SelectJournalPageForScene(scene.name);
         UpdateAllJournalSystems();
+    }
+
+    private void SelectJournalPageForScene(string sceneName)
+    {
+        IslandName? island = GetIslandFromSceneName(sceneName);
+        if (!island.HasValue || allJournalDatabase == null) return;
+
+        int firstIslandPage = -1;
+        for (int i = 0; i < allJournalDatabase.Length; i++)
+        {
+            JournalEntry entry = allJournalDatabase[i];
+            if (entry == null || entry.unlockIsland != island.Value) continue;
+
+            if (firstIslandPage < 0) firstIslandPage = i;
+            if (unlockedPages.Contains(entry.pageID))
+            {
+                currentJournalIndex = i;
+                return;
+            }
+        }
+
+        if (firstIslandPage >= 0)
+        {
+            currentJournalIndex = firstIslandPage;
+        }
     }
 
     private static QuestTabUI FindSceneQuestTabUI(Scene scene)
