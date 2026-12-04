@@ -202,6 +202,25 @@ public class MisoolLandSceneManager : MonoBehaviour
         questGiver.GiveQuest();
     }
 
+    public void StartTourGuideEndDialogue()
+    {
+        if (tourGuideEnd == null)
+        {
+            Debug.LogError("[MisoolLandSceneManager] Tour Guide End tidak ditemukan.", this);
+            return;
+        }
+
+        tourGuideEnd.SetActive(true);
+        Dialogue dialogue = tourGuideEnd.GetComponentInChildren<Dialogue>(true);
+        if (dialogue == null)
+        {
+            Debug.LogError("[MisoolLandSceneManager] Dialogue Tour Guide End tidak ditemukan.", this);
+            return;
+        }
+
+        dialogue.StartDialogue();
+    }
+
     // Dipanggil saat Event OnDialogueEnd() Ibu-Ibu di Point 9 Selesai
     public void TriggerPoint9FadeAndTourGuide()
     {
@@ -237,11 +256,7 @@ public class MisoolLandSceneManager : MonoBehaviour
         // 4. Jalankan Dialog Penutup Tour Guide (Point 9)
         if (tourGuideEnd != null)
         {
-            Dialogue tgDialogue = tourGuideEnd.GetComponent<Dialogue>();
-            if (tgDialogue != null)
-            {
-                tgDialogue.StartDialogue();
-            }
+            StartTourGuideEndDialogue();
         }
     }
 }
