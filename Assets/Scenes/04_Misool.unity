@@ -181,7 +181,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2013950805245375082, guid: 1511c852ecce3394dad341050a11508f, type: 3}
       propertyPath: npcLensSize
-      value: 2
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 2013950805245375082, guid: 1511c852ecce3394dad341050a11508f, type: 3}
       propertyPath: dialogueCamera
@@ -502,7 +502,7 @@ PrefabInstance:
       objectReference: {fileID: 11400000, guid: 5dc2069aef6e91a40bf3dfe35a14c1cb, type: 2}
     - target: {fileID: 169338056923266015, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
       propertyPath: giveQuestOnPlayerCollision
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 169338056923266015, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
       propertyPath: 'questsToGive.Array.data[0]'
@@ -637,18 +637,30 @@ PrefabInstance:
       objectReference: {fileID: 3832069379100271649, guid: 14830df1ac9fc9b45bc4ad458cd9eca6, type: 3}
     - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
       propertyPath: onDialogueEnd.m_PersistentCalls.m_Calls.Array.size
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
       propertyPath: onDialogueEnd.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
       value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
+      propertyPath: onDialogueEnd.m_PersistentCalls.m_Calls.Array.data[1].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
       propertyPath: onDialogueEnd.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 35373072}
     - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
+      propertyPath: onDialogueEnd.m_PersistentCalls.m_Calls.Array.data[1].m_Target
+      value: 
+      objectReference: {fileID: 1868452220}
+    - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
       propertyPath: onDialogueEnd.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
+      propertyPath: onDialogueEnd.m_PersistentCalls.m_Calls.Array.data[1].m_CallState
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
@@ -656,11 +668,23 @@ PrefabInstance:
       value: SetActive
       objectReference: {fileID: 0}
     - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
+      propertyPath: onDialogueEnd.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
+      value: GiveTourGuideQuestAfterDialogue
+      objectReference: {fileID: 0}
+    - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
       propertyPath: onDialogueEnd.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
       value: UnityEngine.GameObject, UnityEngine
       objectReference: {fileID: 0}
     - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
+      propertyPath: onDialogueEnd.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
+      value: MisoolLandSceneManager, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
       propertyPath: onDialogueEnd.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
+    - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
+      propertyPath: onDialogueEnd.m_PersistentCalls.m_Calls.Array.data[1].m_Arguments.m_ObjectArgumentAssemblyTypeName
       value: UnityEngine.Object, UnityEngine
       objectReference: {fileID: 0}
     - target: {fileID: 4579622479448150967, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
@@ -1311,9 +1335,10 @@ MonoBehaviour:
   targetSceneName: 08_Laut Misool 2
   fadeDuration: 1
   warningUI: {fileID: 1754165466}
+  promptPanel: {fileID: 0}
   interactKey: 101
   fadeBlackScreen: {fileID: 94105055}
-  seaTransitionSfx: {fileID: 8300000, guid: ba5bbb00f069de74c8d535f962fd7e00, type: 3}
+  seaTransitionSfx: {fileID: 0}
   requiredActiveObjectiveID: 
   requiredActiveOrCompletedQuestID: 
   requiredCompletedQuestID: 
@@ -1596,9 +1621,12 @@ MonoBehaviour:
   amountToAdd: 1
   isBuluSeribu: 0
   holdQTE: {fileID: 0}
-  collectSound: {fileID: 0}
+  collectSound: {fileID: 8300000, guid: 26fc66aeca6e1094bb3319a3a36353e6, type: 3}
   collectibleUIText: {fileID: 0}
   trashCollectedPopupUI: {fileID: 1913056350}
+  popupFadeInDuration: 0.25
+  popupDisplayDuration: 1.5
+  popupFadeOutDuration: 1.5
   customPrompt: 
   onCollected:
     m_PersistentCalls:
@@ -1755,8 +1783,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0.50561523, y: -1.0112305}
+  m_SizeDelta: {x: 13.145, y: 12.1337}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &94105053
 MonoBehaviour:
@@ -2030,6 +2058,9 @@ MonoBehaviour:
   cornerSegments: 8
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
+  showBottomArrow: 1
+  arrowWidth: 24
+  arrowHeight: 14
 --- !u!114 &147110603
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2137,7 +2168,7 @@ MonoBehaviour:
       m_Calls: []
   m_text: Press [E] to talk
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 0e81dd4ed92ab884b81125efbea6e107, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 16773e71d6fb63040a487b2200453eef, type: 2}
   m_sharedMaterial: {fileID: 2382464395408376472, guid: 0e81dd4ed92ab884b81125efbea6e107, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
@@ -2164,7 +2195,7 @@ MonoBehaviour:
     rgba: 4294967295
   m_fontSize: 18
   m_fontSizeBase: 18
-  m_fontWeight: 400
+  m_fontWeight: 700
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
@@ -2204,7 +2235,7 @@ MonoBehaviour:
   m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
-  m_hasFontAssetChanged: 0
+  m_hasFontAssetChanged: 1
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!222 &171114052
@@ -2478,7 +2509,7 @@ MonoBehaviour:
       m_Calls: []
   m_text: Press [E] to talk
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 0e81dd4ed92ab884b81125efbea6e107, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 16773e71d6fb63040a487b2200453eef, type: 2}
   m_sharedMaterial: {fileID: 2382464395408376472, guid: 0e81dd4ed92ab884b81125efbea6e107, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
@@ -2505,7 +2536,7 @@ MonoBehaviour:
     rgba: 4294967295
   m_fontSize: 22
   m_fontSizeBase: 22
-  m_fontWeight: 400
+  m_fontWeight: 700
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
@@ -2688,7 +2719,8 @@ EdgeCollider2D:
   m_Offset: {x: 0, y: 0}
   m_EdgeRadius: 0
   m_Points:
-  - {x: -82.04213, y: 1.4121974}
+  - {x: -81.97277, y: 1.3428315}
+  - {x: -72.05959, y: 1.3151133}
   - {x: -27.96358, y: 1.3177583}
   - {x: -25.944588, y: 1.0242174}
   - {x: -24.870724, y: 0.75996494}
@@ -2697,6 +2729,7 @@ EdgeCollider2D:
   - {x: -21.883776, y: 0.65422916}
   - {x: -20.713655, y: 0.864316}
   - {x: -18.43402, y: 1.2657704}
+  - {x: -8.517739, y: 1.2637248}
   - {x: 72.911514, y: 1.2468724}
   - {x: 74.21984, y: 1.1419458}
   - {x: 74.94182, y: 0.9975116}
@@ -2834,6 +2867,9 @@ MonoBehaviour:
   cornerSegments: 8
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
+  showBottomArrow: 1
+  arrowWidth: 24
+  arrowHeight: 14
 --- !u!114 &219621180
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3321,11 +3357,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 261027719438941447, guid: fe3249c02e7625f43b80187fb1cad612, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 63.21
+      value: 61.82
       objectReference: {fileID: 0}
     - target: {fileID: 261027719438941447, guid: fe3249c02e7625f43b80187fb1cad612, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -2.78
+      value: -2.867
       objectReference: {fileID: 0}
     - target: {fileID: 261027719438941447, guid: fe3249c02e7625f43b80187fb1cad612, type: 3}
       propertyPath: m_LocalPosition.z
@@ -3424,9 +3460,12 @@ MonoBehaviour:
   amountToAdd: 1
   isBuluSeribu: 0
   holdQTE: {fileID: 0}
-  collectSound: {fileID: 0}
+  collectSound: {fileID: 8300000, guid: 26fc66aeca6e1094bb3319a3a36353e6, type: 3}
   collectibleUIText: {fileID: 0}
   trashCollectedPopupUI: {fileID: 1913056350}
+  popupFadeInDuration: 0.25
+  popupDisplayDuration: 1.5
+  popupFadeOutDuration: 1.5
   customPrompt: 
   onCollected:
     m_PersistentCalls:
@@ -4395,10 +4434,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6ec8a9c6571b29f448b32590507915de, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SeamlessLoopCrossfade
-  audioClip: {fileID: 8300000, guid: f6284f7822ea28542854311962ab765f, type: 3}
+  audioClip: {fileID: 8300000, guid: 6996625fd4942f44a82a0f472b8be800, type: 3}
   outputMixerGroup: {fileID: 0}
   maxVolume: 0.75
-  crossfadeDuration: 0.88
+  crossfadeDuration: 1
   playOnStart: 1
   watchLegacyBgmSource: {fileID: 0}
   initialFadeInDuration: 0
@@ -4801,7 +4840,7 @@ MonoBehaviour:
     rgba: 4294967295
   m_fontSize: 22
   m_fontSizeBase: 22
-  m_fontWeight: 400
+  m_fontWeight: 700
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
@@ -4903,9 +4942,12 @@ MonoBehaviour:
   amountToAdd: 1
   isBuluSeribu: 0
   holdQTE: {fileID: 0}
-  collectSound: {fileID: 0}
+  collectSound: {fileID: 8300000, guid: 26fc66aeca6e1094bb3319a3a36353e6, type: 3}
   collectibleUIText: {fileID: 0}
   trashCollectedPopupUI: {fileID: 1913056350}
+  popupFadeInDuration: 0.25
+  popupDisplayDuration: 1.5
+  popupFadeOutDuration: 1.5
   customPrompt: 
   onCollected:
     m_PersistentCalls:
@@ -5530,6 +5572,9 @@ MonoBehaviour:
   cornerSegments: 8
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
+  showBottomArrow: 1
+  arrowWidth: 24
+  arrowHeight: 14
 --- !u!1001 &708766007
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6470,9 +6515,12 @@ MonoBehaviour:
   amountToAdd: 1
   isBuluSeribu: 0
   holdQTE: {fileID: 0}
-  collectSound: {fileID: 0}
+  collectSound: {fileID: 8300000, guid: 26fc66aeca6e1094bb3319a3a36353e6, type: 3}
   collectibleUIText: {fileID: 0}
   trashCollectedPopupUI: {fileID: 1913056350}
+  popupFadeInDuration: 0.25
+  popupDisplayDuration: 1.5
+  popupFadeOutDuration: 1.5
   customPrompt: 
   onCollected:
     m_PersistentCalls:
@@ -6616,9 +6664,10 @@ MonoBehaviour:
   targetSceneName: 08_Laut Misool 1
   fadeDuration: 1
   warningUI: {fileID: 1754165466}
+  promptPanel: {fileID: 0}
   interactKey: 101
   fadeBlackScreen: {fileID: 94105055}
-  seaTransitionSfx: {fileID: 8300000, guid: ba5bbb00f069de74c8d535f962fd7e00, type: 3}
+  seaTransitionSfx: {fileID: 0}
   requiredActiveObjectiveID: 
   requiredActiveOrCompletedQuestID: 
   requiredCompletedQuestID: 
@@ -6769,7 +6818,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0.4629345, y: -0.9, z: 0}
-  m_LocalScale: {x: 0.8, y: 1, z: 1}
+  m_LocalScale: {x: 0.8, y: 0.8, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 888412300}
@@ -6891,43 +6940,43 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1994720213843841691, guid: 092cfb63e83250c4094295626f50a922, type: 3}
       propertyPath: m_Points.m_Paths.Array.data[0].Array.data[0].x
-      value: -49.915764
+      value: -48.594437
       objectReference: {fileID: 0}
     - target: {fileID: 1994720213843841691, guid: 092cfb63e83250c4094295626f50a922, type: 3}
       propertyPath: m_Points.m_Paths.Array.data[0].Array.data[0].y
-      value: -4.8749075
+      value: -4.817458
       objectReference: {fileID: 0}
     - target: {fileID: 1994720213843841691, guid: 092cfb63e83250c4094295626f50a922, type: 3}
       propertyPath: m_Points.m_Paths.Array.data[0].Array.data[1].x
-      value: 83.690834
+      value: 67.58628
       objectReference: {fileID: 0}
     - target: {fileID: 1994720213843841691, guid: 092cfb63e83250c4094295626f50a922, type: 3}
       propertyPath: m_Points.m_Paths.Array.data[0].Array.data[1].y
-      value: -4.3745356
+      value: -4.2621865
       objectReference: {fileID: 0}
     - target: {fileID: 1994720213843841691, guid: 092cfb63e83250c4094295626f50a922, type: 3}
       propertyPath: m_Points.m_Paths.Array.data[0].Array.data[2].x
-      value: 83.69084
+      value: 82.517876
       objectReference: {fileID: 0}
     - target: {fileID: 1994720213843841691, guid: 092cfb63e83250c4094295626f50a922, type: 3}
       propertyPath: m_Points.m_Paths.Array.data[0].Array.data[2].y
-      value: -4.3745356
+      value: -4.1843247
       objectReference: {fileID: 0}
     - target: {fileID: 1994720213843841691, guid: 092cfb63e83250c4094295626f50a922, type: 3}
       propertyPath: m_Points.m_Paths.Array.data[0].Array.data[3].x
-      value: 83.52722
+      value: 82.54393
       objectReference: {fileID: 0}
     - target: {fileID: 1994720213843841691, guid: 092cfb63e83250c4094295626f50a922, type: 3}
       propertyPath: m_Points.m_Paths.Array.data[0].Array.data[3].y
-      value: 4.5767164
+      value: 4.591177
       objectReference: {fileID: 0}
     - target: {fileID: 1994720213843841691, guid: 092cfb63e83250c4094295626f50a922, type: 3}
       propertyPath: m_Points.m_Paths.Array.data[0].Array.data[4].x
-      value: -49.987312
+      value: -48.73745
       objectReference: {fileID: 0}
     - target: {fileID: 1994720213843841691, guid: 092cfb63e83250c4094295626f50a922, type: 3}
       propertyPath: m_Points.m_Paths.Array.data[0].Array.data[4].y
-      value: 4.3743734
+      value: 4.2607493
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -7607,6 +7656,9 @@ MonoBehaviour:
   cornerSegments: 8
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
+  showBottomArrow: 1
+  arrowWidth: 24
+  arrowHeight: 14
 --- !u!1 &941657331
 GameObject:
   m_ObjectHideFlags: 0
@@ -7839,7 +7891,7 @@ MonoBehaviour:
       m_Calls: []
   m_text: Press [E] to talk
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 0e81dd4ed92ab884b81125efbea6e107, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 16773e71d6fb63040a487b2200453eef, type: 2}
   m_sharedMaterial: {fileID: 2382464395408376472, guid: 0e81dd4ed92ab884b81125efbea6e107, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
@@ -7866,7 +7918,7 @@ MonoBehaviour:
     rgba: 4294967295
   m_fontSize: 18
   m_fontSizeBase: 18
-  m_fontWeight: 400
+  m_fontWeight: 700
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
@@ -7906,7 +7958,7 @@ MonoBehaviour:
   m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
-  m_hasFontAssetChanged: 0
+  m_hasFontAssetChanged: 1
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!222 &968269025
@@ -8547,6 +8599,9 @@ MonoBehaviour:
   cornerSegments: 8
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
+  showBottomArrow: 1
+  arrowWidth: 24
+  arrowHeight: 14
 --- !u!114 &1052244225
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9136,6 +9191,7 @@ GameObject:
   - component: {fileID: 1174263400}
   - component: {fileID: 1174263399}
   - component: {fileID: 1174263404}
+  - component: {fileID: 1174263405}
   m_Layer: 0
   m_Name: Ibu1
   m_TagString: Untagged
@@ -9230,7 +9286,11 @@ MonoBehaviour:
     begini.
   - Semoga liburanmu di Raja Ampat menyenangkan ya, Nak
   DialogueLineSpeakers: 02000000000000000100000001000000
-  DialogueLineSprites: []
+  DialogueLineSprites:
+  - {fileID: 6492824109202151321, guid: 2f89ad1d9013c624fa3299fdf55a01d8, type: 3}
+  - {fileID: -4882613857355068706, guid: e441468a4d923d94db0872d73f565ea4, type: 3}
+  - {fileID: 2157724597671491120, guid: 0fdc11ed396919b42b0e313e0a273542, type: 3}
+  - {fileID: 2157724597671491120, guid: 0fdc11ed396919b42b0e313e0a273542, type: 3}
   triviaQuestionText: 
   TypeSpeed: 0.04
   typingAudioSource: {fileID: 1174263404}
@@ -9252,6 +9312,18 @@ MonoBehaviour:
   onDialogueEnd:
     m_PersistentCalls:
       m_Calls:
+      - m_Target: {fileID: 1174263405}
+        m_TargetAssemblyTypeName: FaderTrigger, Assembly-CSharp
+        m_MethodName: TriggerFadeAndDoAction
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 9
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
       - m_Target: {fileID: 722736205263521839}
         m_TargetAssemblyTypeName: MasterQuestManager, Assembly-CSharp
         m_MethodName: AdvanceStageTo
@@ -9474,6 +9546,35 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &1174263405
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1174263397}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 737693aee9ec2504e82c2e7a69222350, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaderTrigger
+  onMidFade:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 2001680365}
+        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
+        m_MethodName: SetActive
+        m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 1
+        m_CallState: 2
+  triggerOnEnter: 0
+  activatorTag: Player
 --- !u!1001 &1194423022
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9500,11 +9601,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4401933867901024693, guid: 5be7df9ae1ba0744b8af4505490f19e4, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -61.31
+      value: -60.23595
       objectReference: {fileID: 0}
     - target: {fileID: 4401933867901024693, guid: 5be7df9ae1ba0744b8af4505490f19e4, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.55999994
+      value: -0.5546427
       objectReference: {fileID: 0}
     - target: {fileID: 4401933867901024693, guid: 5be7df9ae1ba0744b8af4505490f19e4, type: 3}
       propertyPath: m_LocalPosition.z
@@ -11050,11 +11151,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SignboardInteractable
   infoPanel: {fileID: 340199688}
+  playerMovement: {fileID: 0}
+  playerRigidbody: {fileID: 0}
+  playerCharacterController: {fileID: 0}
   animationDuration: 0.5
   pushDistance: 800
   triggerOnce: 0
   objectiveID: papan_informasi
   requiredCompletedQuestID: 
+  unlockJournalPageID: -1
   onOpen:
     m_PersistentCalls:
       m_Calls: []
@@ -11528,6 +11633,9 @@ MonoBehaviour:
   cornerSegments: 8
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
+  showBottomArrow: 1
+  arrowWidth: 24
+  arrowHeight: 14
 --- !u!114 &1302061349
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11628,7 +11736,7 @@ MonoBehaviour:
     rgba: 4294967295
   m_fontSize: 22
   m_fontSizeBase: 22
-  m_fontWeight: 400
+  m_fontWeight: 700
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
@@ -11971,6 +12079,9 @@ MonoBehaviour:
   cornerSegments: 8
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
+  showBottomArrow: 1
+  arrowWidth: 24
+  arrowHeight: 14
 --- !u!114 &1376259515
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12296,7 +12407,7 @@ MonoBehaviour:
       m_Calls: []
   m_text: Press [E] to talk
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 0e81dd4ed92ab884b81125efbea6e107, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 16773e71d6fb63040a487b2200453eef, type: 2}
   m_sharedMaterial: {fileID: 2382464395408376472, guid: 0e81dd4ed92ab884b81125efbea6e107, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
@@ -12323,7 +12434,7 @@ MonoBehaviour:
     rgba: 4294967295
   m_fontSize: 18
   m_fontSizeBase: 18
-  m_fontWeight: 400
+  m_fontWeight: 700
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
@@ -12363,7 +12474,7 @@ MonoBehaviour:
   m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
-  m_hasFontAssetChanged: 0
+  m_hasFontAssetChanged: 1
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!222 &1428451162
@@ -12389,6 +12500,7 @@ GameObject:
   - component: {fileID: 1446603230}
   - component: {fileID: 1446603229}
   - component: {fileID: 1446603234}
+  - component: {fileID: 1446603235}
   m_Layer: 0
   m_Name: Ibu2
   m_TagString: Untagged
@@ -12471,10 +12583,10 @@ MonoBehaviour:
   PlayerDialogueText: {fileID: 1724944627}
   NextPrompt: {fileID: 1621872369}
   PlayerNextPrompt: {fileID: 2075810290}
-  speaker2IsOtherNpc: 0
-  SecondaryNPCDialogueBox: {fileID: 0}
-  SecondaryNPCDialogueText: {fileID: 0}
-  SecondaryNPCNextPrompt: {fileID: 0}
+  speaker2IsOtherNpc: 1
+  SecondaryNPCDialogueBox: {fileID: 698352860}
+  SecondaryNPCDialogueText: {fileID: 1021186074}
+  SecondaryNPCNextPrompt: {fileID: 976487319}
   DialogueLines:
   - Sudah aman, Bu! Jaringnya sudah saya potong dan Pari Mantanya sudah berenang
     bebas lagi
@@ -12482,8 +12594,12 @@ MonoBehaviour:
   - Iya, pahlawan laut betul kamu ini! Senang sekali rasanya ada anak muda yang peduli
     begini.
   - Semoga liburanmu di Raja Ampat menyenangkan ya, Nak
-  DialogueLineSpeakers: 02000000000000000100000001000000
-  DialogueLineSprites: []
+  DialogueLineSpeakers: 02000000010000000000000000000000
+  DialogueLineSprites:
+  - {fileID: -975930112060938365, guid: 3139694329864ee448d3317d8a72d58c, type: 3}
+  - {fileID: -4882613857355068706, guid: e441468a4d923d94db0872d73f565ea4, type: 3}
+  - {fileID: 2157724597671491120, guid: 0fdc11ed396919b42b0e313e0a273542, type: 3}
+  - {fileID: 2157724597671491120, guid: 0fdc11ed396919b42b0e313e0a273542, type: 3}
   triviaQuestionText: 
   TypeSpeed: 0.04
   typingAudioSource: {fileID: 1446603234}
@@ -12505,6 +12621,18 @@ MonoBehaviour:
   onDialogueEnd:
     m_PersistentCalls:
       m_Calls:
+      - m_Target: {fileID: 1446603235}
+        m_TargetAssemblyTypeName: FaderTrigger, Assembly-CSharp
+        m_MethodName: TriggerFadeAndDoAction
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 9
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
       - m_Target: {fileID: 722736205263521839}
         m_TargetAssemblyTypeName: MasterQuestManager, Assembly-CSharp
         m_MethodName: AdvanceStageTo
@@ -12727,6 +12855,35 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &1446603235
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1446603227}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 737693aee9ec2504e82c2e7a69222350, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaderTrigger
+  onMidFade:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 2001680365}
+        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
+        m_MethodName: SetActive
+        m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 1
+        m_CallState: 2
+  triggerOnEnter: 0
+  activatorTag: Player
 --- !u!1001 &1451620635
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -13606,7 +13763,7 @@ MonoBehaviour:
     rgba: 4294967295
   m_fontSize: 18
   m_fontSizeBase: 18
-  m_fontWeight: 400
+  m_fontWeight: 700
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
@@ -13757,6 +13914,18 @@ MonoBehaviour:
   onDialogueEnd:
     m_PersistentCalls:
       m_Calls:
+      - m_Target: {fileID: 1599505557}
+        m_TargetAssemblyTypeName: QuestGiver, Assembly-CSharp
+        m_MethodName: GiveQuest
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
       - m_Target: {fileID: 722736205263521839}
         m_TargetAssemblyTypeName: MasterQuestManager, Assembly-CSharp
         m_MethodName: AdvanceStageTo
@@ -14067,6 +14236,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+      - m_Target: {fileID: 1599696241}
+        m_TargetAssemblyTypeName: FaderTrigger, Assembly-CSharp
+        m_MethodName: TriggerFadeAndDoAction
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 1
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   onInteractComplete:
     m_PersistentCalls:
       m_Calls:
@@ -14285,6 +14466,18 @@ MonoBehaviour:
           m_FloatArgument: 0
           m_StringArgument: 
           m_BoolArgument: 1
+        m_CallState: 2
+      - m_Target: {fileID: 1868452220}
+        m_TargetAssemblyTypeName: MisoolLandSceneManager, Assembly-CSharp
+        m_MethodName: StartTourGuideDialogueAfterTurtleRescue
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
         m_CallState: 2
   triggerOnEnter: 0
   activatorTag: Player
@@ -14625,6 +14818,9 @@ MonoBehaviour:
   cornerSegments: 8
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
+  showBottomArrow: 1
+  arrowWidth: 24
+  arrowHeight: 14
 --- !u!114 &1665060638
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14999,7 +15195,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6393122351999611172, guid: d9eef132e72927948852f0a723f816bb, type: 3}
       propertyPath: moveSpeed
-      value: 4
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 6393122351999611172, guid: d9eef132e72927948852f0a723f816bb, type: 3}
       propertyPath: audioSource
@@ -15572,6 +15768,9 @@ MonoBehaviour:
   cornerSegments: 8
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
+  showBottomArrow: 1
+  arrowWidth: 24
+  arrowHeight: 14
 --- !u!114 &1695990691
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15679,7 +15878,7 @@ MonoBehaviour:
       m_Calls: []
   m_text: Press [E] to talk
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 0e81dd4ed92ab884b81125efbea6e107, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 16773e71d6fb63040a487b2200453eef, type: 2}
   m_sharedMaterial: {fileID: 2382464395408376472, guid: 0e81dd4ed92ab884b81125efbea6e107, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
@@ -15706,7 +15905,7 @@ MonoBehaviour:
     rgba: 4294967295
   m_fontSize: 22
   m_fontSizeBase: 22
-  m_fontWeight: 400
+  m_fontWeight: 700
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
@@ -16842,6 +17041,7 @@ MonoBehaviour:
   correctFeedbackMessages: []
   wrongFeedbackMessages: []
   closeKey: 101
+  allowCloseKeyToCancel: 0
 --- !u!114 &1868452220
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17073,7 +17273,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 50
   m_TargetDisplay: 0
 --- !u!224 &1882224370
 RectTransform:
@@ -17162,6 +17362,9 @@ MonoBehaviour:
   cornerSegments: 8
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
+  showBottomArrow: 1
+  arrowWidth: 24
+  arrowHeight: 14
 --- !u!114 &1903455872
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18179,6 +18382,9 @@ MonoBehaviour:
   cornerSegments: 8
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
+  showBottomArrow: 1
+  arrowWidth: 24
+  arrowHeight: 14
 --- !u!1001 &2088552267
 PrefabInstance:
   m_ObjectHideFlags: 0

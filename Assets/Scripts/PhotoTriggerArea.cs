@@ -18,6 +18,11 @@ public class PhotoTriggerArea : MonoBehaviour
     [Tooltip("ID Halaman Jurnal yang ingin dibuka saat foto ini diambil")]
     public int pageIDToUnlock = 1;
 
+    [Header("Photo Capture Feedback")]
+    [SerializeField] private AudioClip photoCaptureSfx;
+    [Tooltip("Kosongkan jika pose foto pemain tidak diperlukan.")]
+    [SerializeField] private Sprite playerPhotoPoseSprite;
+
     [Header("Input Settings")]
     public KeyCode interactKey = KeyCode.F; // Tombol F sesuai permintaan
 
@@ -83,6 +88,36 @@ public class PhotoTriggerArea : MonoBehaviour
         }
     }
 
+    private void HideSpotVisualsAndCollider()
+    {
+        Renderer[] renderers = GetComponentsInChildren<Renderer>(true);
+        for (int i = 0; i < renderers.Length; i++)
+        {
+            if (renderers[i] != null) renderers[i].enabled = false;
+        }
+
+        Collider2D[] colliders = GetComponentsInChildren<Collider2D>(true);
+        for (int i = 0; i < colliders.Length; i++)
+        {
+            if (colliders[i] != null) colliders[i].enabled = false;
+        }
+
+        Canvas[] canvases = GetComponentsInChildren<Canvas>(true);
+        for (int i = 0; i < canvases.Length; i++)
+        {
+            if (canvases[i] != null) canvases[i].enabled = false;
+        }
+    }
+
+    private bool IsOwnPhotoQuestAlreadyCompleted()
+    {
+        if (QuestJournalManager.IsCurrentSceneIslandCompletedPersistent()) return true;
+        if (string.IsNullOrEmpty(objectiveID)) return false;
+        if (objectiveID == "foto_friwen" && QuestJournalManager.HasCompletedQuestIDPersistent("03_Friwen")) return true;
+        if (objectiveID == "foto_arborek" && QuestJournalManager.HasCompletedQuestIDPersistent("05_Arborek")) return true;
+        return false;
+    }
+
     private void Start()
     {
         EnsurePromptReference();
@@ -91,9 +126,10 @@ public class PhotoTriggerArea : MonoBehaviour
             photoPromptPanel.SetActive(false);
         }
 
-        if (QuestJournalManager.IsCurrentSceneIslandCompletedPersistent())
+        if (IsOwnPhotoQuestAlreadyCompleted())
         {
             isPhotoTaken = true;
+            HideSpotVisualsAndCollider();
             gameObject.SetActive(false);
         }
     }
@@ -163,8 +199,9 @@ public class PhotoTriggerArea : MonoBehaviour
     {
         isPhotoTaken = true;
 
-        // Langsung matikan UI Prompt Foto saat tombol F ditekan
+        // Langsung matikan UI Prompt Foto dan sembunyikan visual/collider spot foto di scene mana pun
         SetPromptVisible(false);
+        HideSpotVisualsAndCollider();
 
         // 2. Progress Objective Quest
         if (QuestController.Instance != null && !string.IsNullOrEmpty(objectiveID))
@@ -195,12 +232,17 @@ public class PhotoTriggerArea : MonoBehaviour
             QuestJournalManager.Instance.UnlockNewPage(pageIDToUnlock);
             if (waitForPolaroidBeforeEnd)
             {
-                QuestJournalManager.Instance.TakeSpecificPhoto(photoID, () => onObjectiveEnd?.Invoke());
+                QuestJournalManager.Instance.CaptureSpecificPhoto(photoID, photoCaptureSfx, playerPhotoPoseSprite, () =>
+                {
+                    onObjectiveEnd?.Invoke();
+                    if (this != null && gameObject != null) gameObject.SetActive(false);
+                });
             }
             else
             {
-                QuestJournalManager.Instance.TakeSpecificPhoto(photoID);
+                QuestJournalManager.Instance.CaptureSpecificPhoto(photoID, photoCaptureSfx, playerPhotoPoseSprite);
                 onObjectiveEnd?.Invoke();
+                gameObject.SetActive(false);
             }
             Debug.Log($"[PhotoTrigger] Foto ID {photoID} diambil & Halaman Jurnal ID {pageIDToUnlock} dibuka!");
         }
@@ -208,6 +250,7 @@ public class PhotoTriggerArea : MonoBehaviour
         {
             Debug.LogWarning("[PhotoTrigger] QuestJournalManager.Instance tidak ditemukan di scene!");
             onObjectiveEnd?.Invoke();
+            gameObject.SetActive(false);
         }
     }
 }

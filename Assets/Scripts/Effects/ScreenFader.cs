@@ -5,6 +5,7 @@ using UnityEngine.SceneManagement;
 public class ScreenFader : MonoBehaviour
 {
     public static ScreenFader Instance;
+    public static bool IsAnyFading { get; private set; }
 
     [SerializeField] private CanvasGroup canvasGroup;
     [SerializeField] private float fadeDuration = 1.0f;
@@ -12,11 +13,18 @@ public class ScreenFader : MonoBehaviour
 
     private Coroutine currentFadeCoroutine;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticState()
+    {
+        IsAnyFading = false;
+    }
+
     private void Awake()
     {
         if (Instance == null)
         {
             Instance = this;
+            IsAnyFading = false;
         }
         else
         {
@@ -30,7 +38,27 @@ public class ScreenFader : MonoBehaviour
         }
     }
 
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            IsAnyFading = false;
+            Instance = null;
+        }
+    }
+
     public bool FadeInOnStart => fadeInOnStart;
+    public float CurrentAlpha => canvasGroup != null ? canvasGroup.alpha : 0f;
+
+    private void EnsureTopMostDuringFade()
+    {
+        if (canvasGroup == null) return;
+        Canvas parentCanvas = canvasGroup.GetComponentInParent<Canvas>();
+        if (parentCanvas != null)
+        {
+            canvasGroup.transform.SetAsLastSibling();
+        }
+    }
 
     private void Start()
     {
@@ -108,6 +136,13 @@ public class ScreenFader : MonoBehaviour
     {
         if (canvasGroup == null) yield break;
 
+        IsAnyFading = true;
+
+        if (targetAlpha > 0.5f)
+        {
+            EnsureTopMostDuringFade();
+        }
+
         float startAlpha = canvasGroup.alpha;
         float elapsed = 0f;
 
@@ -116,7 +151,9 @@ public class ScreenFader : MonoBehaviour
         if (fadeDuration <= 0f)
         {
             canvasGroup.alpha = targetAlpha;
+            if (targetAlpha >= 0.98f) QuestJournalManager.Instance?.HidePolaroidPopup();
             canvasGroup.blocksRaycasts = targetAlpha > 0.05f;
+            IsAnyFading = targetAlpha > 0.05f;
             yield break;
         }
 
@@ -129,6 +166,11 @@ public class ScreenFader : MonoBehaviour
         }
 
         canvasGroup.alpha = targetAlpha;
+        if (targetAlpha >= 0.98f)
+        {
+            QuestJournalManager.Instance?.HidePolaroidPopup();
+        }
         canvasGroup.blocksRaycasts = targetAlpha > 0.05f;
+        IsAnyFading = targetAlpha > 0.05f;
     }
 }

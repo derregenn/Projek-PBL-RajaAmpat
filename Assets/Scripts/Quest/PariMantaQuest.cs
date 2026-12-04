@@ -3,14 +3,12 @@ using UnityEngine;
 public class PariMantaQuest : MonoBehaviour
 {
     [SerializeField] private GameObject jaringObject;
-    private bool isFreed = false;
     private bool canTakePhoto = false;
 
     // 1. Panggil saat QTE Lepas Jaring Berhasil
     public void OnQTEFreedSuccess()
     {
         if (jaringObject != null) jaringObject.SetActive(false);
-        isFreed = true;
         canTakePhoto = true;
         Debug.Log("Pari Manta Bebas! Tekan 'F' untuk mengambil foto.");
     }

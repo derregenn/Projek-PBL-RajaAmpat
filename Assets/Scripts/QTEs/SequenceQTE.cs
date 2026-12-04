@@ -57,6 +57,20 @@ public class SequenceQTE : MonoBehaviour
     private float timer = 0f;
     private int lastTimerSecond = 0;
     private bool isActive = false;
+    private static SequenceQTE activeSequenceQTEInstance;
+    private static int lastActiveFrame = -1;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticState()
+    {
+        activeSequenceQTEInstance = null;
+        lastActiveFrame = -1;
+    }
+
+    public static bool IsAnySequenceQTEActive =>
+        (activeSequenceQTEInstance != null && activeSequenceQTEInstance.isActive && activeSequenceQTEInstance.gameObject.activeInHierarchy)
+        || (lastActiveFrame >= 0 && Time.frameCount <= lastActiveFrame + 1);
+
     private Vector3 originalPanelPosition;
     private Coroutine shakeCoroutine;
     private Coroutine fadeCoroutine;
@@ -86,9 +100,20 @@ public class SequenceQTE : MonoBehaviour
         }
     }
 
+    private void OnDisable()
+    {
+        if (isActive)
+        {
+            lastActiveFrame = Time.frameCount;
+            isActive = false;
+        }
+        if (activeSequenceQTEInstance == this) activeSequenceQTEInstance = null;
+    }
+
     private void Update()
     {
         if (!isActive) return;
+        lastActiveFrame = Time.frameCount;
 
         if (currentSequence.Count == 0 || currentIndex < 0 || currentIndex >= currentSequence.Count)
         {
@@ -211,6 +236,9 @@ public class SequenceQTE : MonoBehaviour
         timer = timeLimit;
         lastTimerSecond = Mathf.CeilToInt(timer);
         isActive = true;
+        activeSequenceQTEInstance = this;
+        lastActiveFrame = Time.frameCount;
+        MapController.CloseActiveMinimapImmediate();
 
         if (qtePanelTransform != null)
         {
@@ -275,6 +303,8 @@ public class SequenceQTE : MonoBehaviour
     private void SuccessQTE()
     {
         isActive = false;
+        lastActiveFrame = Time.frameCount;
+        if (activeSequenceQTEInstance == this) activeSequenceQTEInstance = null;
         PlayQTESfx(successSfx);
         Debug.Log("QTE BERHASIL!");
         onSuccess?.Invoke();
@@ -290,6 +320,8 @@ public class SequenceQTE : MonoBehaviour
         }
 
         isActive = false;
+        lastActiveFrame = Time.frameCount;
+        if (activeSequenceQTEInstance == this) activeSequenceQTEInstance = null;
         Debug.Log("QTE GAGAL!");
         onFail?.Invoke();
         if (fadeCoroutine != null) StopCoroutine(fadeCoroutine);

@@ -27,6 +27,12 @@ public class NPCTourGuide : MonoBehaviour
     {
         if (dialogueSystem == null) dialogueSystem = GetComponent<Dialogue>();
         if (questGiver == null) questGiver = GetComponent<QuestGiver>();
+
+        if (postTriviaDialogue != null && postTriviaDialogue != dialogueSystem)
+        {
+            postTriviaDialogue.enabled = false;
+            postTriviaDialogue.HideAllDialogueBoxesImmediate();
+        }
     }
 
     /// <summary>
@@ -81,7 +87,7 @@ public class NPCTourGuide : MonoBehaviour
     private void OnQuizSuccess()
     {
         isQuizFinished = true;
-        Debug.Log("[Friwen] Kuis Trivia Berhasil!");
+        Debug.Log($"[{tourGuideName}] Kuis Trivia Berhasil!");
 
         if (QuestController.Instance != null && !string.IsNullOrEmpty(objectiveID))
         {
@@ -93,12 +99,37 @@ public class NPCTourGuide : MonoBehaviour
 
         if (postTriviaDialogue != null)
         {
+            if (dialogueSystem != null && dialogueSystem != postTriviaDialogue)
+            {
+                dialogueSystem.HideInteractPrompt();
+                dialogueSystem.enabled = false;
+            }
+
             postTriviaDialogue.gameObject.SetActive(true);
-            postTriviaDialogue.StartDialogue();
+            postTriviaDialogue.enabled = true;
+            postTriviaDialogue.OnDialogueEndEvent.RemoveListener(HandlePostTriviaFinishedForLoop);
+            postTriviaDialogue.OnDialogueEndEvent.AddListener(HandlePostTriviaFinishedForLoop);
+            postTriviaDialogue.StartDialogueForced();
         }
-        else if (questGiver != null)
+        else
         {
-            questGiver.GiveQuest();
+            if (dialogueSystem != null && dialogueSystem.HasPostQuestLoopLines)
+            {
+                dialogueSystem.SwitchToLoopDialogue();
+            }
+            if (questGiver != null)
+            {
+                questGiver.GiveQuest();
+            }
+        }
+    }
+
+    private void HandlePostTriviaFinishedForLoop()
+    {
+        if (postTriviaDialogue != null)
+        {
+            postTriviaDialogue.OnDialogueEndEvent.RemoveListener(HandlePostTriviaFinishedForLoop);
+            postTriviaDialogue.SwitchToLoopDialogue();
         }
     }
 
@@ -110,7 +141,7 @@ public class NPCTourGuide : MonoBehaviour
         if (questGiver != null)
         {
             questGiver.GiveQuest();
-            Debug.Log("[Friwen] Quest Foto Pasir Timbul Diberikan!");
+            Debug.Log($"[{tourGuideName}] Quest Foto Pasir Timbul Diberikan!");
         }
     }
 }

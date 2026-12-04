@@ -168,8 +168,17 @@ public class QuestSlider : MonoBehaviour
         // Hentikan animasi yang sedang berjalan (jika ada) agar tidak bentrok
         if (slideCoroutine != null) StopCoroutine(slideCoroutine);
 
-        // Mulai animasi masuk -> diam -> keluar
+        // Mulai animasi masuk (dan tetap tampil jika stayVisibleWhileObjectiveActive aktif)
         slideCoroutine = StartCoroutine(SlideSequence());
+    }
+
+    public void HideQuestPopup()
+    {
+        if (!gameObject.activeInHierarchy) return;
+        if (panelRect == null) panelRect = GetComponent<RectTransform>();
+        EnsureStandardTrackerLayout();
+        if (slideCoroutine != null) StopCoroutine(slideCoroutine);
+        slideCoroutine = StartCoroutine(SlideOutSequence());
     }
 
     private IEnumerator SlideSequence()
@@ -205,13 +214,37 @@ public class QuestSlider : MonoBehaviour
         while (time < slideDuration)
         {
             time += Time.deltaTime;
-            float t = time / slideDuration;
+            float t = time / Mathf.Max(0.01f, slideDuration);
             t = t * t * (3f - 2f * t);
 
             panelRect.anchoredPosition = Vector2.Lerp(startPos, hiddenPosition, t);
             yield return null;
         }
         panelRect.anchoredPosition = hiddenPosition;
+        slideCoroutine = null;
+    }
+
+    private IEnumerator SlideOutSequence()
+    {
+        EnsureStandardTrackerLayout();
+
+        PlaySfx(slideOutSfx);
+        float time = 0f;
+        float duration = Mathf.Max(0.01f, slideDuration);
+        Vector2 startPos = panelRect.anchoredPosition;
+
+        while (time < duration)
+        {
+            time += Time.deltaTime;
+            float t = Mathf.Clamp01(time / duration);
+            t = t * t * (3f - 2f * t);
+
+            panelRect.anchoredPosition = Vector2.Lerp(startPos, hiddenPosition, t);
+            yield return null;
+        }
+
+        panelRect.anchoredPosition = hiddenPosition;
+        slideCoroutine = null;
     }
 
     private void PlaySfx(AudioClip clip)

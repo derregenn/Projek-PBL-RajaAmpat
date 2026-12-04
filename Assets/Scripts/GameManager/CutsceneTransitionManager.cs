@@ -52,7 +52,6 @@ public class CutsceneTransitionManager : MonoBehaviour
         Instance != null && (Instance.isTransitioning || (Instance.cutsceneCanvas != null && Instance.cutsceneCanvas.activeInHierarchy));
 
     // Status Efek Ketikan
-    private bool isTyping = false;
     private string currentFullText = "";
     private Coroutine typingCoroutine;
 
@@ -146,7 +145,6 @@ public class CutsceneTransitionManager : MonoBehaviour
                 StopCoroutine(typingCoroutine);
                 typingCoroutine = null;
             }
-            isTyping = false;
             isTransitioning = false;
             ShowNextPortrait();
         }
@@ -203,8 +201,6 @@ public class CutsceneTransitionManager : MonoBehaviour
 
         // Selesaikan/hentikan coroutine ketikan lama jika ada
         if (typingCoroutine != null) StopCoroutine(typingCoroutine);
-        isTyping = false;
-
         bool shouldShowBox = ShouldShowDialogueBoxForPortrait(currentIndex, nextText);
         if (dialogueBox != null && (!shouldShowBox || popOutOnEveryDialoguePortrait))
         {
@@ -283,7 +279,6 @@ public class CutsceneTransitionManager : MonoBehaviour
     // 🔴 Coroutine untuk Mengetik Teks Karakter per Karakter
     private IEnumerator TypewriterText(string textToType)
     {
-        isTyping = true;
         dialogueText.text = "";
 
         foreach (char letter in textToType.ToCharArray())
@@ -292,7 +287,6 @@ public class CutsceneTransitionManager : MonoBehaviour
             yield return new WaitForSecondsRealtime(typingSpeed);
         }
 
-        isTyping = false;
     }
 
     // 🔴 Fungsi Instan untuk Memunculkan Seluruh Teks saat Pemain Mengklik Cepat
@@ -300,7 +294,6 @@ public class CutsceneTransitionManager : MonoBehaviour
     {
         if (typingCoroutine != null) StopCoroutine(typingCoroutine);
         if (dialogueText != null) dialogueText.text = currentFullText;
-        isTyping = false;
     }
 
     private IEnumerator EndCutsceneAndLoadScene()
@@ -309,7 +302,6 @@ public class CutsceneTransitionManager : MonoBehaviour
         isTransitioning = true;
 
         if (typingCoroutine != null) StopCoroutine(typingCoroutine);
-        isTyping = false;
 
         // Fade In Layar Hitam
         yield return StartCoroutine(FadeAlpha(fadeBlackScreen, 0f, 1f, fadeDuration));
@@ -370,7 +362,8 @@ public class CutsceneTransitionManager : MonoBehaviour
         while (time < duration)
         {
             time += Time.deltaTime;
-            c.a = Mathf.Lerp(startAlpha, targetAlpha, time / duration);
+            float progress = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(time / duration));
+            c.a = Mathf.Lerp(startAlpha, targetAlpha, progress);
             img.color = c;
             yield return null;
         }

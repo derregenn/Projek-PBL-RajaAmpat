@@ -6,13 +6,13 @@ using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Tools Debug & Verification untuk Alpha Testing.
-/// Tekan tombol F1 (atau klik tombol kecil di kiri atas layar) untuk membuka panel debug in-game.
+/// Tekan tombol F1 untuk membuka atau menutup panel debug in-game.
 /// Memungkinkan ubah stage, selesaikan quest/pulau, buka Pulau Gag (85%),
 /// buka World Map, unfreeze player/kamera, fast teleport, dan reset save data.
 /// </summary>
 public class GameplayDebugManager : MonoBehaviour
 {
-    private const bool DebugMenuEnabled = true; // Set false untuk menonaktifkan menu debug di build final
+    private static readonly bool DebugMenuEnabled = true; // Set false untuk menonaktifkan menu debug di build final
 
     private static GameplayDebugManager _instance;
     public static GameplayDebugManager Instance
@@ -80,7 +80,7 @@ public class GameplayDebugManager : MonoBehaviour
         (IslandName.Arborek,    new[] { "01_Arborek", "02_Arborek", "03_Arborek", "04_Arborek", "05_Arborek", "06_Arborek" }, 7),
         (IslandName.Sawinggrai, new[] { "01_Sawinggrai", "02_Sawinggrai", "03_Sawinggrai", "04_Sawinggrai", "05_Sawinggrai" }, 7),
         (IslandName.Friwen,     new[] { "01_Friwen", "02_Friwen", "03_Friwen", "04_Friwen", "07", "08", "09", "10" }, 4),
-        (IslandName.Gag,        new[] { "01_Gag", "02_Gag", "03_Gag", "04_Gag", "05_Gag", "06_Gag", "07_Gag", "08_Gag", "01", "02", "03", "04", "05", "06", "07", "08" }, 5)
+        (IslandName.Gag,        new[] { "01_Gag", "02_Gag", "03_Gag", "04_Gag", "05_Gag", "06_Gag", "07_Gag", "08_Gag" }, 5)
     };
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -130,12 +130,6 @@ public class GameplayDebugManager : MonoBehaviour
 
         GUI.backgroundColor = Color.white;
         GUI.contentColor = Color.white;
-
-        // Kiri atas agar tidak bertabrakan dengan tombol HUD PAUSE/JOURNAL di kanan atas
-        if (GUI.Button(new Rect(12, 12, 110, 28), showDebugWindow ? "Close [F1]" : "Debug [F1]"))
-        {
-            showDebugWindow = !showDebugWindow;
-        }
 
         if (!showDebugWindow) return;
 
@@ -499,8 +493,13 @@ public class GameplayDebugManager : MonoBehaviour
             GamePhaseManager.Instance.CompleteIsland(isl);
         }
 
+        ClearIslandCompletionFlags(IslandName.Gag);
+        PlayerPrefs.DeleteKey("BoatTriviaDone_" + IslandName.Gag.ToString());
+        PlayerPrefs.DeleteKey("Visited_10_Gag");
+        PlayerPrefs.DeleteKey("Gag_QuestStage");
         PlayerPrefs.SetInt("QJM_JournalUnlocked", 1);
         PlayerPrefs.Save();
+        QuestJournalManager.InvalidatePersistentQuestCache();
         CanvasHUDAutoBinder.Instance?.RefreshJournalButtonState();
         FreeRoamManager.Instance?.RefreshMenuUnlockStates();
 

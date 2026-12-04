@@ -328,6 +328,11 @@ public class PlayerInteraction : MonoBehaviour
     private void HidePrompt(bool forceHide = false)
     {
         lastPromptMessage = null;
+        if (!forceHide && SasiInteractable.IsAnySasiPromptActive)
+        {
+            isShowingPrompt = false;
+            return;
+        }
         if (promptPanel != null && (isShowingPrompt || forceHide) && promptPanel.activeSelf)
         {
             promptPanel.SetActive(false);

@@ -25,12 +25,30 @@ public class AudioManager : MonoBehaviour
     [Header("Additional Audio Layers")]
     public List<AudioLayer> audioLayers = new List<AudioLayer>();
 
+    [Header("Pause Menu Speaker Icons")]
+    public Sprite speakerOnSprite;
+    public Sprite speakerMuteSprite;
+
+    public static bool IsAudioMuted { get; private set; }
+    public static event System.Action<bool> OnMuteStateChanged;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticMuteState()
+    {
+        IsAudioMuted = false;
+        OnMuteStateChanged = null;
+    }
+
     private bool isMuted = false;
+    public bool IsMuted => isMuted;
 
     private void Awake()
     {
         if (Instance != null && Instance != this)
         {
+            if (Instance.speakerOnSprite == null && speakerOnSprite != null) Instance.speakerOnSprite = speakerOnSprite;
+            if (Instance.speakerMuteSprite == null && speakerMuteSprite != null) Instance.speakerMuteSprite = speakerMuteSprite;
+
             if (GetComponent<SeamlessLoopCrossfade>() != null)
             {
                 enabled = false;
@@ -41,6 +59,8 @@ public class AudioManager : MonoBehaviour
         }
 
         Instance = this;
+        isMuted = IsAudioMuted;
+        AudioListener.volume = isMuted ? 0f : 1f;
     }
 
     private void Start()
@@ -129,9 +149,19 @@ public class AudioManager : MonoBehaviour
             bgmSource.volume = Mathf.Clamp01(bgmVolume);
     }
 
+    public void StopBGM()
+    {
+        if (bgmSource != null && bgmSource.isPlaying)
+        {
+            bgmSource.Stop();
+        }
+    }
+
     public void ToggleAudio()
     {
         isMuted = !isMuted;
+        IsAudioMuted = isMuted;
         AudioListener.volume = isMuted ? 0f : 1f;
+        OnMuteStateChanged?.Invoke(isMuted);
     }
 }

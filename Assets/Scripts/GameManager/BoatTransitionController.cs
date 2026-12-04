@@ -420,13 +420,23 @@ public class BoatTransitionController : MonoBehaviour
         TriviaQuizUI activeQuizUI = triviaSystem != null ? triviaSystem : TriviaQuizUI.FindOrActivateInstance();
         if (activeQuizUI != null && currentData != null && currentData.islandTriviaQuestions != null && currentData.islandTriviaQuestions.Length > 0)
         {
-            activeQuizUI.StartQuiz(currentData.islandTriviaQuestions, FinishTransition);
+            activeQuizUI.StartQuiz(currentData.islandTriviaQuestions, OnTriviaCompleted);
         }
         else
         {
             Debug.LogWarning("[BoatTransition] Soal trivia kosong / TriviaQuizUI null, langsung pindah scene.");
-            FinishTransition();
+            OnTriviaCompleted();
         }
+    }
+
+    private void OnTriviaCompleted()
+    {
+        if (dialogueSystem != null && currentData != null && currentData.postTriviaDialogueLines != null && currentData.postTriviaDialogueLines.Length > 0)
+        {
+            dialogueSystem.StartDialogue(currentData.postTriviaDialogueLines, FinishTransition);
+            return;
+        }
+        FinishTransition();
     }
 
     private void FinishTransition()
@@ -439,6 +449,13 @@ public class BoatTransitionController : MonoBehaviour
         }
 
         MarkBoatTriviaCompleted(currentTarget, resolvedSceneName);
+
+        // Gunakan ScreenFader bila ada agar transisi mendarat ke pulau terasa halus (tidak kecepetan/patah)
+        if (ScreenFader.Instance != null && !string.IsNullOrEmpty(resolvedSceneName))
+        {
+            ScreenFader.Instance.FadeOutAndLoadScene(resolvedSceneName);
+            return;
+        }
 
         // Pindah ke scene pulau tujuan yang sesungguhnya
         SceneManager.LoadScene(buildIndex);
@@ -522,4 +539,6 @@ public class IslandTransitionData
     [TextArea(2, 5)]
     public string[] npcDialogueLines;
     public TriviaQuestion[] islandTriviaQuestions;
+    [TextArea(2, 4)]
+    public string[] postTriviaDialogueLines;
 }

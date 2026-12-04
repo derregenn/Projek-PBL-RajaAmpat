@@ -39,6 +39,19 @@ public class QTE2 : MonoBehaviour
     private float timeRemaining = 0f;
     private bool isActive = false;
     private bool isCompleted = false;
+    private static QTE2 activeQTEInstance;
+    private static int lastActiveFrame = -1;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticState()
+    {
+        activeQTEInstance = null;
+        lastActiveFrame = -1;
+    }
+
+    public static bool IsAnyQTE2Active =>
+        (activeQTEInstance != null && activeQTEInstance.isActive && activeQTEInstance.gameObject.activeInHierarchy)
+        || (lastActiveFrame >= 0 && Time.frameCount <= lastActiveFrame + 1);
 
     // Otomatis running saat GameObject di-SetActive(true)
     private void OnEnable()
@@ -46,9 +59,20 @@ public class QTE2 : MonoBehaviour
         InitQTE();
     }
 
+    private void OnDisable()
+    {
+        if (isActive)
+        {
+            lastActiveFrame = Time.frameCount;
+            isActive = false;
+        }
+        if (activeQTEInstance == this) activeQTEInstance = null;
+    }
+
     private void Update()
     {
         if (!isActive || isCompleted) return;
+        lastActiveFrame = Time.frameCount;
 
         // 1. Cek Batas Waktu Total QTE
         if (timeLimit > 0f)
@@ -120,6 +144,9 @@ public class QTE2 : MonoBehaviour
     {
         ResetQTE();
         isActive = true;
+        activeQTEInstance = this;
+        lastActiveFrame = Time.frameCount;
+        MapController.CloseActiveMinimapImmediate();
     }
 
     private void AutoBindIfNeeded()
@@ -167,6 +194,8 @@ public class QTE2 : MonoBehaviour
     private void FinishQTE()
     {
         isActive = false;
+        lastActiveFrame = Time.frameCount;
+        if (activeQTEInstance == this) activeQTEInstance = null;
         isCompleted = true;
 
         PlayQteSfx(successSfx);
@@ -185,6 +214,8 @@ public class QTE2 : MonoBehaviour
         if (!isActive || isCompleted) return;
 
         isActive = false;
+        lastActiveFrame = Time.frameCount;
+        if (activeQTEInstance == this) activeQTEInstance = null;
         isCompleted = false;
 
         Debug.Log($"[QTE2] GAGAL! Alasan: {reason}");

@@ -14,6 +14,7 @@ public class SeaSceneTransition : MonoBehaviour
 
     [Header("UI & Input Settings")]
     public GameObject warningUI; // Objek Teks Warning / Prompt "Tekan E untuk Masuk Laut"
+    public GameObject promptPanel; // Panel untuk prompt interaksi
     public KeyCode interactKey = KeyCode.E;
     public Image fadeBlackScreen; // Objek Image Hitam
     public AudioClip seaTransitionSfx;
@@ -35,11 +36,13 @@ public class SeaSceneTransition : MonoBehaviour
         if (visible)
         {
             if (warningUI != null && !warningUI.activeSelf) warningUI.SetActive(true);
-            isShowingWarning = warningUI != null;
+            if (promptPanel != null && !promptPanel.activeSelf) promptPanel.SetActive(true);
+            isShowingWarning = warningUI != null || promptPanel != null;
         }
         else
         {
             if (isShowingWarning && warningUI != null && warningUI.activeSelf) warningUI.SetActive(false);
+            if (isShowingWarning && promptPanel != null && promptPanel.activeSelf) promptPanel.SetActive(false);
             isShowingWarning = false;
         }
     }
@@ -79,6 +82,10 @@ public class SeaSceneTransition : MonoBehaviour
         if (warningUI != null)
         {
             warningUI.SetActive(false);
+        }
+        if (promptPanel != null)
+        {
+            promptPanel.SetActive(false);
         }
         isShowingWarning = false;
     }
@@ -204,7 +211,7 @@ public class SeaSceneTransition : MonoBehaviour
             while (timer < fadeDuration)
             {
                 timer += Time.unscaledDeltaTime;
-                c.a = Mathf.Clamp01(timer / fadeDuration);
+                c.a = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(timer / fadeDuration));
                 fadeBlackScreen.color = c;
                 yield return null;
             }

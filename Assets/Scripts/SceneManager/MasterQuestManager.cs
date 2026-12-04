@@ -173,6 +173,7 @@ public class MasterQuestManager : MonoBehaviour
     public void AddCollectible(int targetAmount, int stageOnComplete)
     {
         int count = CollectibleCount + 1;
+        count = Mathf.Clamp(count, 0, targetAmount);
         PlayerPrefs.SetInt(CollectibleKey, count);
 
         if (currentIsland == IslandType.Misool)

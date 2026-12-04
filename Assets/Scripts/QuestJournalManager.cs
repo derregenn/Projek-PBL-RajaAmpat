@@ -47,6 +47,12 @@ public class QuestJournalManager : MonoBehaviour
     public Image popupPhotoDisplay;
     [Tooltip("Lama tampilan Polaroid sebelum menghilang / lanjut transisi (detik, default 5 detik).")]
     [SerializeField] private float polaroidDisplayDuration = 5f;
+    [Header("Photo Capture Feedback")]
+    [SerializeField] private AudioClip cameraShutterSfx;
+    [SerializeField, Range(0f, 1f)] private float cameraShutterVolume = 0.8f;
+    [SerializeField, Min(0f)] private float photoCaptureFeedbackDelay = 0.4f;
+    [SerializeField, Min(0f)] private float playerPhotoPoseDuration = 0.6f;
+    public float PhotoCaptureFeedbackDelay => photoCaptureFeedbackDelay;
 
     [Header("Travel Journal Panel")]
     public GameObject questTabPanel;
@@ -106,6 +112,7 @@ public class QuestJournalManager : MonoBehaviour
 
     private int currentJournalIndex = 0;
     private bool isFlashing = false;
+    private Coroutine playerPhotoPoseRoutine;
     private GamePhaseManager subscribedGamePhaseManager;
     private bool isListeningToGameEvents;
 
@@ -697,6 +704,7 @@ public class QuestJournalManager : MonoBehaviour
                     completedIsland = IslandName.Misool;
                 break;
             case "05_Arborek":
+            case "06_Arborek":
                 completedIsland = IslandName.Arborek;
                 break;
             case "04_Sawinggrai":
@@ -705,14 +713,17 @@ public class QuestJournalManager : MonoBehaviour
                     completedIsland = IslandName.Sawinggrai;
                 break;
             case "10":
+            case "03_Friwen":
             case "04_Friwen":
                 if (IsFinalQuestOfIslandDone(IslandName.Friwen))
                     completedIsland = IslandName.Friwen;
                 break;
+            case "08_Gag":
+                completedIsland = IslandName.Gag;
+                break;
             case "08":
-                // Quest ID 08 adalah Gag HANYA jika berada di Pulau Gag atau alur Gag aktif!
-                // Jika sedang di Friwen, 08 adalah Trivia Friwen, jangan buka award Gag!
-                if (sceneName.Contains("Gag") || HasCompletedQuestID("01"))
+                // Quest ID 08 adalah Gag HANYA jika berada di Pulau Gag (di Friwen 08 adalah quest Friwen)
+                if (sceneName.Contains("Gag") && !sceneName.Contains("Friwen"))
                 {
                     completedIsland = IslandName.Gag;
                 }
@@ -1127,19 +1138,71 @@ public class QuestJournalManager : MonoBehaviour
             ongoingQuestText.margin = Vector4.zero;
         }
 
-        // Setup questIconImage
+        // Setup questIconImage ("!" penanda quest ongoing terlihat jelas di kanan kartu)
+        if (questIconImage == null && questBoxPanel != null)
+        {
+            Transform existingIcon = questBoxPanel.transform.Find("QuestIcon");
+            if (existingIcon == null && leftPanel != null) existingIcon = leftPanel.Find("QuestIcon");
+            if (existingIcon != null)
+            {
+                questIconImage = existingIcon.GetComponent<Image>();
+            }
+            else if (leftPanel != null)
+            {
+                GameObject iconObj = new GameObject("QuestIcon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                iconObj.transform.SetParent(leftPanel, false);
+                questIconImage = iconObj.GetComponent<Image>();
+            }
+        }
         if (questIconImage != null)
         {
+            questIconImage.gameObject.SetActive(true);
+            questIconImage.color = new Color(0.95f, 0.62f, 0.12f, 1f);
             RectTransform rtIcon = questIconImage.GetComponent<RectTransform>();
             if (rtIcon != null)
             {
-                if (rtIcon.parent != leftPanel) rtIcon.SetParent(leftPanel, false);
+                if (leftPanel != null && rtIcon.parent != leftPanel) rtIcon.SetParent(leftPanel, false);
                 rtIcon.anchorMin = new Vector2(0.5f, 0.5f);
                 rtIcon.anchorMax = new Vector2(0.5f, 0.5f);
                 rtIcon.pivot = new Vector2(0.5f, 0.5f);
                 rtIcon.anchoredPosition = new Vector2(138f, 70f);
                 rtIcon.sizeDelta = new Vector2(36f, 36f);
                 rtIcon.localScale = Vector3.one;
+                rtIcon.SetAsLastSibling();
+            }
+
+            Transform bangTf = questIconImage.transform.Find("BangText");
+            TextMeshProUGUI bangTmp = bangTf != null
+                ? bangTf.GetComponent<TextMeshProUGUI>()
+                : questIconImage.GetComponentInChildren<TextMeshProUGUI>(true);
+            if (bangTmp == null)
+            {
+                GameObject bangObj = new GameObject("BangText", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+                bangObj.transform.SetParent(questIconImage.transform, false);
+                bangTmp = bangObj.GetComponent<TextMeshProUGUI>();
+            }
+            if (bangTmp != null)
+            {
+                RectTransform bangRt = bangTmp.GetComponent<RectTransform>();
+                if (bangRt != null)
+                {
+                    bangRt.anchorMin = Vector2.zero;
+                    bangRt.anchorMax = Vector2.one;
+                    bangRt.offsetMin = Vector2.zero;
+                    bangRt.offsetMax = Vector2.zero;
+                    bangRt.localScale = Vector3.one;
+                }
+                if (ongoingQuestText != null && bangTmp.font == null)
+                {
+                    bangTmp.font = ongoingQuestText.font;
+                    bangTmp.fontSharedMaterial = ongoingQuestText.fontSharedMaterial;
+                }
+                bangTmp.text = "!";
+                bangTmp.fontSize = 24f;
+                bangTmp.fontStyle = FontStyles.Bold;
+                bangTmp.color = Color.white;
+                bangTmp.alignment = TextAlignmentOptions.Center;
+                bangTmp.raycastTarget = false;
             }
         }
 
@@ -1452,7 +1515,7 @@ public class QuestJournalManager : MonoBehaviour
                 return IsQuestDoneAny("03_Friwen")
                     || (IsQuestDoneAny("10") && IsQuestDoneAny("07"));
             case IslandName.Gag:
-                return IsQuestDoneAny("08_Gag") || IsQuestDoneAny("07_Gag") || IsQuestDoneAny("08");
+                return IsQuestDoneAny("08_Gag") || IsQuestDoneAny("07_Gag");
             default:
                 return false;
         }
@@ -1521,13 +1584,101 @@ public class QuestJournalManager : MonoBehaviour
             return false;
         }
 
-        if (PlayerPrefs.GetInt("GameCompleted", 0) == 1)
+        IslandName? island = GetIslandFromSceneName(sceneName);
+        if (island.HasValue)
         {
-            return true;
+            if (island.Value == IslandName.Arborek && IsArborekInProgressPreFinal())
+            {
+                return false;
+            }
+
+            if (HasAnyActiveQuestForIsland(island.Value))
+            {
+                return false;
+            }
+
+            if (IsIslandCompletedPersistent(island.Value))
+            {
+                return true;
+            }
+
+            if (FreeRoamManager.IsFreeRoamUnlocked() || PlayerPrefs.GetInt("GameCompleted", 0) == 1)
+            {
+                if (MasterQuestManager.Instance == null || IsPrerequisiteIslandCompleted(island.Value) || !IsIslandStagePreFinal(island.Value))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
-        IslandName? island = GetIslandFromSceneName(sceneName);
-        return island.HasValue && IsIslandCompletedPersistent(island.Value);
+        return PlayerPrefs.GetInt("GameCompleted", 0) == 1;
+    }
+
+    private static bool HasAnyActiveQuestForIsland(IslandName island)
+    {
+        if (QuestController.Instance == null) return false;
+        var activeQuests = QuestController.Instance.ActiveQuests;
+        if (activeQuests == null || activeQuests.Count == 0) return false;
+
+        for (int i = 0; i < activeQuests.Count; i++)
+        {
+            Quest q = activeQuests[i];
+            if (q == null || q.IsComplete || string.IsNullOrEmpty(q.QuestID)) continue;
+            string qid = q.QuestID;
+            bool belongsToIsland = false;
+            switch (island)
+            {
+                case IslandName.Airstrip:
+                    belongsToIsland = qid.IndexOf("Airstrip", System.StringComparison.OrdinalIgnoreCase) >= 0;
+                    break;
+                case IslandName.Waisai:
+                    belongsToIsland = qid.IndexOf("Waisai", System.StringComparison.OrdinalIgnoreCase) >= 0;
+                    break;
+                case IslandName.Piaynemo:
+                    belongsToIsland = qid.IndexOf("Pianemo", System.StringComparison.OrdinalIgnoreCase) >= 0
+                        || qid.IndexOf("Piaynemo", System.StringComparison.OrdinalIgnoreCase) >= 0;
+                    break;
+                case IslandName.Misool:
+                    belongsToIsland = qid.IndexOf("Misool", System.StringComparison.OrdinalIgnoreCase) >= 0;
+                    break;
+                case IslandName.Arborek:
+                    belongsToIsland = qid.IndexOf("Arborek", System.StringComparison.OrdinalIgnoreCase) >= 0;
+                    break;
+                case IslandName.Sawinggrai:
+                    belongsToIsland = qid.IndexOf("Sawinggrai", System.StringComparison.OrdinalIgnoreCase) >= 0;
+                    break;
+                case IslandName.Friwen:
+                    belongsToIsland = qid.IndexOf("Friwen", System.StringComparison.OrdinalIgnoreCase) >= 0 || qid == "07" || qid == "10";
+                    break;
+                case IslandName.Gag:
+                    belongsToIsland = qid.IndexOf("Gag", System.StringComparison.OrdinalIgnoreCase) >= 0;
+                    break;
+            }
+            if (belongsToIsland)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static bool IsIslandStagePreFinal(IslandName island)
+    {
+        if (MasterQuestManager.Instance == null) return false;
+        int stage = MasterQuestManager.Instance.CurrentStage;
+        switch (island)
+        {
+            case IslandName.Waisai: return stage < 2;
+            case IslandName.Piaynemo: return stage < 5;
+            case IslandName.Misool: return stage < 9;
+            case IslandName.Arborek: return stage < 7;
+            case IslandName.Sawinggrai: return stage < 7;
+            case IslandName.Friwen: return stage < 4;
+            case IslandName.Gag: return stage < 4;
+            default: return false;
+        }
     }
 
     private static float CalculateFallbackPercentageFromIslands()
@@ -1637,10 +1788,6 @@ public class QuestJournalManager : MonoBehaviour
             if (!belongsToIsland && island == IslandName.Friwen)
             {
                 belongsToIsland = kv.Key == "10" || kv.Key == "07";
-            }
-            else if (!belongsToIsland && island == IslandName.Gag)
-            {
-                belongsToIsland = kv.Key.Length == 2 && string.CompareOrdinal(kv.Key, "01") >= 0 && string.CompareOrdinal(kv.Key, "08") <= 0;
             }
 
             if (!belongsToIsland) continue;
@@ -1813,13 +1960,9 @@ public class QuestJournalManager : MonoBehaviour
         {
             newlyUnlocked |= UnlockPageInternal(4);
         }
-        else if (questID == "01_Arborek" || questID == "02_Arborek" || questID == "03_Arborek" || questID == "06_Arborek" || questID == "04_Arborek")
-        {
-            newlyUnlocked |= UnlockPageInternal(5);
-        }
         else if (questID == "05_Arborek")
         {
-            newlyUnlocked |= UnlockPageInternal(13); // Page 13: Selesai Arborek
+            newlyUnlocked |= UnlockPageInternal(5); // Page 5: Desa Wisata & Kearifan Adat Sasi Arborek (Quest 3 Selesai)
         }
         else if (questID == "01_Misool" || questID == "02_Misool")
         {
@@ -1844,7 +1987,7 @@ public class QuestJournalManager : MonoBehaviour
                 newlyUnlocked |= UnlockPageInternal(7); // Page 7: Selesai Sawinggrai
             }
         }
-        else if (questID == "07" && activeScene.Contains("Friwen"))
+        else if ((questID == "07" || questID == "02_Friwen") && activeScene.Contains("Friwen"))
         {
             newlyUnlocked |= UnlockPageInternal(8); // Page 8: Friwen Navigasi
         }
@@ -1860,15 +2003,15 @@ public class QuestJournalManager : MonoBehaviour
         {
             newlyUnlocked |= UnlockPageInternal(8);
         }
-        else if (questID == "01" && (activeScene.Contains("Gag") || !activeScene.Contains("Friwen")))
+        else if ((questID == "01" || questID == "01_Gag") && (activeScene.Contains("Gag") || !activeScene.Contains("Friwen")))
         {
             newlyUnlocked |= UnlockPageInternal(10); // Page 10: Tiba di Gag / Sampel
         }
-        else if ((questID == "06" || questID == "07") && activeScene.Contains("Gag"))
+        else if ((questID == "06" || questID == "07" || questID == "06_Gag" || questID == "07_Gag") && activeScene.Contains("Gag"))
         {
             newlyUnlocked |= UnlockPageInternal(11); // Page 11: Jeritan Tanah Asli Gag
         }
-        else if (questID == "08" && activeScene.Contains("Gag"))
+        else if ((questID == "08" || questID == "08_Gag") && activeScene.Contains("Gag"))
         {
             newlyUnlocked |= UnlockPageInternal(12); // Page 12: 100% Progress / Setelah Gag
             newlyUnlocked |= UnlockPageInternal(17); // Page 17: Sertifikat ECO-HERO 100%
@@ -2089,7 +2232,30 @@ public class QuestJournalManager : MonoBehaviour
         TakeSpecificPhoto(photoID, null);
     }
 
+    public void CaptureSpecificPhoto(int photoID, Action onComplete = null)
+    {
+        CaptureSpecificPhoto(photoID, null, null, onComplete);
+    }
+
+    public void CaptureSpecificPhoto(int photoID, AudioClip captureSfx, Sprite photoPoseSprite, Action onComplete = null)
+    {
+        if (isFlashing)
+        {
+            onComplete?.Invoke();
+            return;
+        }
+
+        PlayPhotoCaptureFeedback(photoPoseSprite);
+        float feedbackDelay = photoPoseSprite != null ? photoCaptureFeedbackDelay : 0f;
+        StartPhotoSequence(photoID, onComplete, captureSfx, feedbackDelay, true);
+    }
+
     public void TakeSpecificPhoto(int photoID, Action onComplete)
+    {
+        StartPhotoSequence(photoID, onComplete, null, 0f, false);
+    }
+
+    private void StartPhotoSequence(int photoID, Action onComplete, AudioClip captureSfx, float feedbackDelay, bool playCaptureSfx)
     {
         if (isFlashing)
         {
@@ -2112,12 +2278,112 @@ public class QuestJournalManager : MonoBehaviour
             }
         }
 
-        StartCoroutine(PhotoSequence(onComplete));
+        StartCoroutine(PhotoSequence(onComplete, captureSfx, feedbackDelay, playCaptureSfx));
     }
 
-    private IEnumerator PhotoSequence(Action onComplete = null)
+    private void PlayPhotoCaptureFeedback(Sprite photoPoseSprite)
+    {
+        Player player = FindFirstObjectByType<Player>();
+        if (player == null || photoPoseSprite == null)
+            return;
+
+        if (playerPhotoPoseRoutine != null)
+            StopCoroutine(playerPhotoPoseRoutine);
+
+        playerPhotoPoseRoutine = StartCoroutine(ShowPlayerPhotoPose(player, photoPoseSprite));
+    }
+
+    private IEnumerator ShowPlayerPhotoPose(Player player, Sprite photoPoseSprite)
+    {
+        SpriteRenderer playerRenderer = player.GetComponent<SpriteRenderer>();
+        if (playerRenderer == null)
+            playerRenderer = player.GetComponentInChildren<SpriteRenderer>();
+        if (playerRenderer == null)
+        {
+            Debug.LogWarning("[QuestJournalManager] SpriteRenderer Player tidak ditemukan; pose foto dilewati.");
+            playerPhotoPoseRoutine = null;
+            yield break;
+        }
+
+        Animator playerAnimator = player.GetComponent<Animator>();
+        Sprite previousSprite = playerRenderer.sprite;
+        bool rendererWasEnabled = playerRenderer.enabled;
+        bool animatorWasEnabled = playerAnimator != null && playerAnimator.enabled;
+        bool movementWasLocked = player.isMovementLocked;
+        float photoScale = previousSprite != null && photoPoseSprite.bounds.size.y > Mathf.Epsilon
+            ? previousSprite.bounds.size.y / photoPoseSprite.bounds.size.y
+            : 1f;
+        GameObject poseObject = new GameObject("PlayerPhotoPose");
+        poseObject.layer = playerRenderer.gameObject.layer;
+        poseObject.transform.SetParent(playerRenderer.transform, false);
+        poseObject.transform.localPosition = previousSprite != null
+            ? previousSprite.bounds.min - photoPoseSprite.bounds.min * photoScale
+            : Vector3.zero;
+        poseObject.transform.localScale = Vector3.one * photoScale;
+
+        player.isMovementLocked = true;
+        if (playerAnimator != null)
+            playerAnimator.enabled = false;
+        playerRenderer.enabled = false;
+
+        SpriteRenderer poseRenderer = poseObject.AddComponent<SpriteRenderer>();
+        poseRenderer.sprite = photoPoseSprite;
+        poseRenderer.enabled = rendererWasEnabled;
+        poseRenderer.color = playerRenderer.color;
+        poseRenderer.flipX = playerRenderer.flipX;
+        poseRenderer.flipY = playerRenderer.flipY;
+        poseRenderer.sharedMaterial = playerRenderer.sharedMaterial;
+        poseRenderer.maskInteraction = playerRenderer.maskInteraction;
+        poseRenderer.spriteSortPoint = playerRenderer.spriteSortPoint;
+        poseRenderer.sortingLayerID = playerRenderer.sortingLayerID;
+        poseRenderer.sortingOrder = playerRenderer.sortingOrder;
+
+        yield return new WaitForSecondsRealtime(playerPhotoPoseDuration);
+
+        if (playerRenderer != null)
+            playerRenderer.enabled = rendererWasEnabled;
+        if (poseObject != null)
+        {
+            poseObject.SetActive(false);
+            Destroy(poseObject);
+        }
+        if (playerAnimator != null)
+            playerAnimator.enabled = animatorWasEnabled;
+        if (player != null)
+            player.isMovementLocked = movementWasLocked;
+
+        playerPhotoPoseRoutine = null;
+    }
+
+    public void HidePolaroidPopup()
+    {
+        if (polaroidPopup != null && polaroidPopup.activeSelf)
+        {
+            polaroidPopup.SetActive(false);
+        }
+        if (cameraFlash != null)
+        {
+            cameraFlash.color = new Color(1, 1, 1, 0);
+        }
+    }
+
+    private IEnumerator PhotoSequence(Action onComplete, AudioClip captureSfx, float feedbackDelay, bool playCaptureSfx)
     {
         isFlashing = true;
+
+        if (feedbackDelay > 0f)
+            yield return new WaitForSecondsRealtime(feedbackDelay);
+
+        if (playCaptureSfx)
+        {
+            Player player = FindFirstObjectByType<Player>();
+            AudioClip shutterSfx = captureSfx != null ? captureSfx : cameraShutterSfx;
+            if (shutterSfx != null)
+            {
+                Vector3 soundPosition = player != null ? player.transform.position : transform.position;
+                AudioSource.PlayClipAtPoint(shutterSfx, soundPosition, cameraShutterVolume);
+            }
+        }
 
         if (cameraFlash != null)
         {
@@ -2134,13 +2400,41 @@ public class QuestJournalManager : MonoBehaviour
             yield return null;
         }
 
-        yield return new WaitForSecondsRealtime(Mathf.Max(0.1f, polaroidDisplayDuration));
+        float displayTime = onComplete != null
+            ? Mathf.Clamp(polaroidDisplayDuration, 1.4f, 2.2f)
+            : Mathf.Max(0.1f, polaroidDisplayDuration);
+        yield return new WaitForSecondsRealtime(displayTime);
 
-        if (polaroidPopup != null) polaroidPopup.SetActive(false);
         if (cameraFlash != null) cameraFlash.color = new Color(1, 1, 1, 0);
         isFlashing = false;
 
-        onComplete?.Invoke();
+        if (onComplete != null)
+        {
+            // Biarkan polaroid tetap tampil hingga layar benar-benar gelap tertutup FadeOut
+            onComplete.Invoke();
+            StartCoroutine(HidePolaroidWhenFadedOrFallbackRoutine());
+        }
+        else
+        {
+            if (polaroidPopup != null) polaroidPopup.SetActive(false);
+        }
+    }
+
+    private IEnumerator HidePolaroidWhenFadedOrFallbackRoutine()
+    {
+        float waited = 0f;
+        while (waited < 1.5f)
+        {
+            if (polaroidPopup == null || !polaroidPopup.activeSelf) yield break;
+            if (ScreenFader.Instance != null && ScreenFader.Instance.CurrentAlpha >= 0.96f)
+            {
+                HidePolaroidPopup();
+                yield break;
+            }
+            waited += Time.unscaledDeltaTime;
+            yield return null;
+        }
+        HidePolaroidPopup();
     }
 
     private Sprite GetPhotoSpriteByID(int id)

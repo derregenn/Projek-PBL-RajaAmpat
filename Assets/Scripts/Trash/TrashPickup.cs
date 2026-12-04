@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using TMPro;
 using UnityEngine.Events;
@@ -50,6 +51,9 @@ public class TrashPickup : MonoBehaviour, IInteractable
     [Header("Popup UI")]
     [Tooltip("Referensi GameObject popup 'Trash Collected' pada Canvas.")]
     [SerializeField] private GameObject trashCollectedPopupUI;
+    [SerializeField, Min(0f)] private float popupFadeInDuration = 0.25f;
+    [SerializeField, Min(0f)] private float popupDisplayDuration = 1.5f;
+    [SerializeField, Min(0f)] private float popupFadeOutDuration = 1.5f;
 
     [Header("Prompt")]
     [SerializeField] private string customPrompt = "";
@@ -142,6 +146,7 @@ public class TrashPickup : MonoBehaviour, IInteractable
     {
         if (collected) return;
         collected = true;
+        bool popupWillShow = false;
 
         if (holdQTE != null)
         {
@@ -156,7 +161,15 @@ public class TrashPickup : MonoBehaviour, IInteractable
         {
             TrashCollectedHUD.Show();
             if (trashCollectedPopupUI != null)
+            {
+                CanvasGroup canvasGroup = trashCollectedPopupUI.GetComponent<CanvasGroup>();
+                if (canvasGroup == null)
+                    canvasGroup = trashCollectedPopupUI.AddComponent<CanvasGroup>();
+                canvasGroup.alpha = 0f;
                 trashCollectedPopupUI.SetActive(true);
+                StartCoroutine(FadeOutPopup());
+                popupWillShow = true;
+            }
         }
 
         // 2. Update Quest Objective
@@ -193,7 +206,54 @@ public class TrashPickup : MonoBehaviour, IInteractable
         // 8. Event Inspector
         onCollected?.Invoke();
 
-        // 9. Hapus sampah dari scene
+        // Jangan hancurkan objek sebelum coroutine selesai, karena coroutine
+        // pada komponen ini akan berhenti dan popup tidak sempat terlihat.
+        if (popupWillShow)
+        {
+            foreach (Collider2D itemCollider in GetComponents<Collider2D>())
+                itemCollider.enabled = false;
+            foreach (Renderer itemRenderer in GetComponentsInChildren<Renderer>())
+                itemRenderer.enabled = false;
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+    }
+
+    private IEnumerator FadeOutPopup()
+    {
+        CanvasGroup canvasGroup = trashCollectedPopupUI.GetComponent<CanvasGroup>();
+        if (canvasGroup == null)
+            canvasGroup = trashCollectedPopupUI.AddComponent<CanvasGroup>();
+
+        canvasGroup.alpha = 0f;
+        float elapsed = 0f;
+
+        while (elapsed < popupFadeInDuration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            canvasGroup.alpha = popupFadeInDuration > 0f
+                ? Mathf.Clamp01(elapsed / popupFadeInDuration)
+                : 1f;
+            yield return null;
+        }
+
+        canvasGroup.alpha = 1f;
+        yield return new WaitForSecondsRealtime(popupDisplayDuration);
+        elapsed = 0f;
+        while (elapsed < popupFadeOutDuration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            canvasGroup.alpha = popupFadeOutDuration > 0f
+                ? 1f - Mathf.Clamp01(elapsed / popupFadeOutDuration)
+                : 0f;
+            yield return null;
+        }
+
+        canvasGroup.alpha = 0f;
+        trashCollectedPopupUI.SetActive(false);
+        canvasGroup.alpha = 1f;
         Destroy(gameObject);
     }
 }

@@ -209,7 +209,8 @@ public class TriviaQuizUI : MonoBehaviour
         if (choicesPanel != null) choicesPanel.SetActive(false);
         if (questionText == null && choicesPanel != null)
         {
-            Transform questionTransform = choicesPanel.transform.Find("QuestionText");
+            Transform questionTransform = choicesPanel.transform.Find("QuestionBox/QuestionText")
+                ?? choicesPanel.transform.Find("QuestionText");
             if (questionTransform != null)
             {
                 questionText = questionTransform.GetComponent<TextMeshProUGUI>();
@@ -443,9 +444,11 @@ public class TriviaQuizUI : MonoBehaviour
         }
     }
 
+    [SerializeField] private bool allowCloseKeyToCancel = false;
+
     private void Update()
     {
-        if (isQuizActive && canPressEToClose && Input.GetKeyDown(closeKey) && !isShowingFeedback)
+        if (allowCloseKeyToCancel && isQuizActive && canPressEToClose && Input.GetKeyDown(closeKey) && !isShowingFeedback)
         {
             InteractionInputLock.ConsumeInteractKeyThisFrame();
             CloseQuiz();
@@ -460,9 +463,13 @@ public class TriviaQuizUI : MonoBehaviour
         onQuizCompleted = onComplete;
         isQuizActive = true;
         isShowingFeedback = false;
+        canPressEToClose = false;
 
         SetupOptionButtonHovers();
-        StartCoroutine(EnableCloseDelay());
+        if (allowCloseKeyToCancel)
+        {
+            StartCoroutine(EnableCloseDelay());
+        }
         ShowQuestion();
     }
 
@@ -489,7 +496,15 @@ public class TriviaQuizUI : MonoBehaviour
         // Mainkan SFX setiap kali pertanyaan ditampilkan.
         PlaySFX(startQuizSFX);
 
-        if (questionText != null) questionText.text = q.questionText;
+        if (questionText != null)
+        {
+            questionText.enableAutoSizing = true;
+            questionText.fontSizeMin = 18f;
+            questionText.fontSizeMax = 34f;
+            if (questionText.characterSpacing > 3f) questionText.characterSpacing = 2f;
+            questionText.overflowMode = TextOverflowModes.Overflow;
+            questionText.text = q.questionText;
+        }
 
         // Tampilkan panel soal dan opsi jawaban.
         if (choicesPanel != null) choicesPanel.SetActive(true);
@@ -506,6 +521,11 @@ public class TriviaQuizUI : MonoBehaviour
                 optionButtons[i].interactable = true;
                 if (optionTexts != null && i < optionTexts.Length && optionTexts[i] != null)
                 {
+                    optionTexts[i].enableAutoSizing = true;
+                    optionTexts[i].fontSizeMin = 12f;
+                    optionTexts[i].fontSizeMax = 20f;
+                    optionTexts[i].overflowMode = TextOverflowModes.Overflow;
+                    optionTexts[i].margin = new Vector4(14f, 10f, 14f, 10f);
                     optionTexts[i].text = q.options[i];
                 }
 

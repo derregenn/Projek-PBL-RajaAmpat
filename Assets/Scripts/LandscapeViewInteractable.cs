@@ -21,6 +21,8 @@ public class LandscapeViewInteractable : MonoBehaviour
     private bool isViewing = false;
     private bool isPlayerInArea = false;
     private bool isShowingPrompt = false;
+    private bool hasCompletedFirstView = false;
+    private Player cachedPlayer;
 
     private void SetPromptVisible(bool visible)
     {
@@ -57,14 +59,40 @@ public class LandscapeViewInteractable : MonoBehaviour
         }
     }
 
+    private void SetPlayerLocked(bool locked)
+    {
+        if (cachedPlayer == null) cachedPlayer = FindFirstObjectByType<Player>();
+        if (cachedPlayer == null) return;
+
+        cachedPlayer.isMovementLocked = locked;
+        if (locked)
+        {
+            Rigidbody2D rb = cachedPlayer.GetComponent<Rigidbody2D>();
+            if (rb != null && rb.bodyType != RigidbodyType2D.Kinematic)
+            {
+                rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+            }
+        }
+    }
+
     private IEnumerator RoutineViewing()
     {
         isViewing = true;
         SetPromptVisible(false);
+        SetPlayerLocked(true);
 
         // 1. Pan / Zoom ke Tebing Tambang
         if (camViewTambang != null) camViewTambang.Priority.Value = activePriority;
         OnViewStarted?.Invoke();
+
+        SeamlessLoopCrossfade[] loops = FindObjectsByType<SeamlessLoopCrossfade>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        for (int i = 0; i < loops.Length; i++)
+        {
+            if (loops[i] != null && !loops[i].playOnStart && loops[i].audioClip != null)
+            {
+                loops[i].StartLoop();
+            }
+        }
 
         // 2. Tunggu player melihat pemandangan
         yield return new WaitForSeconds(durasiLihat);
@@ -76,12 +104,27 @@ public class LandscapeViewInteractable : MonoBehaviour
         // 4. Tunggu transisi pergerakan kamera smooth kembali menyorot MC
         yield return new WaitForSeconds(1.5f);
 
-        // 5. Jalankan event penutup (Quest progress / dialog)
-        if (QuestController.Instance != null)
+        SetPlayerLocked(false);
+
+        // 5. Jalankan event penutup hanya pada view pertama (setelah selesai tetap bisa dilihat ulang)
+        bool shouldTriggerQuestEnd = !hasCompletedFirstView
+            && !(QuestJournalManager.HasCompletedQuestIDPersistent("06_Gag")
+                 || QuestJournalManager.IsIslandCompletedPersistent(IslandName.Gag));
+        if (QuestController.Instance != null && QuestController.Instance.IsQuestActive("06_Gag"))
         {
-            QuestController.Instance.ProgressObjective("Lihat “pemandangan”", 1);
+            shouldTriggerQuestEnd = true;
         }
-        OnViewEnded?.Invoke();
+
+        if (shouldTriggerQuestEnd)
+        {
+            hasCompletedFirstView = true;
+            if (QuestController.Instance != null)
+            {
+                QuestController.Instance.ProgressObjective("Lihat “pemandangan”", 1);
+                QuestController.Instance.MarkQuestCompleted("06_Gag");
+            }
+            OnViewEnded?.Invoke();
+        }
 
         isViewing = false;
         if (isPlayerInArea && !InteractionInputLock.IsAnyModalBlockingWorldInteract && !InteractionInputLock.IsSignboardOpen)
@@ -123,5 +166,10 @@ public class LandscapeViewInteractable : MonoBehaviour
     {
         isPlayerInArea = false;
         SetPromptVisible(false);
+        if (isViewing)
+        {
+            isViewing = false;
+            SetPlayerLocked(false);
+        }
     }
 }

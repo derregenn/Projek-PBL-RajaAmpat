@@ -160,6 +160,12 @@ public class QuestUI : MonoBehaviour
         if (hudQuestDescription != null) hudQuestDescription.text = "";
         if (objectiveListText != null) objectiveListText.text = "";
 
+        QuestSlider slider = panelHUD != null ? panelHUD.GetComponent<QuestSlider>() : GetComponentInChildren<QuestSlider>(true);
+        if (slider != null)
+        {
+            slider.HideQuestPopup();
+        }
+
         if (QuestJournalManager.Instance != null)
         {
             QuestJournalManager.Instance.currentOngoingQuest = "Tidak ada misi aktif.";
@@ -167,6 +173,7 @@ public class QuestUI : MonoBehaviour
             QuestJournalManager.Instance.AddCompletedQuest();
             QuestJournalManager.Instance.UnlockPianemoAward();
         }
+
     }
 
     private void SyncToJournal(string title)
