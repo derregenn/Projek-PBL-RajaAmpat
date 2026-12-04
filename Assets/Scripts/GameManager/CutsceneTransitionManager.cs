@@ -21,9 +21,23 @@ public class CutsceneTransitionManager : MonoBehaviour
     [Tooltip("Kecepatan munculnya huruf (semakin kecil nilainya, semakin cepat)")]
     public float typingSpeed = 0.03f;   // 🔴 Kecepatan ketikan per huruf
 
+    [Header("Typing Audio")]
+    public AudioSource typingAudioSource;
+    public AudioClip typingAudioClip;
+    [Range(0f, 1f)] public float typingAudioVolume = 0.85f;
+    [Min(0f)] public float typingAudioInterval = 0.06f;
+
     [Header("Fade Settings")]
     public Image fadeBlackScreen;
     public float fadeDuration = 1.0f;
+    [Tooltip("Durasi fade out dan fade in antar panel portrait cutscene (detik).")]
+    [Min(0.05f)] public float panelFadeDuration = 0.5f;
+
+    [Header("Auto-Advance Settings")]
+    [Tooltip("Jika aktif, setiap panel cutscene otomatis berlanjut / selesai setelah durasi tunggu habis (pemain tetap bisa Left Click untuk skip).")]
+    public bool autoAdvancePanels = true;
+    [Tooltip("Durasi tunggu (detik) setelah teks/panel tampil sebelum otomatis berpindah ke panel berikutnya.")]
+    [Min(0f)] public float autoAdvanceDuration = 4.0f;
 
     [Header("Dialogue Box Pop-Out Settings")]
     [Tooltip("Sembunyikan dialogueBox otomatis jika teks pada portrait kosong.")]
@@ -46,7 +60,9 @@ public class CutsceneTransitionManager : MonoBehaviour
     private bool hasCachedInitialScale = false;
     private int cutsceneStartFrame = -1;
     private Coroutine activeFadeCoroutine;
+    private Coroutine autoAdvanceCoroutine;
     private bool isEndingCutscene = false;
+    private float nextTypingAudioTime = 0f;
 
     public static bool IsCutsceneActive =>
         Instance != null && (Instance.isTransitioning || (Instance.cutsceneCanvas != null && Instance.cutsceneCanvas.activeInHierarchy));
@@ -140,11 +156,17 @@ public class CutsceneTransitionManager : MonoBehaviour
                 StopCoroutine(activeFadeCoroutine);
                 activeFadeCoroutine = null;
             }
+            if (autoAdvanceCoroutine != null)
+            {
+                StopCoroutine(autoAdvanceCoroutine);
+                autoAdvanceCoroutine = null;
+            }
             if (typingCoroutine != null)
             {
                 StopCoroutine(typingCoroutine);
                 typingCoroutine = null;
             }
+            if (typingAudioSource != null) typingAudioSource.Stop();
             isTransitioning = false;
             ShowNextPortrait();
         }
@@ -199,18 +221,27 @@ public class CutsceneTransitionManager : MonoBehaviour
     {
         isTransitioning = true;
 
+        if (autoAdvanceCoroutine != null)
+        {
+            StopCoroutine(autoAdvanceCoroutine);
+            autoAdvanceCoroutine = null;
+        }
+
         // Selesaikan/hentikan coroutine ketikan lama jika ada
         if (typingCoroutine != null) StopCoroutine(typingCoroutine);
+        if (typingAudioSource != null) typingAudioSource.Stop();
         bool shouldShowBox = ShouldShowDialogueBoxForPortrait(currentIndex, nextText);
         if (dialogueBox != null && (!shouldShowBox || popOutOnEveryDialoguePortrait))
         {
             dialogueBox.SetActive(false);
         }
 
+        float pFade = Mathf.Max(0.05f, panelFadeDuration);
+
         // Fade out gambar lama
         if (portraitDisplay.sprite != null && portraitDisplay.color.a > 0)
         {
-            yield return StartCoroutine(FadeAlpha(portraitDisplay, 1f, 0f, 0.3f));
+            yield return StartCoroutine(FadeAlpha(portraitDisplay, 1f, 0f, pFade));
         }
 
         // Reset teks dan pasang gambar baru
@@ -218,7 +249,7 @@ public class CutsceneTransitionManager : MonoBehaviour
         if (dialogueText != null) dialogueText.text = "";
 
         // Fade in gambar baru
-        yield return StartCoroutine(FadeAlpha(portraitDisplay, 0f, 1f, 0.3f));
+        yield return StartCoroutine(FadeAlpha(portraitDisplay, 0f, 1f, pFade));
 
         if (dialogueBox != null)
         {
@@ -250,6 +281,10 @@ public class CutsceneTransitionManager : MonoBehaviour
             currentFullText = nextText;
             typingCoroutine = StartCoroutine(TypewriterText(nextText));
         }
+        else
+        {
+            ScheduleAutoAdvanceIfEnabled();
+        }
     }
 
     private IEnumerator PopOutDialogueBoxRoutine()
@@ -276,23 +311,83 @@ public class CutsceneTransitionManager : MonoBehaviour
         dialogueBox.transform.localScale = dialogueBoxInitialScale;
     }
 
+    private void EnsureTypingAudioSource()
+    {
+        if (typingAudioClip == null)
+        {
+            typingAudioClip = Resources.Load<AudioClip>("Dialog_TypingSlow");
+        }
+
+        if (typingAudioSource == null || !typingAudioSource.gameObject.activeInHierarchy)
+        {
+            typingAudioSource = GetComponent<AudioSource>();
+            if (typingAudioSource == null)
+            {
+                typingAudioSource = gameObject.AddComponent<AudioSource>();
+                typingAudioSource.playOnAwake = false;
+                typingAudioSource.loop = false;
+                typingAudioSource.spatialBlend = 0f;
+            }
+        }
+
+        if (typingAudioClip != null && typingAudioClip.loadState == AudioDataLoadState.Unloaded)
+        {
+            typingAudioClip.LoadAudioData();
+        }
+    }
+
+    private void ScheduleAutoAdvanceIfEnabled()
+    {
+        if (!autoAdvancePanels || isEndingCutscene) return;
+        if (autoAdvanceCoroutine != null)
+        {
+            StopCoroutine(autoAdvanceCoroutine);
+            autoAdvanceCoroutine = null;
+        }
+        autoAdvanceCoroutine = StartCoroutine(AutoAdvanceRoutine());
+    }
+
+    private IEnumerator AutoAdvanceRoutine()
+    {
+        yield return new WaitForSecondsRealtime(Mathf.Max(0.1f, autoAdvanceDuration));
+        autoAdvanceCoroutine = null;
+        if (!isEndingCutscene && !isTransitioning && cutsceneCanvas != null && cutsceneCanvas.activeSelf)
+        {
+            ShowNextPortrait();
+        }
+    }
+
     // 🔴 Coroutine untuk Mengetik Teks Karakter per Karakter
     private IEnumerator TypewriterText(string textToType)
     {
+        EnsureTypingAudioSource();
         dialogueText.text = "";
 
         foreach (char letter in textToType.ToCharArray())
         {
             dialogueText.text += letter;
+            if (!char.IsWhiteSpace(letter) && typingAudioClip != null && typingAudioSource != null)
+            {
+                if (Time.unscaledTime >= nextTypingAudioTime)
+                {
+                    typingAudioSource.PlayOneShot(typingAudioClip, typingAudioVolume);
+                    nextTypingAudioTime = Time.unscaledTime + typingAudioInterval;
+                }
+            }
             yield return new WaitForSecondsRealtime(typingSpeed);
         }
 
+        if (typingAudioSource != null) typingAudioSource.Stop();
+        typingCoroutine = null;
+        ScheduleAutoAdvanceIfEnabled();
     }
 
     // 🔴 Fungsi Instan untuk Memunculkan Seluruh Teks saat Pemain Mengklik Cepat
     private void CompleteTyping()
     {
         if (typingCoroutine != null) StopCoroutine(typingCoroutine);
+        typingCoroutine = null;
+        if (typingAudioSource != null) typingAudioSource.Stop();
         if (dialogueText != null) dialogueText.text = currentFullText;
     }
 
@@ -301,7 +396,13 @@ public class CutsceneTransitionManager : MonoBehaviour
         isEndingCutscene = true;
         isTransitioning = true;
 
+        if (autoAdvanceCoroutine != null)
+        {
+            StopCoroutine(autoAdvanceCoroutine);
+            autoAdvanceCoroutine = null;
+        }
         if (typingCoroutine != null) StopCoroutine(typingCoroutine);
+        if (typingAudioSource != null) typingAudioSource.Stop();
 
         // Fade In Layar Hitam
         yield return StartCoroutine(FadeAlpha(fadeBlackScreen, 0f, 1f, fadeDuration));

@@ -13,8 +13,8 @@ public class ProceduralRoundedRect : MaskableGraphic
 
     [Header("Speech Bubble Arrow")]
     public bool showBottomArrow = false;
-    [Min(0f)] public float arrowWidth = 24f;
-    [Min(0f)] public float arrowHeight = 14f;
+    [Min(0f)] public float arrowWidth = 17f;
+    [Min(0f)] public float arrowHeight = 9.5f;
 
     public void SetOutline(bool visible, Color targetColor, float thickness = 14f)
     {

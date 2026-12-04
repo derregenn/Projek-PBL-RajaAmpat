@@ -157,6 +157,27 @@ public class AudioManager : MonoBehaviour
         }
     }
 
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+    }
+
+    public static void ToggleAudioStatic()
+    {
+        if (Instance != null)
+        {
+            Instance.ToggleAudio();
+            return;
+        }
+
+        IsAudioMuted = !IsAudioMuted;
+        AudioListener.volume = IsAudioMuted ? 0f : 1f;
+        OnMuteStateChanged?.Invoke(IsAudioMuted);
+    }
+
     public void ToggleAudio()
     {
         isMuted = !isMuted;

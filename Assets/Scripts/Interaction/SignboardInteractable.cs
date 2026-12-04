@@ -47,9 +47,15 @@ public class SignboardInteractable : MonoBehaviour, IInteractable
     [SerializeField] private AudioClip voiceOverClip;
     [SerializeField] private AudioSource voiceOverAudioSource;
     [SerializeField] private bool autoCloseAfterVoiceOver = true;
+    [Tooltip("Jika aktif dan ada Voice Over, pemain wajib mendengarkan VO hingga selesai sebelum papan tertutup (tidak dapat ditutup manual).")]
+    [SerializeField] private bool requireVoiceOverToFinish = true;
     [SerializeField, Min(0f)] private float extraDelayAfterVoiceOver = 0.25f;
 
     private bool isOpen = false;
+    private bool IsWaitingForVoiceOver =>
+        requireVoiceOverToFinish
+        && voiceOverClip != null
+        && (voAutoCloseCoroutine != null || (voiceOverAudioSource != null && voiceOverAudioSource.isPlaying));
     private static SignboardInteractable activeOpenSignboard;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -188,6 +194,11 @@ public class SignboardInteractable : MonoBehaviour, IInteractable
     public void Interact()
     {
         EnsurePanelInitialized();
+        if (isOpen && IsWaitingForVoiceOver)
+        {
+            InteractionInputLock.ConsumeInteractKeyThisFrame();
+            return;
+        }
         if (!isOpen)
         {
             if (InteractionInputLock.IsAnyModalBlockingWorldInteract || InteractionInputLock.WasInteractKeyConsumedThisFrame) return;
@@ -358,11 +369,16 @@ public class SignboardInteractable : MonoBehaviour, IInteractable
             }
         }
 
+        if (voiceOverClip.loadState == AudioDataLoadState.Unloaded)
+        {
+            voiceOverClip.LoadAudioData();
+        }
+
         voiceOverAudioSource.Stop();
         voiceOverAudioSource.clip = voiceOverClip;
         voiceOverAudioSource.Play();
 
-        if (autoCloseAfterVoiceOver)
+        if (autoCloseAfterVoiceOver || requireVoiceOverToFinish)
         {
             float delay = voiceOverClip.length + Mathf.Max(0f, extraDelayAfterVoiceOver);
             voAutoCloseCoroutine = StartCoroutine(AutoCloseAfterVoiceOverRoutine(delay));
@@ -429,6 +445,7 @@ public class SignboardInteractable : MonoBehaviour, IInteractable
 
     public string GetPromptText()
     {
+        if (isOpen && IsWaitingForVoiceOver) return "";
         if (!isOpen && (InteractionInputLock.IsAnyModalBlockingWorldInteract || !PassesQuestGate())) return "";
         return isOpen ? "Tutup Info" : "Baca Informasi";
     }
@@ -510,6 +527,7 @@ public class SignboardInteractable : MonoBehaviour, IInteractable
     {
         if (collision.CompareTag("Player") && isOpen)
         {
+            if (IsWaitingForVoiceOver) return;
             isOpen = false;
             if (activeOpenSignboard == this) activeOpenSignboard = null;
             UnlockPlayerMovement();

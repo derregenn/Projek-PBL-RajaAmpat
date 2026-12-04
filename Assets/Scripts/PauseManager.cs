@@ -192,6 +192,8 @@ public class PauseManager : MonoBehaviour
 
         if (Input.GetKeyDown(KeyCode.Escape))
         {
+            if (Dialogue.WasEscapeConsumedByDialogueCancelThisFrame || Dialogue.IsAnyCancelableDialogueActive)
+                return;
             if (isPaused) ResumeGame();
             else PauseGame();
         }
