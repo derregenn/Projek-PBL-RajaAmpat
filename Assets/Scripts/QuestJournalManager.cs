@@ -327,8 +327,8 @@ public class QuestJournalManager : MonoBehaviour
     public static bool IsJournalUnlockedPersistent()
     {
         if (PlayerPrefs.GetInt(SaveKeyJournalUnlocked, 0) == 1) return true;
-        if (HasCompletedQuestIDPersistent("01_Waisai") ||
-            HasCompletedQuestIDPersistent("02_Waisai") ||
+        if (HasCompletedQuestIDPersistent("02_Waisai") ||
+            HasCompletedQuestIDPersistent("Tour_Guide_Quest") ||
             HasCompletedQuestIDPersistent("03_Waisai"))
         {
             return true;
@@ -667,7 +667,9 @@ public class QuestJournalManager : MonoBehaviour
     {
         RecordCompletedQuest(questID, null);
 
-        if (string.Equals(questID, "01_Waisai", System.StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(questID, "02_Waisai", System.StringComparison.OrdinalIgnoreCase)
+            || string.Equals(questID, "Tour_Guide_Quest", System.StringComparison.OrdinalIgnoreCase)
+            || string.Equals(questID, "03_Waisai", System.StringComparison.OrdinalIgnoreCase))
         {
             UnlockJournal();
         }
