@@ -98,10 +98,14 @@ public class Dialogue : MonoBehaviour
         || (hasCachedInitialDialogueData && initialDialogueLines != null && initialDialogueLines.Length > 0);
     private bool IsOptionalRepeatableNPC()
     {
+        if (CheckIsCutscene()) return false;
         if (!allowManualInteract || autoTriggerOnPlayerEnter || IsMapNPC()) return false;
         if (!HasAnyDialogueLines) return false;
         if (questGiver != null && questGiver.QuestToGive != null) return false;
         if (GetComponent<QuestObjectiveTrigger>() != null) return false;
+        if (GetComponent<NPCTourGuide>() != null) return false;
+        if (GetComponent<FaderTrigger>() != null) return false;
+        if (GetComponent<PetugasMisool>() != null) return false;
         if (onDialogueEnd != null && onDialogueEnd.GetPersistentEventCount() > 0) return false;
         if (onDialogueCompleteCallback != null) return false;
         return true;
@@ -144,10 +148,15 @@ public class Dialogue : MonoBehaviour
     public static bool IsAnyCancelableDialogueActive =>
         IsAnyDialogueActive && activeDialogueInstance != null && activeDialogueInstance.CanCancelCurrentDialogue;
 
+    private bool IsOptionalClickDialogue =>
+        isInteracting
+        && !CheckIsCutscene()
+        && IsOptionalRepeatableNPC();
+
     private bool CanCancelCurrentDialogue =>
         isInteracting
         && !CheckIsCutscene()
-        && (isPostQuestLoop || IsOptionalRepeatableNPC() || (hasCompletedInitialDialogue && allowManualInteract && !autoTriggerOnPlayerEnter));
+        && (isPostQuestLoop || IsOptionalRepeatableNPC());
 
     private int dialogueStartFrame = -1;
     private TMP_Text currentActiveText;
@@ -1085,7 +1094,7 @@ public class Dialogue : MonoBehaviour
             }
         }
 
-        // 2. Set semua Button colors menjadi transparan
+        // 2. Set semua Button colors menjadi transparan & non-interaktif agar Next tidak bisa di-bypass lewat UI Button click
         Button[] allBtns = nextObj.GetComponentsInChildren<Button>(true);
         foreach (var btn in allBtns)
         {
@@ -1098,6 +1107,7 @@ public class Dialogue : MonoBehaviour
                 cb.selectedColor = Color.clear;
                 cb.disabledColor = Color.clear;
                 btn.colors = cb;
+                btn.interactable = false;
             }
         }
 
@@ -1117,9 +1127,9 @@ public class Dialogue : MonoBehaviour
         TMP_Text nextText = nextObj.GetComponentInChildren<TMP_Text>(true);
         if (nextText != null)
         {
-            nextText.text = CanCancelCurrentDialogue
-                ? "Next [E / Klik]  |  Batal [Esc / Klik Kanan]"
-                : "Next [E / Klik]";
+            nextText.text = IsOptionalClickDialogue
+                ? "Next [E / Click]"
+                : "Next [E]";
         }
     }
 
@@ -1494,7 +1504,7 @@ public class Dialogue : MonoBehaviour
             InteractionInputLock.ConsumeInteractKeyThisFrame();
             StartDialogue();
         }
-        // 2. Pembatalan dialog loop / opsional dan skip / lanjut dialog via E atau Left Click
+        // 2. Pembatalan dialog loop / opsional dan skip / lanjut dialog (klik kiri HANYA untuk NPC opsional)
         else if (isInteracting && !InteractionInputLock.IsCutscenePlaying && Time.frameCount > dialogueStartFrame)
         {
             if (IsGamePausedNow()) return;
@@ -1509,7 +1519,8 @@ public class Dialogue : MonoBehaviour
                 return;
             }
 
-            bool leftClickAdvance = Input.GetMouseButtonDown(0) && !IsPointerOverHudControlButton();
+            bool canClickAdvance = IsOptionalClickDialogue;
+            bool leftClickAdvance = canClickAdvance && Input.GetMouseButtonDown(0) && !IsPointerOverHudControlButton();
             if (isTyping && leftClickAdvance)
             {
                 CompleteCurrentLineTyping();
