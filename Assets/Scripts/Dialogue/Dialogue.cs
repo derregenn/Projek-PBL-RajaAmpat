@@ -1,4 +1,4 @@
-ÿþusing UnityEngine;
+using UnityEngine;
 using TMPro;
 using System.Collections;
 using System.Collections.Generic;
@@ -19,7 +19,7 @@ public class Dialogue : MonoBehaviour
     [SerializeField] private GameObject PlayerNextPrompt;
 
     [Header("Secondary NPC (3rd Speaker / NPC-to-NPC)")]
-    [Tooltip("Centang jika Speaker 'Player' (index 1pada DialogueLineSpeakers diarahkan ke DialogueBox NPC lain (tanpa Player).")]
+    [Tooltip("Centang jika Speaker 'Player' (index 1) pada DialogueLineSpeakers diarahkan ke DialogueBox NPC lain (tanpa Player).")]
     [SerializeField] private bool speaker2IsOtherNpc = false;
     [Tooltip("Opsional: Box untuk speaker ke-3 (OtherNPC = index 2) jika percakapan melibatkan 2 NPC dan Player sekaligus.")]
     [SerializeField] private GameObject SecondaryNPCDialogueBox;
@@ -60,7 +60,7 @@ public class Dialogue : MonoBehaviour
     [SerializeField] private float npcLensSize = 2.0f;
     [Tooltip("Durasi transisi blend zoom kamera (dalam detik).")]
     [SerializeField] private float zoomTransitionDuration = 1.0f;
-    [Tooltip("Samakan ketinggian vertikal (Ykamera dialog dengan kamera gameplay aktif.")]
+    [Tooltip("Samakan ketinggian vertikal (Y) kamera dialog dengan kamera gameplay aktif.")]
     [SerializeField] private bool matchGameplayCameraHeight = true;
     [Tooltip("Cegah DialogueBox NPC maupun Player terpotong di luar batas atas/bawah kamera.")]
     [SerializeField] private bool preventDialogueBoxCameraOverlap = true;
@@ -98,12 +98,12 @@ public class Dialogue : MonoBehaviour
         || (hasCachedInitialDialogueData && initialDialogueLines != null && initialDialogueLines.Length > 0);
     private bool IsOptionalRepeatableNPC()
     {
-        if (!allowManualInteract || autoTriggerOnPlayerEnter || IsMapNPC()return false;
+        if (!allowManualInteract || autoTriggerOnPlayerEnter || IsMapNPC()) return false;
         if (!HasAnyDialogueLines) return false;
-        if (questGiver != null && questGiver.QuestToGive != nullreturn false;
-        if (GetComponent<QuestObjectiveTrigger>() != nullreturn false;
-        if (onDialogueEnd != null && onDialogueEnd.GetPersistentEventCount(> 0) return false;
-        if (onDialogueCompleteCallback != nullreturn false;
+        if (questGiver != null && questGiver.QuestToGive != null) return false;
+        if (GetComponent<QuestObjectiveTrigger>() != null) return false;
+        if (onDialogueEnd != null && onDialogueEnd.GetPersistentEventCount() > 0) return false;
+        if (onDialogueCompleteCallback != null) return false;
         return true;
     }
     private bool ShouldHideInteractPrompt =>
@@ -227,9 +227,9 @@ public class Dialogue : MonoBehaviour
 
     public void HideAllDialogueBoxesImmediate()
     {
-        if (DialogueBox != nullDialogueBox.SetActive(false);
-        if (PlayerDialogueBox != nullPlayerDialogueBox.SetActive(false);
-        if (SecondaryNPCDialogueBox != nullSecondaryNPCDialogueBox.SetActive(false);
+        if (DialogueBox != null) DialogueBox.SetActive(false);
+        if (PlayerDialogueBox != null) PlayerDialogueBox.SetActive(false);
+        if (SecondaryNPCDialogueBox != null) SecondaryNPCDialogueBox.SetActive(false);
         if (NextPrompt != null) NextPrompt.SetActive(false);
         if (PlayerNextPrompt != null) PlayerNextPrompt.SetActive(false);
         if (SecondaryNPCNextPrompt != null) SecondaryNPCNextPrompt.SetActive(false);
@@ -238,7 +238,7 @@ public class Dialogue : MonoBehaviour
 
     public static void ApplyInteractPromptOutline(GameObject promptObj)
     {
-        if (promptObj == null || !Application.isPlayingreturn;
+        if (promptObj == null || !Application.isPlaying) return;
 
         TMP_Text[] tmpTexts = promptObj.GetComponentsInChildren<TMP_Text>(true);
         foreach (TMP_Text tmp in tmpTexts)
@@ -266,7 +266,7 @@ public class Dialogue : MonoBehaviour
         UnityEngine.UI.Text[] legacyTexts = promptObj.GetComponentsInChildren<UnityEngine.UI.Text>(true);
         foreach (UnityEngine.UI.Text legacyText in legacyTexts)
         {
-            if (legacyText == nullcontinue;
+            if (legacyText == null) continue;
             UnityEngine.UI.Outline outline = legacyText.GetComponent<UnityEngine.UI.Outline>();
             if (outline == null) outline = legacyText.gameObject.AddComponent<UnityEngine.UI.Outline>();
             outline.effectColor = Color.black;
@@ -276,7 +276,7 @@ public class Dialogue : MonoBehaviour
 
     private GameObject GetCharacterOwnerObject()
     {
-        if (cachedOwnCanvas == nullcachedOwnCanvas = GetComponent<Canvas>();
+        if (cachedOwnCanvas == null) cachedOwnCanvas = GetComponent<Canvas>();
         if (cachedOwnCanvas != null && transform.parent != null)
         {
             return transform.parent.gameObject;
@@ -294,7 +294,7 @@ public class Dialogue : MonoBehaviour
         if (npcRenderer == null || playerTransform == null) return;
 
         float playerOffsetX = playerTransform.position.x - npcRenderer.transform.position.x;
-        if (Mathf.Approximately(playerOffsetX, 0f)return;
+        if (Mathf.Approximately(playerOffsetX, 0f)) return;
 
         npcRenderer.flipX = playerOffsetX < 0f;
     }
@@ -392,10 +392,10 @@ public class Dialogue : MonoBehaviour
 
             if (DialogueBox != null)
             {
-                if (canvasTransform == nullcanvasTransform = DialogueBox.transform.parent;
+                if (canvasTransform == null) canvasTransform = DialogueBox.transform.parent;
 
                 // Jika InteractPrompt berada di dalam DialogueBox, pindahkan keluar menjadi sibling
-                if (canReparentPrompt && InteractPrompt.transform.IsChildOf(DialogueBox.transform&& InteractPrompt.transform != DialogueBox.transform)
+                if (canReparentPrompt && InteractPrompt.transform.IsChildOf(DialogueBox.transform) && InteractPrompt.transform != DialogueBox.transform)
                 {
                     InteractPrompt.transform.SetParent(canvasTransform, false);
                 }
@@ -473,7 +473,7 @@ public class Dialogue : MonoBehaviour
             if (col != null && !col.isTrigger)
             {
                 float top = col.bounds.max.y - characterObj.transform.position.y;
-                if (top > headTopWorld && top < 2.5fheadTopWorld = top;
+                if (top > headTopWorld && top < 2.5f) headTopWorld = top;
             }
         }
         sharedCollidersBuffer.Clear();
@@ -481,11 +481,11 @@ public class Dialogue : MonoBehaviour
         if (headTopWorld < 0.2f)
         {
             SpriteRenderer sr = characterObj.GetComponent<SpriteRenderer>();
-            if (sr == nullsr = characterObj.GetComponentInChildren<SpriteRenderer>();
+            if (sr == null) sr = characterObj.GetComponentInChildren<SpriteRenderer>();
             if (sr != null && sr.bounds.size.y > 0.1f)
             {
                 float srTop = sr.bounds.max.y - characterObj.transform.position.y;
-                if (srTop > 0.2f && srTop < 2.5fheadTopWorld = srTop;
+                if (srTop > 0.2f && srTop < 2.5f) headTopWorld = srTop;
             }
         }
 
@@ -503,29 +503,29 @@ public class Dialogue : MonoBehaviour
         if (ownerObj == null || dialogueCanvas == null) return;
 
         RectTransform cRt = dialogueCanvas.GetComponent<RectTransform>();
-        if (cRt == nullreturn;
+        if (cRt == null) return;
 
         Vector2 targetSizeDelta = new Vector2(300f, 102.69f);
         Vector2 targetAnchor = new Vector2(0.5f, 0f);
         if ((cRt.sizeDelta - targetSizeDelta).sqrMagnitude > 0.0001f) cRt.sizeDelta = targetSizeDelta;
-        if ((cRt.pivot - targetAnchor).sqrMagnitude > 0.0001fcRt.pivot = targetAnchor;
-        if ((cRt.anchorMin - targetAnchor).sqrMagnitude > 0.0001fcRt.anchorMin = targetAnchor;
-        if ((cRt.anchorMax - targetAnchor).sqrMagnitude > 0.0001fcRt.anchorMax = targetAnchor;
+        if ((cRt.pivot - targetAnchor).sqrMagnitude > 0.0001f) cRt.pivot = targetAnchor;
+        if ((cRt.anchorMin - targetAnchor).sqrMagnitude > 0.0001f) cRt.anchorMin = targetAnchor;
+        if ((cRt.anchorMax - targetAnchor).sqrMagnitude > 0.0001f) cRt.anchorMax = targetAnchor;
 
         Transform parentTr = dialogueCanvas.transform.parent;
-        GameObject characterOwner = (ownerObj == dialogueCanvas.gameObject && parentTr != null? parentTr.gameObject : ownerObj;
+        GameObject characterOwner = (ownerObj == dialogueCanvas.gameObject && parentTr != null) ? parentTr.gameObject : ownerObj;
 
         Vector3 parentLossyScale = parentTr != null ? parentTr.lossyScale : Vector3.one;
         float pScaleX = Mathf.Abs(parentLossyScale.x);
         float pScaleY = Mathf.Abs(parentLossyScale.y);
         if (pScaleX <= 0.0001f) pScaleX = 1f;
-        if (pScaleY <= 0.0001fpScaleY = 1f;
+        if (pScaleY <= 0.0001f) pScaleY = 1f;
 
         float targetBottomWorldY = CalculateCharacterHeadOffsetY(characterOwner, pScaleY, orthoSize);
         float signX = Mathf.Sign(parentLossyScale.x);
-        if (signX == 0fsignX = 1f;
+        if (signX == 0f) signX = 1f;
 
-        Vector3 targetScale = new Vector3((targetWorldScale / pScaleX* signX, targetWorldScale / pScaleY, 1f);
+        Vector3 targetScale = new Vector3((targetWorldScale / pScaleX) * signX, targetWorldScale / pScaleY, 1f);
         if ((cRt.localScale - targetScale).sqrMagnitude > 1e-9f)
         {
             cRt.localScale = targetScale;
@@ -572,7 +572,7 @@ public class Dialogue : MonoBehaviour
     private bool IsUsingExternalSpeaker2()
     {
         if (speaker2IsOtherNpc && PlayerDialogueBox != null) return true;
-        if (PlayerDialogueBox != null && PlayerDialogueBox.scene.IsValid(&& cachedPlayerObj != null)
+        if (PlayerDialogueBox != null && PlayerDialogueBox.scene.IsValid() && cachedPlayerObj != null)
         {
             return PlayerDialogueBox.transform.root != cachedPlayerObj.transform.root;
         }
@@ -581,7 +581,7 @@ public class Dialogue : MonoBehaviour
 
     private static void ScaleExternalBoxCanvas(GameObject boxObj, float targetWorldScale, float activeOrtho)
     {
-        if (boxObj == nullreturn;
+        if (boxObj == null) return;
         Canvas extCanvas = boxObj.GetComponentInParent<Canvas>(true);
         if (extCanvas != null && extCanvas.renderMode == RenderMode.WorldSpace)
         {
@@ -619,7 +619,7 @@ public class Dialogue : MonoBehaviour
                 if (cachedPlayerDialogueCanvas == null)
                 {
                     Transform pCanvasTr = cachedPlayerObj.transform.Find("DialogueCanvas");
-                    if (pCanvasTr != nullcachedPlayerDialogueCanvas = pCanvasTr.GetComponent<Canvas>();
+                    if (pCanvasTr != null) cachedPlayerDialogueCanvas = pCanvasTr.GetComponent<Canvas>();
                 }
                 if (cachedPlayerDialogueCanvas != null)
                 {
@@ -641,7 +641,7 @@ public class Dialogue : MonoBehaviour
     private void EnsureWaisaiDialogueStandard()
     {
         float targetWorldScale = GetCameraCompensatedWorldScale(dialogueCamera, npcLensSize, isInteracting);
-        float activeOrtho = (targetWorldScale / 0.00818f* 2.0f;
+        float activeOrtho = (targetWorldScale / 0.00818f) * 2.0f;
 
         // 1. Standar Canvas (Normalisasi World Scale & Offset agar identik di SEMUA NPC di SEMUA SCENE)
         Canvas dialogueCanvas = FindDialogueCanvas();
@@ -654,8 +654,8 @@ public class Dialogue : MonoBehaviour
         if (DialogueBox != null && NextPrompt == null)
         {
             Transform btnNext = DialogueBox.transform.Find("NextButton");
-            if (btnNext == nullbtnNext = DialogueBox.transform.Find("Btn_Next");
-            if (btnNext == nullbtnNext = DialogueBox.transform.Find("NextPrompt");
+            if (btnNext == null) btnNext = DialogueBox.transform.Find("Btn_Next");
+            if (btnNext == null) btnNext = DialogueBox.transform.Find("NextPrompt");
             if (btnNext != null)
             {
                 NextPrompt = btnNext.gameObject;
@@ -715,21 +715,21 @@ public class Dialogue : MonoBehaviour
                 }
             }
         }
-        return tTr != null ? tTr.GetComponent<TMP_Text>(: null;
+        return tTr != null ? tTr.GetComponent<TMP_Text>() : null;
     }
 
     private static GameObject FindBoxNextPrompt(Transform boxTr)
     {
-        if (boxTr == nullreturn null;
+        if (boxTr == null) return null;
         Transform nextTr = boxTr.Find("NextButton");
-        if (nextTr == nullnextTr = boxTr.Find("Btn_Next");
-        if (nextTr == nullnextTr = boxTr.Find("NextPrompt");
+        if (nextTr == null) nextTr = boxTr.Find("Btn_Next");
+        if (nextTr == null) nextTr = boxTr.Find("NextPrompt");
         return nextTr != null ? nextTr.gameObject : null;
     }
 
     private void EnsureExternalSpeakerBox(GameObject boxObj, ref TMP_Text textField, ref GameObject nextPromptField, float targetWorldScale, float activeOrtho)
     {
-        if (boxObj == nullreturn;
+        if (boxObj == null) return;
 
         Canvas extCanvas = boxObj.GetComponentInParent<Canvas>(true);
         if (extCanvas != null && extCanvas.renderMode == RenderMode.WorldSpace)
@@ -744,7 +744,7 @@ public class Dialogue : MonoBehaviour
         if (textField == null || textField.transform.root != boxObj.transform.root)
         {
             TMP_Text foundText = FindBoxDialogueText(boxObj.transform);
-            if (foundText != nulltextField = foundText;
+            if (foundText != null) textField = foundText;
         }
 
         if (nextPromptField == null || nextPromptField.transform.root != boxObj.transform.root)
@@ -772,23 +772,23 @@ public class Dialogue : MonoBehaviour
             return;
         }
 
-        if (GetComponent<Player>(!= null || GetComponent<PlayerSwim>(!= null || GetComponent<PlayerDiving>(!= null)
+        if (GetComponent<Player>() != null || GetComponent<PlayerSwim>() != null || GetComponent<PlayerDiving>() != null)
         {
             canInteract = false;
-            if (InteractPrompt != null && InteractPrompt.activeSelfInteractPrompt.SetActive(false);
+            if (InteractPrompt != null && InteractPrompt.activeSelf) InteractPrompt.SetActive(false);
             return;
         }
 
         // Cegah interaksi manual jika tidak ada baris dialog sama sekali
-        if ((DialogueLines == null || DialogueLines.Length == 0&& (!isPostQuestLoop || postQuestLoopLines == null || postQuestLoopLines.Length == 0))
+        if ((DialogueLines == null || DialogueLines.Length == 0) && (!isPostQuestLoop || postQuestLoopLines == null || postQuestLoopLines.Length == 0))
         {
             canInteract = false;
-            if (InteractPrompt != null && InteractPrompt.activeSelfInteractPrompt.SetActive(false);
+            if (InteractPrompt != null && InteractPrompt.activeSelf) InteractPrompt.SetActive(false);
             return;
         }
 
         float targetWorldScale = GetCameraCompensatedWorldScale(dialogueCamera, npcLensSize, isInteracting);
-        float activeOrtho = (targetWorldScale / 0.00818f* 2.0f;
+        float activeOrtho = (targetWorldScale / 0.00818f) * 2.0f;
 
         if (IsUsingExternalSpeaker2())
         {
@@ -803,7 +803,7 @@ public class Dialogue : MonoBehaviour
                 Canvas[] pCanvases = cachedPlayerObj.GetComponentsInChildren<Canvas>(true);
                 foreach (var c in pCanvases)
                 {
-                    if (c.gameObject.name.IndexOf("DialogueCanvas", StringComparison.OrdinalIgnoreCase>= 0)
+                    if (c.gameObject.name.IndexOf("DialogueCanvas", StringComparison.OrdinalIgnoreCase) >= 0)
                     {
                         pCanvasTr = c.transform;
                         break;
@@ -820,7 +820,7 @@ public class Dialogue : MonoBehaviour
                     pCanvas.overrideSorting = true;
                     pCanvas.sortingLayerName = "Foreground";
                     pCanvas.sortingOrder = 100;
-                    if (pCanvas.worldCamera == nullpCanvas.worldCamera = Camera.main;
+                    if (pCanvas.worldCamera == null) pCanvas.worldCamera = Camera.main;
                 }
 
                 // Cari DialogueBox pada Player
@@ -829,7 +829,7 @@ public class Dialogue : MonoBehaviour
                 {
                     foreach (Transform child in pCanvasTr)
                     {
-                        if (child.name.IndexOf("DialogueBox", StringComparison.OrdinalIgnoreCase>= 0)
+                        if (child.name.IndexOf("DialogueBox", StringComparison.OrdinalIgnoreCase) >= 0)
                         {
                             pBoxTr = child;
                             break;
@@ -848,7 +848,7 @@ public class Dialogue : MonoBehaviour
                     if (PlayerDialogueText == null || PlayerDialogueText.transform.root != cachedPlayerObj.transform.root)
                     {
                         TMP_Text foundText = FindBoxDialogueText(pBoxTr);
-                        if (foundText != nullPlayerDialogueText = foundText;
+                        if (foundText != null) PlayerDialogueText = foundText;
                     }
 
                     if (PlayerNextPrompt == null || PlayerNextPrompt.transform.root != cachedPlayerObj.transform.root)
@@ -871,7 +871,7 @@ public class Dialogue : MonoBehaviour
 
     public static void ConfigureDialogueBoxLayout(GameObject boxObj, TMP_Text textObj, GameObject nextObj)
     {
-        if (boxObj == nullreturn;
+        if (boxObj == null) return;
 
         // 1. DialogueBox RectTransform: Pivot (0.5, 0)
         RectTransform boxRt = boxObj.GetComponent<RectTransform>();
@@ -894,7 +894,7 @@ public class Dialogue : MonoBehaviour
 
         // 2. ContentSizeFitter: Vertical = PreferredSize (melebar ke atas secara dinamis)
         ContentSizeFitter csf = boxObj.GetComponent<ContentSizeFitter>();
-        if (csf == nullcsf = boxObj.AddComponent<ContentSizeFitter>();
+        if (csf == null) csf = boxObj.AddComponent<ContentSizeFitter>();
         csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
         csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
@@ -938,7 +938,7 @@ public class Dialogue : MonoBehaviour
             }
 
             LayoutElement le = nextObj.GetComponent<LayoutElement>();
-            if (le == nullle = nextObj.AddComponent<LayoutElement>();
+            if (le == null) le = nextObj.AddComponent<LayoutElement>();
             le.minHeight = 24f;
             le.preferredHeight = 28f;
             le.flexibleHeight = 0f;
@@ -965,7 +965,7 @@ public class Dialogue : MonoBehaviour
         };
 
         Color[] pixels = new Color[w * h];
-        float halfW = (w - 1* 0.5f;
+        float halfW = (w - 1) * 0.5f;
 
         // Gambar segitiga mengarah ke bawah (y = 0 di bawah, y = h-1 di atas menempel ke box)
         for (int y = 0; y < h; y++)
@@ -1037,7 +1037,7 @@ public class Dialogue : MonoBehaviour
 
     public static void ConfigureNextPromptVisual(GameObject nextObj)
     {
-        if (nextObj == nullreturn;
+        if (nextObj == null) return;
 
         // 1. Matikan seluruh Image background agar tidak ada kotak warna hijau atau apapun di Next button
         Image[] allImgs = nextObj.GetComponentsInChildren<Image>(true);
@@ -1081,7 +1081,7 @@ public class Dialogue : MonoBehaviour
         float targetWorldScale = GetCameraCompensatedWorldScale(dialogueCamera, npcLensSize, isInteracting);
         float activeOrtho = (targetWorldScale / 0.00818f) * 2.0f;
 
-        Canvas pCanvas = pCanvasTr != null ? pCanvasTr.GetComponent<Canvas>(: null;
+        Canvas pCanvas = pCanvasTr != null ? pCanvasTr.GetComponent<Canvas>() : null;
         if (pCanvas != null)
         {
             ApplyStandardCanvasTransform(playerObj, pCanvas, targetWorldScale, activeOrtho);
@@ -1137,7 +1137,7 @@ public class Dialogue : MonoBehaviour
         if (cachedPlayerObj == null)
         {
             cachedPlayerObj = GameObject.FindGameObjectWithTag("Player");
-            if (cachedPlayerObj == nullcachedPlayerObj = GameObject.Find("Player");
+            if (cachedPlayerObj == null) cachedPlayerObj = GameObject.Find("Player");
         }
 
         if (cachedPlayerObj != null)
@@ -1206,7 +1206,7 @@ public class Dialogue : MonoBehaviour
 
     private void CachePlayerComponents(GameObject pObj)
     {
-        if (pObj == nullreturn;
+        if (pObj == null) return;
         if (cachedPlayerObj != pObj || cachedPlayerComp == null)
         {
             cachedPlayerObj = pObj;
@@ -1249,7 +1249,7 @@ public class Dialogue : MonoBehaviour
 
             if (cachedPlayerAnim != null && isLocked && !isPlayerSpriteOverriddenByLine)
             {
-                if (!cachedPlayerAnim.enabledcachedPlayerAnim.enabled = true;
+                if (!cachedPlayerAnim.enabled) cachedPlayerAnim.enabled = true;
                 AnimatorStateInfo st = cachedPlayerAnim.GetCurrentAnimatorStateInfo(0);
                 if (cachedPlayerComp != null && cachedPlayerComp.isSwimming)
                 {
@@ -1267,9 +1267,9 @@ public class Dialogue : MonoBehaviour
     {
 #if UNITY_EDITOR
         if (UnityEditor.PrefabUtility.IsPartOfPrefabAsset(gameObject)) return;
-        UnityEditor.EditorApplication.delayCall += (=>
+        UnityEditor.EditorApplication.delayCall += () =>
         {
-            if (this == null || UnityEditor.PrefabUtility.IsPartOfPrefabAsset(gameObject)return;
+            if (this == null || UnityEditor.PrefabUtility.IsPartOfPrefabAsset(gameObject)) return;
             EnsureInteractPromptHierarchy();
             EnsureDialogueCanvasSorting();
             EnsureWaisaiDialogueStandard();
@@ -1280,7 +1280,7 @@ public class Dialogue : MonoBehaviour
     private void Awake()
     {
         string activeSceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
-        isBoatCutsceneScene = activeSceneName.IndexOf("boat", StringComparison.OrdinalIgnoreCase>= 0
+        isBoatCutsceneScene = activeSceneName.IndexOf("boat", StringComparison.OrdinalIgnoreCase) >= 0
             || FindFirstObjectByType<BoatTransitionController>() != null;
         hasCachedCutsceneFlag = false;
 
@@ -1372,7 +1372,7 @@ public class Dialogue : MonoBehaviour
 
     private void Start()
     {
-        if (npcSpriteRenderer == nullnpcSpriteRenderer = GetCharacterOwnerObject().GetComponent<SpriteRenderer>();
+        if (npcSpriteRenderer == null) npcSpriteRenderer = GetCharacterOwnerObject().GetComponent<SpriteRenderer>();
         if (npcSpriteRenderer != null)
         {
             if (!hasCachedInitialNpcScale)
@@ -1411,13 +1411,13 @@ public class Dialogue : MonoBehaviour
             RefreshPostQuestLoopState();
 
             if (!isPlayerInCollider && InteractPrompt != null) InteractPrompt.SetActive(false);
-            if (DialogueBox != nullDialogueBox.SetActive(false);
-            if (SecondaryNPCDialogueBox != nullSecondaryNPCDialogueBox.SetActive(false);
+            if (DialogueBox != null) DialogueBox.SetActive(false);
+            if (SecondaryNPCDialogueBox != null) SecondaryNPCDialogueBox.SetActive(false);
             if (NextPrompt != null) NextPrompt.SetActive(false);
             if (SecondaryNPCNextPrompt != null) SecondaryNPCNextPrompt.SetActive(false);
             if (!IsAnyDialogueActive)
             {
-                if (PlayerDialogueBox != nullPlayerDialogueBox.SetActive(false);
+                if (PlayerDialogueBox != null) PlayerDialogueBox.SetActive(false);
                 if (PlayerNextPrompt != null) PlayerNextPrompt.SetActive(false);
             }
         }
@@ -1469,9 +1469,9 @@ public class Dialogue : MonoBehaviour
     public void StartDialogue()
     {
         if (isInteracting) return;
-        if (cachedPlayerObj != null && (gameObject == cachedPlayerObj || transform.IsChildOf(cachedPlayerObj.transform))return;
-        if (GetComponent<Player>(!= null || GetComponent<PlayerSwim>(!= null || GetComponent<PlayerDiving>(!= null) return;
-        if ((DialogueLines == null || DialogueLines.Length == 0) && (!isPostQuestLoop || postQuestLoopLines == null || postQuestLoopLines.Length == 0)return;
+        if (cachedPlayerObj != null && (gameObject == cachedPlayerObj || transform.IsChildOf(cachedPlayerObj.transform))) return;
+        if (GetComponent<Player>() != null || GetComponent<PlayerSwim>() != null || GetComponent<PlayerDiving>() != null) return;
+        if ((DialogueLines == null || DialogueLines.Length == 0) && (!isPostQuestLoop || postQuestLoopLines == null || postQuestLoopLines.Length == 0)) return;
         if (!PassesQuestPrerequisite()) return;
         if (InteractionInputLock.IsAnyOverlayBlockingDialogue) return;
         if (activeDialogueInstance != null && activeDialogueInstance != this
@@ -1481,7 +1481,7 @@ public class Dialogue : MonoBehaviour
         }
 
         EnsureWaisaiDialogueStandard();
-        if (npcSpriteRenderer == nullnpcSpriteRenderer = GetCharacterOwnerObject().GetComponent<SpriteRenderer>();
+        if (npcSpriteRenderer == null) npcSpriteRenderer = GetCharacterOwnerObject().GetComponent<SpriteRenderer>();
         if (npcSpriteRenderer != null)
         {
             if (!hasCachedInitialNpcScale)
@@ -1527,9 +1527,9 @@ public class Dialogue : MonoBehaviour
 
         if (PlayerDialogueBox != null) PlayerDialogueBox.SetActive(false);
         if (SecondaryNPCDialogueBox != null) SecondaryNPCDialogueBox.SetActive(false);
-        if (NextPrompt != nullNextPrompt.SetActive(false);
-        if (PlayerNextPrompt != nullPlayerNextPrompt.SetActive(false);
-        if (SecondaryNPCNextPrompt != nullSecondaryNPCNextPrompt.SetActive(false);
+        if (NextPrompt != null) NextPrompt.SetActive(false);
+        if (PlayerNextPrompt != null) PlayerNextPrompt.SetActive(false);
+        if (SecondaryNPCNextPrompt != null) SecondaryNPCNextPrompt.SetActive(false);
 
         StartTyping();
     }
@@ -1641,9 +1641,9 @@ public class Dialogue : MonoBehaviour
         }
 
         // Nonaktifkan semua box terlebih dahulu lalu nyalakan box aktif (aman walau ada box yang direuse)
-        if (DialogueBox != nullDialogueBox.SetActive(false);
-        if (PlayerDialogueBox != nullPlayerDialogueBox.SetActive(false);
-        if (SecondaryNPCDialogueBox != nullSecondaryNPCDialogueBox.SetActive(false);
+        if (DialogueBox != null) DialogueBox.SetActive(false);
+        if (PlayerDialogueBox != null) PlayerDialogueBox.SetActive(false);
+        if (SecondaryNPCDialogueBox != null) SecondaryNPCDialogueBox.SetActive(false);
 
         if (activeText == null && DialogueText != null)
         {
@@ -1666,7 +1666,7 @@ public class Dialogue : MonoBehaviour
         {
             isTyping = false;
             isInteracting = false;
-            if (activeDialogueInstance == thisactiveDialogueInstance = null;
+            if (activeDialogueInstance == this) activeDialogueInstance = null;
             RestorePlayerDefaultSprite();
             SetPlayerMovementLock(false);
             ResetNPCSprite();
@@ -1712,7 +1712,7 @@ public class Dialogue : MonoBehaviour
         if (activeBox != null && activeBox.activeSelf)
         {
             RectTransform bRt = activeBox.GetComponent<RectTransform>();
-            if (bRt != nullUnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(bRt);
+            if (bRt != null) UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(bRt);
         }
 
         int totalCharacters = DialogueLines[lineIndex].Length;
@@ -1757,7 +1757,7 @@ public class Dialogue : MonoBehaviour
         }
 
         isTyping = false;
-        if (typingAudioSource != nulltypingAudioSource.Stop();
+        if (typingAudioSource != null) typingAudioSource.Stop();
 
         if (isNpcPrimary)
         {
@@ -1785,9 +1785,9 @@ public class Dialogue : MonoBehaviour
         if (lineIndex < DialogueLines.Length - 1)
         {
             lineIndex++;
-            if (NextPrompt != nullNextPrompt.SetActive(false);
-            if (PlayerNextPrompt != nullPlayerNextPrompt.SetActive(false);
-            if (SecondaryNPCNextPrompt != nullSecondaryNPCNextPrompt.SetActive(false);
+            if (NextPrompt != null) NextPrompt.SetActive(false);
+            if (PlayerNextPrompt != null) PlayerNextPrompt.SetActive(false);
+            if (SecondaryNPCNextPrompt != null) SecondaryNPCNextPrompt.SetActive(false);
             StartTyping();
         }
         else
@@ -1804,11 +1804,11 @@ public class Dialogue : MonoBehaviour
             StopCoroutine(typingCoroutine);
             typingCoroutine = null;
         }
-        if (typingAudioSource != nulltypingAudioSource.Stop();
+        if (typingAudioSource != null) typingAudioSource.Stop();
 
         isTyping = false;
         isInteracting = false;
-        if (!isPostQuestLoop && !IsMapNPC(&& !IsOptionalRepeatableNPC())
+        if (!isPostQuestLoop && !IsMapNPC() && !IsOptionalRepeatableNPC())
         {
             hasCompletedInitialDialogue = true;
         }
@@ -1844,9 +1844,9 @@ public class Dialogue : MonoBehaviour
             npcSpriteRenderer.flipX = initialNpcFlipX;
         }
 
-        if (DialogueBox != nullDialogueBox.SetActive(false);
-        if (PlayerDialogueBox != nullPlayerDialogueBox.SetActive(false);
-        if (SecondaryNPCDialogueBox != nullSecondaryNPCDialogueBox.SetActive(false);
+        if (DialogueBox != null) DialogueBox.SetActive(false);
+        if (PlayerDialogueBox != null) PlayerDialogueBox.SetActive(false);
+        if (SecondaryNPCDialogueBox != null) SecondaryNPCDialogueBox.SetActive(false);
         if (NextPrompt != null) NextPrompt.SetActive(false);
         if (PlayerNextPrompt != null) PlayerNextPrompt.SetActive(false);
         if (SecondaryNPCNextPrompt != null) SecondaryNPCNextPrompt.SetActive(false);
@@ -1921,13 +1921,13 @@ public class Dialogue : MonoBehaviour
 
     private bool IsMapNPC()
     {
-        return GetComponent<NPCMapTrigger>(!= null ||
-               gameObject.name.IndexOf("Map", StringComparison.OrdinalIgnoreCase>= 0;
+        return GetComponent<NPCMapTrigger>() != null ||
+               gameObject.name.IndexOf("Map", StringComparison.OrdinalIgnoreCase) >= 0;
     }
 
     public void RefreshPostQuestLoopState()
     {
-        if (IsMapNPC()return;
+        if (IsMapNPC()) return;
 
         bool islandCompleted = QuestJournalManager.IsCurrentSceneIslandCompletedPersistent();
         bool shouldLoop = islandCompleted;
@@ -1983,7 +1983,7 @@ public class Dialogue : MonoBehaviour
         else if (isPostQuestLoop && hasCachedInitialDialogueData && initialDialogueLines != null && initialDialogueLines.Length > 0)
         {
             DialogueLines = (string[])initialDialogueLines.Clone();
-            DialogueLineSpeakers = initialDialogueLineSpeakers != null ? (DialogueSpeaker[])initialDialogueLineSpeakers.Clone(: null;
+            DialogueLineSpeakers = initialDialogueLineSpeakers != null ? (DialogueSpeaker[])initialDialogueLineSpeakers.Clone() : null;
             DialogueLineSprites = initialDialogueLineSprites != null ? (Sprite[])initialDialogueLineSprites.Clone() : null;
             isPostQuestLoop = false;
             lineIndex = 0;
@@ -2035,7 +2035,7 @@ public class Dialogue : MonoBehaviour
         if (s == null) return;
         GameObject pObj = cachedPlayerObj != null ? cachedPlayerObj : GameObject.FindGameObjectWithTag("Player");
         if (pObj == null) pObj = GameObject.Find("Player");
-        if (pObj == nullreturn;
+        if (pObj == null) return;
         CachePlayerComponents(pObj);
 
         if (cachedPlayerSr != null)
@@ -2055,7 +2055,7 @@ public class Dialogue : MonoBehaviour
 
     private void RestorePlayerDefaultSprite()
     {
-        if (!isPlayerSpriteOverriddenByLinereturn;
+        if (!isPlayerSpriteOverriddenByLine) return;
         isPlayerSpriteOverriddenByLine = false;
         if (cachedPlayerSr != null && playerDefaultIdleSprite != null)
         {
@@ -2077,7 +2077,7 @@ public class Dialogue : MonoBehaviour
 
     private void ApplyNPCSpriteWithScale(Sprite targetSprite)
     {
-        if (npcSpriteRenderer == null || targetSprite == null || IsPlayerSpriteRenderer()return;
+        if (npcSpriteRenderer == null || targetSprite == null || IsPlayerSpriteRenderer()) return;
 
         if (!hasCachedInitialNpcScale)
         {
@@ -2093,9 +2093,9 @@ public class Dialogue : MonoBehaviour
         npcSpriteRenderer.sprite = targetSprite;
 
         // Penyesuaian proporsi skala otomatis ketika Tetua Adat Gag beralih dari Tiduran (skala 0.27) ke Duduk/Idle (skala 0.476458)
-        if (idleSprite != null && idleSprite.name.IndexOf("Tiduran_Gag", StringComparison.OrdinalIgnoreCase>= 0)
+        if (idleSprite != null && idleSprite.name.IndexOf("Tiduran_Gag", StringComparison.OrdinalIgnoreCase) >= 0)
         {
-            bool targetIsTiduran = targetSprite.name.IndexOf("Tiduran_Gag", StringComparison.OrdinalIgnoreCase>= 0;
+            bool targetIsTiduran = targetSprite.name.IndexOf("Tiduran_Gag", StringComparison.OrdinalIgnoreCase) >= 0;
             if (!targetIsTiduran && Mathf.Abs(initialNpcLocalScale.y) < 0.35f)
             {
                 const float ratio = 1.76466f; // 0.476458f / 0.27f
@@ -2141,7 +2141,7 @@ public class Dialogue : MonoBehaviour
 
     private void ResetNPCSprite()
     {
-        if (IsPlayerSpriteRenderer()return;
+        if (IsPlayerSpriteRenderer()) return;
 
         if (npcSpriteRenderer != null && idleSprite != null)
         {
@@ -2155,8 +2155,8 @@ public class Dialogue : MonoBehaviour
 
     private void FacePlayerDuringDialogue()
     {
-        if (npcSpriteRenderer == null || IsPlayerSpriteRenderer(|| CheckIsCutscene() || speaker2IsOtherNpcreturn;
-        if (idleSprite != null && idleSprite.name.IndexOf("Tiduran_Gag", StringComparison.OrdinalIgnoreCase>= 0return;
+        if (npcSpriteRenderer == null || IsPlayerSpriteRenderer() || CheckIsCutscene() || speaker2IsOtherNpc) return;
+        if (idleSprite != null && idleSprite.name.IndexOf("Tiduran_Gag", StringComparison.OrdinalIgnoreCase) >= 0) return;
         if (gameObject.name.IndexOf("Perahu", StringComparison.OrdinalIgnoreCase) >= 0
             || (npcSpriteRenderer.sprite != null && npcSpriteRenderer.sprite.name.IndexOf("Perahu", StringComparison.OrdinalIgnoreCase) >= 0))
         {
@@ -2165,7 +2165,7 @@ public class Dialogue : MonoBehaviour
 
         GameObject pObj = cachedPlayerObj != null ? cachedPlayerObj : GameObject.FindGameObjectWithTag("Player");
         if (pObj == null) pObj = GameObject.Find("Player");
-        if (pObj == nullreturn;
+        if (pObj == null) return;
 
         if (!hasCachedInitialNpcFlipX)
         {
@@ -2199,7 +2199,7 @@ public class Dialogue : MonoBehaviour
     private void OnTriggerEnter2D(Collider2D collision)
     {
         if (CheckIsCutscene()) return;
-        if (!PassesQuestPrerequisite()return;
+        if (!PassesQuestPrerequisite()) return;
         if (collision.CompareTag("Player"))
         {
             if (ShouldHideInteractPrompt)
@@ -2293,7 +2293,7 @@ public class Dialogue : MonoBehaviour
                 if (dist > interactDistance)
                 {
                     canInteract = false;
-                    if (InteractPrompt != nullInteractPrompt.SetActive(false);
+                    if (InteractPrompt != null) InteractPrompt.SetActive(false);
                 }
             }
             else
@@ -2306,18 +2306,18 @@ public class Dialogue : MonoBehaviour
 
     public void ShowTriviaQuestion(string questionText)
     {
-        if (string.IsNullOrEmpty(questionText)return;
+        if (string.IsNullOrEmpty(questionText)) return;
 
         EnsureWaisaiDialogueStandard();
 
-        if (InteractPrompt != nullInteractPrompt.SetActive(false);
+        if (InteractPrompt != null) InteractPrompt.SetActive(false);
         if (DialogueBox != null) DialogueBox.SetActive(true);
-        if (PlayerDialogueBox != nullPlayerDialogueBox.SetActive(false);
+        if (PlayerDialogueBox != null) PlayerDialogueBox.SetActive(false);
         if (NextPrompt != null) NextPrompt.SetActive(false);
         if (PlayerNextPrompt != null) PlayerNextPrompt.SetActive(false);
 
-        if (typingCoroutine != nullStopCoroutine(typingCoroutine);
-        if (typingAudioSource != nulltypingAudioSource.Stop();
+        if (typingCoroutine != null) StopCoroutine(typingCoroutine);
+        if (typingAudioSource != null) typingAudioSource.Stop();
 
         if (DialogueText != null)
         {
@@ -2369,7 +2369,7 @@ public class Dialogue : MonoBehaviour
         }
 
         EnsureWaisaiDialogueStandard();
-        if (npcSpriteRenderer == nullnpcSpriteRenderer = GetCharacterOwnerObject().GetComponent<SpriteRenderer>();
+        if (npcSpriteRenderer == null) npcSpriteRenderer = GetCharacterOwnerObject().GetComponent<SpriteRenderer>();
         if (npcSpriteRenderer != null)
         {
             if (!hasCachedInitialNpcScale)
@@ -2398,7 +2398,7 @@ public class Dialogue : MonoBehaviour
             {
                 DialogueLines = (string[])initialDialogueLines.Clone();
                 DialogueLineSpeakers = initialDialogueLineSpeakers != null ? (DialogueSpeaker[])initialDialogueLineSpeakers.Clone() : null;
-                DialogueLineSprites = initialDialogueLineSprites != null ? (Sprite[])initialDialogueLineSprites.Clone(: null;
+                DialogueLineSprites = initialDialogueLineSprites != null ? (Sprite[])initialDialogueLineSprites.Clone() : null;
             }
             isPostQuestLoop = false;
             hasCompletedInitialDialogue = false;
@@ -2429,9 +2429,9 @@ public class Dialogue : MonoBehaviour
 
         if (PlayerDialogueBox != null) PlayerDialogueBox.SetActive(false);
         if (SecondaryNPCDialogueBox != null) SecondaryNPCDialogueBox.SetActive(false);
-        if (NextPrompt != nullNextPrompt.SetActive(false);
-        if (PlayerNextPrompt != nullPlayerNextPrompt.SetActive(false);
-        if (SecondaryNPCNextPrompt != nullSecondaryNPCNextPrompt.SetActive(false);
+        if (NextPrompt != null) NextPrompt.SetActive(false);
+        if (PlayerNextPrompt != null) PlayerNextPrompt.SetActive(false);
+        if (SecondaryNPCNextPrompt != null) SecondaryNPCNextPrompt.SetActive(false);
 
         StartTyping();
     }
@@ -2452,7 +2452,7 @@ public class Dialogue : MonoBehaviour
                 CinemachineCamera[] cams = FindObjectsByType<CinemachineCamera>(FindObjectsInactive.Include, FindObjectsSortMode.None);
                 foreach (var c in cams)
                 {
-                    if (c != null && c.name.IndexOf("Dialogue", StringComparison.OrdinalIgnoreCase>= 0)
+                    if (c != null && c.name.IndexOf("Dialogue", StringComparison.OrdinalIgnoreCase) >= 0)
                     {
                         dialogueCamera = c;
                         break;
@@ -2481,7 +2481,7 @@ public class Dialogue : MonoBehaviour
                 dialogueCamera.Lens = boatLens;
 
                 var follow = dialogueCamera.GetComponent<Unity.Cinemachine.CinemachineFollow>();
-                if (follow != null && Mathf.Abs(follow.FollowOffset.y< 0.01f)
+                if (follow != null && Mathf.Abs(follow.FollowOffset.y) < 0.01f)
                 {
                     follow.FollowOffset = new Vector3(0f, 1.15f, -10f);
                 }
@@ -2587,8 +2587,8 @@ public class Dialogue : MonoBehaviour
             }
             if (gameplayCam == null
                 && cam.name.IndexOf("Dialogue", StringComparison.OrdinalIgnoreCase) < 0
-                && cam.name.IndexOf("View", StringComparison.OrdinalIgnoreCase< 0
-                && cam.name.IndexOf("Tambang", StringComparison.OrdinalIgnoreCase< 0
+                && cam.name.IndexOf("View", StringComparison.OrdinalIgnoreCase) < 0
+                && cam.name.IndexOf("Tambang", StringComparison.OrdinalIgnoreCase) < 0
                 && cam.name.IndexOf("Cutscene", StringComparison.OrdinalIgnoreCase) < 0)
             {
                 gameplayCam = cam;
@@ -2617,10 +2617,10 @@ public class Dialogue : MonoBehaviour
 
         float expectedTopWorldY = boxBottomWorldY + estimatedBoxHeightPx * worldScale;
         float topMargin = Mathf.Clamp(0.22f * (activeOrtho / 2.5f), 0.16f, 0.45f);
-        float minCamYForTop = (expectedTopWorldY + topMargin- activeOrtho;
+        float minCamYForTop = (expectedTopWorldY + topMargin) - activeOrtho;
 
         // Pastikan kaki NPC tetap masuk di batas bawah layar
-        float maxCamYForBottom = (charTr.position.y - 0.15f+ activeOrtho;
+        float maxCamYForBottom = (charTr.position.y - 0.15f) + activeOrtho;
         if (targetWorldY < minCamYForTop && minCamYForTop <= maxCamYForBottom)
         {
             targetWorldY = minCamYForTop;
@@ -2643,13 +2643,13 @@ public class Dialogue : MonoBehaviour
         highestBoxTop = Mathf.Max(highestBoxTop, GetActiveBoxTopWorldY(DialogueBox));
         highestBoxTop = Mathf.Max(highestBoxTop, GetActiveBoxTopWorldY(PlayerDialogueBox));
         highestBoxTop = Mathf.Max(highestBoxTop, GetActiveBoxTopWorldY(SecondaryNPCDialogueBox));
-        if (highestBoxTop <= float.MinValue * 0.5freturn;
+        if (highestBoxTop <= float.MinValue * 0.5f) return;
 
         Transform charTr = GetCharacterTransform();
         float currentCamY = charTr.position.y + dialogueFollow.FollowOffset.y;
         float topMargin = Mathf.Clamp(0.18f * (activeOrtho / 2.5f), 0.12f, 0.35f);
         float neededCamY = (highestBoxTop + topMargin) - activeOrtho;
-        float maxCamYForBottom = (charTr.position.y - 0.15f+ activeOrtho;
+        float maxCamYForBottom = (charTr.position.y - 0.15f) + activeOrtho;
         if (neededCamY > currentCamY && neededCamY <= maxCamYForBottom)
         {
             Vector3 off = dialogueFollow.FollowOffset;
@@ -2660,9 +2660,9 @@ public class Dialogue : MonoBehaviour
 
     private static float GetActiveBoxTopWorldY(GameObject boxObj)
     {
-        if (boxObj == null || !boxObj.activeInHierarchyreturn float.MinValue;
+        if (boxObj == null || !boxObj.activeInHierarchy) return float.MinValue;
         RectTransform rt = boxObj.GetComponent<RectTransform>();
-        if (rt == nullreturn float.MinValue;
+        if (rt == null) return float.MinValue;
         rt.GetWorldCorners(sharedWorldCorners);
         return Mathf.Max(sharedWorldCorners[1].y, sharedWorldCorners[2].y);
     }
@@ -2701,7 +2701,7 @@ public class Dialogue : MonoBehaviour
         if (dialogueCamera != null && dialogueCamera.Priority.Value == 0)
         {
             GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
-            if (playerObj == nullplayerObj = GameObject.Find("Player");
+            if (playerObj == null) playerObj = GameObject.Find("Player");
             if (playerObj != null)
             {
                 dialogueCamera.Target.TrackingTarget = playerObj.transform;
@@ -2718,4 +2718,4 @@ public class Dialogue : MonoBehaviour
         }
     }
     #endregion
-}
+}
