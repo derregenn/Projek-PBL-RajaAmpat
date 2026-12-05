@@ -484,11 +484,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6914378231916765962, guid: b3ea2426c713ed4478fc14a2ee4897b0, type: 3}
       propertyPath: m_Size.x
-      value: 3.945324
+      value: 3.9519994
       objectReference: {fileID: 0}
     - target: {fileID: 6914378231916765962, guid: b3ea2426c713ed4478fc14a2ee4897b0, type: 3}
       propertyPath: m_Offset.x
-      value: 1.3788178
+      value: 1.5951794
       objectReference: {fileID: 0}
     - target: {fileID: 6914378231916765962, guid: b3ea2426c713ed4478fc14a2ee4897b0, type: 3}
       propertyPath: m_SpriteTilingProperty.oldSize.x
@@ -3155,7 +3155,7 @@ Transform:
   m_GameObject: {fileID: 1064924506}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 47.305, y: -2.96516, z: 0}
+  m_LocalPosition: {x: 45.34, y: -2.96516, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3250,7 +3250,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1885344720455606775, guid: b6a6418b27da4e145a27e303f81a7864, type: 3}
       propertyPath: m_Size.x
-      value: 4.152014
+      value: 5.596404
       objectReference: {fileID: 0}
     - target: {fileID: 1885344720455606775, guid: b6a6418b27da4e145a27e303f81a7864, type: 3}
       propertyPath: m_Size.y
@@ -3258,7 +3258,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1885344720455606775, guid: b6a6418b27da4e145a27e303f81a7864, type: 3}
       propertyPath: m_Offset.x
-      value: 0.31137002
+      value: 0.022508144
       objectReference: {fileID: 0}
     - target: {fileID: 1885344720455606775, guid: b6a6418b27da4e145a27e303f81a7864, type: 3}
       propertyPath: m_Offset.y
@@ -4092,11 +4092,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6914378231916765962, guid: b3ea2426c713ed4478fc14a2ee4897b0, type: 3}
       propertyPath: m_Size.x
-      value: 2.2474954
+      value: 1.8412457
       objectReference: {fileID: 0}
     - target: {fileID: 6914378231916765962, guid: b3ea2426c713ed4478fc14a2ee4897b0, type: 3}
       propertyPath: m_Offset.x
-      value: -0.31296766
+      value: -0.5364194
       objectReference: {fileID: 0}
     - target: {fileID: 6914378231916765962, guid: b3ea2426c713ed4478fc14a2ee4897b0, type: 3}
       propertyPath: m_SpriteTilingProperty.oldSize.x
@@ -7371,25 +7371,25 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 21438560835643747, guid: f5f8e1fe87624fb47966c026ed769178, type: 3}
-      propertyPath: questTabPanel
-      value: 
-      objectReference: {fileID: 1536956618}
-    - target: {fileID: 21438560835643747, guid: f5f8e1fe87624fb47966c026ed769178, type: 3}
       propertyPath: cameraFlash
       value: 
       objectReference: {fileID: 236647925}
+    - target: {fileID: 21438560835643747, guid: f5f8e1fe87624fb47966c026ed769178, type: 3}
+      propertyPath: polaroidPopup
+      value: 
+      objectReference: {fileID: 7347093790615255095, guid: 1ca2dd372d264984daf31fcd27f59948, type: 3}
+    - target: {fileID: 21438560835643747, guid: f5f8e1fe87624fb47966c026ed769178, type: 3}
+      propertyPath: questTabPanel
+      value: 
+      objectReference: {fileID: 1536956618}
     - target: {fileID: 21438560835643747, guid: f5f8e1fe87624fb47966c026ed769178, type: 3}
       propertyPath: allPhotoSpritesDatabase.Array.size
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 21438560835643747, guid: f5f8e1fe87624fb47966c026ed769178, type: 3}
-      propertyPath: allPhotoSpritesDatabase.Array.data[0]
+      propertyPath: 'allPhotoSpritesDatabase.Array.data[0]'
       value: 
       objectReference: {fileID: -4848200892391739000, guid: 4b485f3a44567d342ad286c4ad9db181, type: 3}
-    - target: {fileID: 21438560835643747, guid: f5f8e1fe87624fb47966c026ed769178, type: 3}
-      propertyPath: polaroidPopup
-      value: 
-      objectReference: {fileID: 7347093790615255095, guid: 1ca2dd372d264984daf31fcd27f59948, type: 3}
     - target: {fileID: 5051786363657526056, guid: f5f8e1fe87624fb47966c026ed769178, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -8563,6 +8563,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 72ee7890d044fa041bcbf8d9a982ed46, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PauseMenuBinder
+  speakerOnSprite: {fileID: 0}
+  speakerMuteSprite: {fileID: 0}
 --- !u!1 &2106128639
 GameObject:
   m_ObjectHideFlags: 0
@@ -16963,6 +16965,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PianemoLandSceneManager
   quest1Giver: {fileID: 1064924506}
+  tourGuide2Stage: 2
+  tourGuide2: {fileID: 5913900872321672125}
   npcLocked: {fileID: 1469905364496902518}
   npcUnlocked: {fileID: 7769831490980826907}
   tanggaTrigger: {fileID: 3859240703902430884}
@@ -19680,6 +19684,7 @@ MonoBehaviour:
   voiceOverClip: {fileID: 8300000, guid: 0238287d02fe81242aa42326d609abb5, type: 3}
   voiceOverAudioSource: {fileID: 8101472669859810491}
   autoCloseAfterVoiceOver: 1
+  requireVoiceOverToFinish: 1
   extraDelayAfterVoiceOver: 0.25
 --- !u!1 &9029229033479009146
 GameObject:

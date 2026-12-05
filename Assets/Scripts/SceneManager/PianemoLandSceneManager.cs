@@ -9,6 +9,13 @@ public class PianemoLandSceneManager : MonoBehaviour
     [Tooltip("Pemberi quest 1 di awal pulau Pianemo")]
     [SerializeField] private GameObject quest1Giver;
 
+    [Header("Referensi Tour Guide 2")]
+    [Tooltip("Stage saat Tour Guide 2 aktif")]
+    [SerializeField] private int tourGuide2Stage = 2;
+
+    [Tooltip("Tour Guide 2")]
+    [SerializeField] private GameObject tourGuide2;
+
     [Header("Referensi NPC Locked & Unlocked")]
     [Tooltip("NPC saat quest masih terkunci")]
     [SerializeField] private GameObject npcLocked;
@@ -52,6 +59,7 @@ public class PianemoLandSceneManager : MonoBehaviour
     private void AutoFindReferencesIfNull()
     {
         if (quest1Giver == null) quest1Giver = GameObject.Find("Quest1_Giver");
+        if (tourGuide2 == null) tourGuide2 = GameObject.Find("TourGuide2");
         if (npcLocked == null) npcLocked = GameObject.Find("NPC_Locked");
         if (npcUnlocked == null) npcUnlocked = GameObject.Find("NPC_Unlocked");
         if (tanggaTrigger == null) tanggaTrigger = GameObject.Find("TanggaFade");
@@ -97,6 +105,12 @@ public class PianemoLandSceneManager : MonoBehaviour
         if (quest1Giver != null)
         {
             quest1Giver.SetActive(stage == 1);
+        }
+
+        // Tour Guide 2 hanya aktif pada stage yang ditentukan.
+        if (tourGuide2 != null)
+        {
+            tourGuide2.SetActive(stage == tourGuide2Stage);
         }
 
         // Stage 2: Tangga kayu menuju atas
