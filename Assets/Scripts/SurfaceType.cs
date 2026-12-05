@@ -6,7 +6,8 @@ public enum SurfaceKind
     Wood,
     Sand,
     Stone,
-    Dirt
+    Dirt,
+    Puddle
 }
 
 public class SurfaceType : MonoBehaviour

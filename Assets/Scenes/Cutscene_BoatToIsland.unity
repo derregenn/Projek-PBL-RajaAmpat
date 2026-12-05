@@ -643,6 +643,7 @@ MonoBehaviour:
   targetCamera: {fileID: 1575786837}
   loopAtCameraBoundary: 1
   isSeamlessLoop: 0
+  mirrorSeamlessClone: 1
   seamOverlap: 0.02
   extraPadding: 0.5
   randomYRange: 0.3
@@ -752,7 +753,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 182984016}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 17, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -840,6 +841,7 @@ MonoBehaviour:
   targetCamera: {fileID: 1575786837}
   loopAtCameraBoundary: 1
   isSeamlessLoop: 0
+  mirrorSeamlessClone: 1
   seamOverlap: 0.02
   extraPadding: 0.5
   randomYRange: 0.3
@@ -1850,7 +1852,7 @@ PrefabInstance:
       objectReference: {fileID: 2058772416}
     - target: {fileID: 2858562430215136268, guid: 5be7df9ae1ba0744b8af4505490f19e4, type: 3}
       propertyPath: orthographic size
-      value: 4
+      value: 4.4
       objectReference: {fileID: 0}
     - target: {fileID: 2858562430215136268, guid: 5be7df9ae1ba0744b8af4505490f19e4, type: 3}
       propertyPath: m_BackGroundColor.b
@@ -2279,7 +2281,7 @@ RectTransform:
   m_GameObject: {fileID: 864402646}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.0071, y: 1.0071, z: 1.0071}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 293378718}
@@ -2561,7 +2563,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 991987988}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 17, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2625,6 +2627,14 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2058772416}
     - target: {fileID: 127073382651893474, guid: 083fb6e7ad59e8f4683078930b67dd15, type: 3}
+      propertyPath: talkingSprite1
+      value: 
+      objectReference: {fileID: 347250365169215157, guid: 67e39db1b8c0d864fbe3ad79f5bc5f7e, type: 3}
+    - target: {fileID: 127073382651893474, guid: 083fb6e7ad59e8f4683078930b67dd15, type: 3}
+      propertyPath: talkingSprite2
+      value: 
+      objectReference: {fileID: 5007425876917199656, guid: 0923b46070936b84fa54a74ec7391f03, type: 3}
+    - target: {fileID: 127073382651893474, guid: 083fb6e7ad59e8f4683078930b67dd15, type: 3}
       propertyPath: DialogueLines.Array.size
       value: 0
       objectReference: {fileID: 0}
@@ -2674,15 +2684,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2714829142977015304, guid: 083fb6e7ad59e8f4683078930b67dd15, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.048768956
+      value: 0.059606507
       objectReference: {fileID: 0}
     - target: {fileID: 2714829142977015304, guid: 083fb6e7ad59e8f4683078930b67dd15, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.048768956
+      value: 0.059606507
       objectReference: {fileID: 0}
     - target: {fileID: 2714829142977015304, guid: 083fb6e7ad59e8f4683078930b67dd15, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 4.5020466
+      value: 4.6345353
       objectReference: {fileID: 0}
     - target: {fileID: 3127640589397781713, guid: 083fb6e7ad59e8f4683078930b67dd15, type: 3}
       propertyPath: m_AnchorMax.y
@@ -2817,21 +2827,13 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5073732478923337293, guid: 083fb6e7ad59e8f4683078930b67dd15, type: 3}
-      propertyPath: m_Sprite
-      value: 
-      objectReference: {fileID: 4658603622932732354, guid: 7de11915613d7de4192960ed66d8c8ec, type: 3}
-    - target: {fileID: 5073732478923337293, guid: 083fb6e7ad59e8f4683078930b67dd15, type: 3}
       propertyPath: m_FlipX
       value: 1
       objectReference: {fileID: 0}
-    - target: {fileID: 127073382651893474, guid: 083fb6e7ad59e8f4683078930b67dd15, type: 3}
-      propertyPath: talkingSprite1
+    - target: {fileID: 5073732478923337293, guid: 083fb6e7ad59e8f4683078930b67dd15, type: 3}
+      propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 347250365169215157, guid: 67e39db1b8c0d864fbe3ad79f5bc5f7e, type: 3}
-    - target: {fileID: 127073382651893474, guid: 083fb6e7ad59e8f4683078930b67dd15, type: 3}
-      propertyPath: talkingSprite2
-      value: 
-      objectReference: {fileID: 5007425876917199656, guid: 0923b46070936b84fa54a74ec7391f03, type: 3}
+      objectReference: {fileID: 4658603622932732354, guid: 7de11915613d7de4192960ed66d8c8ec, type: 3}
     - target: {fileID: 6012831804265023552, guid: 083fb6e7ad59e8f4683078930b67dd15, type: 3}
       propertyPath: m_Camera
       value: 
@@ -2911,6 +2913,9 @@ MonoBehaviour:
   cornerSegments: 8
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
+  showBottomArrow: 1
+  arrowWidth: 24
+  arrowHeight: 14
 --- !u!1 &1008870067 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8257977044528296014, guid: 083fb6e7ad59e8f4683078930b67dd15, type: 3}
@@ -3174,7 +3179,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 11.79, y: 3.86}
+    oldSize: {x: 14.14, y: 4.6}
     newSize: {x: 11.79, y: 3.88}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -3203,7 +3208,7 @@ MonoBehaviour:
   splashSprites:
   - {fileID: -5206024195391679721, guid: f759a83e75580b54db84e49ec4a8de5b, type: 3}
   - {fileID: 8334400948195480125, guid: 5579f95374f134748b7130e2303f0ab3, type: 3}
-  splashSwapInterval: 0.24
+  splashSwapInterval: 0.8
 --- !u!1 &1056791526
 GameObject:
   m_ObjectHideFlags: 0
@@ -3229,7 +3234,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1056791526}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 17, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -3641,7 +3646,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1185722714}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 17, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -3808,7 +3813,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1286824540}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 17, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -3868,7 +3873,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1294297093}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 17, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -4019,7 +4024,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1364128970}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 17, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -4295,6 +4300,7 @@ MonoBehaviour:
   - Bukan dong! Tangga kayu itu dibuat sebagai pembatas konservasi
   - Tepat sekali! Tangga ini pembatas antara kaki kita dan kelestarian fosil karang
   closeKey: 101
+  allowCloseKeyToCancel: 0
 --- !u!82 &1399827313
 AudioSource:
   m_ObjectHideFlags: 0
@@ -4455,7 +4461,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 1085596215
-  m_SortingLayer: 4
+  m_SortingLayer: 1
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 7298224814175353844, guid: d10ca227bc49c144381d81e0cdb6a8dd, type: 3}
@@ -4691,7 +4697,7 @@ Transform:
   m_GameObject: {fileID: 1502983322}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 2.12, y: -4.45, z: 0}
+  m_LocalPosition: {x: 2.12, y: -4.64, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4743,7 +4749,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 1085596215
-  m_SortingLayer: 4
+  m_SortingLayer: 1
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 7298224814175353844, guid: d10ca227bc49c144381d81e0cdb6a8dd, type: 3}
@@ -5436,23 +5442,30 @@ MonoBehaviour:
     islandBackgroundPrefab: {fileID: 1056791526}
     npcDialogueLines:
     - Sebentar lagi kita akan sampai di destinasi ikonik Piaynemo, kawan.
-    - "Dalam bahasa lokal Waigeo Barat, nama 'Piaynemo' berarti 'sambungan' atau 'ujung tombak'."
+    - Dalam bahasa lokal Waigeo Barat, nama 'Piaynemo' berarti 'sambungan' atau 'ujung
+      tombak'.
     - Gugusan bukit unik ini asalnya dari fosil terumbu karang laut purba.
-    - Fosil itu terangkat ke permukaan akibat pergeseran kerak bumi jutaan tahun lalu.
-    - Karena batu karst purba itu tajam tapi rapuh, kita harus jalan di atas tangga kayu.
+    - Fosil itu terangkat ke permukaan akibat pergeseran kerak bumi jutaan tahun
+      lalu.
+    - Karena batu karst purba itu tajam tapi rapuh, kita harus jalan di atas tangga
+      kayu.
     - Tapi hati-hati, uap garam laut sering bikin anak tangga kayunya mudah lapuk.
-    - Dan ingat, ancaman terbesar di sini adalah sampah plastik yang tertiup angin ke laut!
+    - Dan ingat, ancaman terbesar di sini adalah sampah plastik yang tertiup angin
+      ke laut!
     - Nah, sebelum kita mendarat, coba aku tes daya ingatmu lewat 3 pertanyaan ini!
     islandTriviaQuestions:
-    - questionText: Pertanyaan pertama, Menurut bahasa lokal warga Waigeo Barat, apa arti dari nama Piaynemo?
+    - questionText: Pertanyaan pertama, Menurut bahasa lokal warga Waigeo Barat,
+        apa arti dari nama Piaynemo?
       options:
       - '"Air Jernih" atau "Laut Toska"'
       - '"Sambungan" atau "Ujung tombak"'
       - '"Gugusan Batu" atau "Puncak Hijau"'
       correctAnswerIndex: 1
       correctFeedback: Betul! Lanjut pertanyaan selanjutnya.
-      wrongFeedback: Tetot, salah dong. Kata kuncinya merujuk pada posisi wilayahnya. Coba lagi!
-    - questionText: Pertanyaan Kedua, Bukit-bukit batu yang menjulang cantik di Piaynemo itu sebenarnya terbentuk dari apa?
+      wrongFeedback: Tetot, salah dong. Kata kuncinya merujuk pada posisi wilayahnya.
+        Coba lagi!
+    - questionText: Pertanyaan Kedua, Bukit-bukit batu yang menjulang cantik di Piaynemo
+        itu sebenarnya terbentuk dari apa?
       options:
       - Tumpukan batu gunung berapi dari endapan lava purba
       - Gumpalan tanah pasir murni yang memadat
@@ -5460,11 +5473,15 @@ MonoBehaviour:
       correctAnswerIndex: 2
       correctFeedback: Tepat sekali! Ke pertanyaan terakhir.
       wrongFeedback: Kurang tepat, ayo coba lagi!
-    - questionText: Pertanyaan Ketiga, Sampah plastik yang tersangkut di tebing bukit Piaynemo dianggap sebagai ancaman ekologis yang sangat serius. Mengapa begitu?
+    - questionText: Pertanyaan Ketiga, Sampah plastik yang tersangkut di tebing bukit
+        Piaynemo dianggap sebagai ancaman ekologis yang sangat serius. Mengapa begitu?
       options:
-      - Karena sampah di tebing mudah tertiup angin ke laut, mencemari air dan tertelan biota laut
-      - Karena pori batuan karst menyerap racun plastik dan mengubah kimia tanah bukit
-      - Karena sampah plastik memantulkan sinar matahari dan mengeringkan vegetasi tebing
+      - Karena sampah di tebing mudah tertiup angin ke laut, mencemari air dan tertelan
+        biota laut
+      - Karena pori batuan karst menyerap racun plastik dan mengubah kimia tanah
+        bukit
+      - Karena sampah plastik memantulkan sinar matahari dan mengeringkan vegetasi
+        tebing
       correctAnswerIndex: 0
       correctFeedback: Luar biasa! Pemahamanmu memang hebat.
       wrongFeedback: Jawabanmu memang masuk akal, tapi hampir benar. Coba lagi!
@@ -5474,39 +5491,51 @@ MonoBehaviour:
   - islandName: 04_Misool
     islandBackgroundPrefab: {fileID: 1286824540}
     npcDialogueLines:
-    - Coba lihat tebing batu hitam curam di depan! Kita sudah dekat dengan Pulau Misool.
-    - Di bagian bawah tebingnya ada ceruk melengkung karena tergerus ombak ribuan tahun.
+    - Coba lihat tebing batu hitam curam di depan! Kita sudah dekat dengan Pulau
+      Misool.
+    - Di bagian bawah tebingnya ada ceruk melengkung karena tergerus ombak ribuan
+      tahun.
     - Perairan Misool ini istimewa karena berstatus sebagai kawasan konservasi laut.
-    - Banyak megafauna berharga yang hidup di sini, seperti Penyu Sisik dan Pari Manta.
+    - Banyak megafauna berharga yang hidup di sini, seperti Penyu Sisik dan Pari
+      Manta.
     - Bahkan di Danau Lenmakana, ada spesies ubur-ubur langka yang tidak menyengat.
-    - Namun, ekosistem indah ini sangat terancam oleh sampah plastik dan jaring hantu nelayan.
-    - Selain itu, ledakan populasi hama Bulu Seribu yang memakan karang juga sangat berbahaya.
+    - Namun, ekosistem indah ini sangat terancam oleh sampah plastik dan jaring hantu
+      nelayan.
+    - Selain itu, ledakan populasi hama Bulu Seribu yang memakan karang juga sangat
+      berbahaya.
     - Mari kita tes pengetahuanmu dengan 3 pertanyaan ini sebelum kita sampai!
     islandTriviaQuestions:
-    - questionText: Pertanyaan pertama, Apa ciri khas geografis utama yang membedakan lanskap tebing batu di Misool dengan bukit karst di pulau lain?
+    - questionText: Pertanyaan pertama, Apa ciri khas geografis utama yang membedakan
+        lanskap tebing batu di Misool dengan bukit karst di pulau lain?
       options:
       - Dinding batu gamping tegak lurus dengan cerukan ombak di bawahnya
       - Gundukan pasir pantai yang selalu pindah terbawa arah angin
       - Seluruh bukitnya tertutup oleh rumput hijau tanpa ada struktur batu keras
       correctAnswerIndex: 0
       correctFeedback: Tepat sekali! Lanjut ke pertanyaan selanjutnya.
-      wrongFeedback: Tetot! Misool itu ikonik dengan dinding batunya yang tergerus air. Coba lagi!
-    - questionText: Pertanyaan Kedua, Di pedalaman Misool terdapat Danau Lenmakana. Apa keunikan fenomena alam yang ada di danau tersebut?
+      wrongFeedback: Tetot! Misool itu ikonik dengan dinding batunya yang tergerus
+        air. Coba lagi!
+    - questionText: Pertanyaan Kedua, Di pedalaman Misool terdapat Danau Lenmakana.
+        Apa keunikan fenomena alam yang ada di danau tersebut?
       options:
       - Menjadi habitat alami bagi spesies ubur-ubur tanpa sengat
       - Airnya mengandung garam sangat tinggi sehingga semua benda bisa mengapung
       - Air danau bisa berganti warna menjadi merah setiap kali pasang surut
       correctAnswerIndex: 0
       correctFeedback: Mantap! Ke pertanyaan terakhir.
-      wrongFeedback: Kurang tepat! Danau ini mendunia karena satwa unik di dalamnya. Coba tebak lagi.
-    - questionText: Pertanyaan Ketiga, Apa ancaman biologis alami yang bisa merusak ekosistem karang di Misool jika populasinya tidak terkendali?
+      wrongFeedback: Kurang tepat! Danau ini mendunia karena satwa unik di dalamnya.
+        Coba tebak lagi.
+    - questionText: Pertanyaan Ketiga, Apa ancaman biologis alami yang bisa merusak
+        ekosistem karang di Misool jika populasinya tidak terkendali?
       options:
       - Ledakan populasi hama Bulu Seribu yang memangsa jaringan terumbu karang
-      - Gesekan dari kawanan Pari Manta yang terlalu sering bersentuhan dengan dasar karang
+      - Gesekan dari kawanan Pari Manta yang terlalu sering bersentuhan dengan dasar
+        karang
       - Pertumbuhan berlebih rumput laut yang menutup masuknya sinar matahari
       correctAnswerIndex: 0
       correctFeedback: Luar biasa! Pemahamanmu soal ekosistem laut memang hebat.
-      wrongFeedback: Salah! Ada ancaman yang sebenarnya lebih merusak dari itu. Coba lagi!
+      wrongFeedback: Salah! Ada ancaman yang sebenarnya lebih merusak dari itu. Coba
+        lagi!
     postTriviaDialogueLines:
     - Nah, lihat... Pos konservasi Misool sudah di depan mata.
     - Ayo bersiap untuk turun!
@@ -5514,38 +5543,47 @@ MonoBehaviour:
     islandBackgroundPrefab: {fileID: 991987988}
     npcDialogueLines:
     - Sebentar lagi perahu kita akan sampai di Desa Wisata Arborek.
-    - Arborek ini adalah pionir desa wisata pesisir di Raja Ampat yang terkenal sangat bersih dan asri.
-    - "Menurut sejarah Suku Maya setempat, nama Arborek itu asalnya dari kata 'duri'."
-    - Dulunya, pulau ini memang penuh semak berduri sebelum disulap jadi desa seindah sekarang.
+    - Arborek ini adalah pionir desa wisata pesisir di Raja Ampat yang terkenal sangat
+      bersih dan asri.
+    - Menurut sejarah Suku Maya setempat, nama Arborek itu asalnya dari kata 'duri'.
+    - Dulunya, pulau ini memang penuh semak berduri sebelum disulap jadi desa seindah
+      sekarang.
     - Rahasia kebersihan desa ini bukanlah tenaga kebersihan dari luar pulau, lho.
     - Melainkan dari kesadaran adat dan budaya gotong royong warga lokal sejak dini.
     - Bahkan sampah plastik kecil dari laut pun pasti langsung mereka pungut.
     - Yuk, tes pemahamanmu lewat 3 pertanyaan singkat ini sebelum kita turun!
     islandTriviaQuestions:
-    - questionText: "Pertanyaan pertama, menurut cerita warga Suku Maya di sini, nama 'Arborek' itu asalnya dari kata yang artinya apa?"
+    - questionText: Pertanyaan pertama, menurut cerita warga Suku Maya di sini, nama
+        'Arborek' itu asalnya dari kata yang artinya apa?
       options:
       - '"Duri", karena dulu pulau ini dipenuhi semak berduri'
       - '"Pasir Putih", karena pantainya yang mengelilingi pulau'
       - '"Tepi Laut", karena lokasinya di perairan dangkal'
       correctAnswerIndex: 0
-      correctFeedback: Tepat sekali! Hebatnya, warga lokal berhasil menyulap pulau berduri ini jadi desa wisata seindah sekarang.
-      wrongFeedback: Tetot, kurang tepat! Dulu pulau ini penuh dengan semak berduri loh. Ayo coba tebak lagi!
-    - questionText: Pertanyaan kedua, apa sih rahasia utama yang bikin Desa Arborek ini jadi salah satu desa paling bersih di Raja Ampat?
+      correctFeedback: Tepat sekali! Hebatnya, warga lokal berhasil menyulap pulau
+        berduri ini jadi desa wisata seindah sekarang.
+      wrongFeedback: Tetot, kurang tepat! Dulu pulau ini penuh dengan semak berduri
+        loh. Ayo coba tebak lagi!
+    - questionText: Pertanyaan kedua, apa sih rahasia utama yang bikin Desa Arborek
+        ini jadi salah satu desa paling bersih di Raja Ampat?
       options:
       - Karena pemerintah mengirim petugas kebersihan setiap hari
       - Karena kesadaran adat warga lokal tentang tradisi kebersihan sejak kecil
       - Karena turis dilarang keras membawa barang apapun ke pulau
       correctAnswerIndex: 1
-      correctFeedback: Mantap! Kesadaran dan gotong royong warga lah yang jadi kunci utamanya.
+      correctFeedback: Mantap! Kesadaran dan gotong royong warga lah yang jadi kunci
+        utamanya.
       wrongFeedback: Salah dong! Bukan itu kuncinya! Coba pilih lagi!
-    - questionText: Pertanyaan terakhir, Kalau kamu lagi jalan di pantai Arborek dan lihat sampah plastik kecil, apa yang harus kamu lakukan?
+    - questionText: Pertanyaan terakhir, Kalau kamu lagi jalan di pantai Arborek
+        dan lihat sampah plastik kecil, apa yang harus kamu lakukan?
       options:
       - Biarkan saja, toh itu bukan sampah kita dan asalnya dari laut lepas
       - Langsung pungut dan buang ke tempat sampah terdekat untuk bantu jaga desa
       - Tendang kembali ke laut supaya pemandangan pantai tetap bersih
       correctAnswerIndex: 1
       correctFeedback: Luar biasa! Kamu memang punya kepedulian lingkungan yang tinggi.
-      wrongFeedback: Wah, jangan dicuekin atau malah ditendang balik ke laut dong! Coba pikirkan tindakan yang lebih bijak.
+      wrongFeedback: Wah, jangan dicuekin atau malah ditendang balik ke laut dong!
+        Coba pikirkan tindakan yang lebih bijak.
     postTriviaDialogueLines:
     - Nah, lihat... Dermaga kayu Arborek sudah di depan mata.
     - Ayo bersiap untuk turun!
@@ -5554,14 +5592,17 @@ MonoBehaviour:
     npcDialogueLines:
     - Sebentar lagi perahu kita akan sampai di Desa Sawinggrai.
     - Pulau ini adalah suaka terbaik untuk mengamati fauna endemik kebanggaan Papua.
-    - Di hutan atas sana, hidup satwa langka Burung Cenderawasih Merah atau Paradisaea rubra.
+    - Di hutan atas sana, hidup satwa langka Burung Cenderawasih Merah atau Paradisaea
+      rubra.
     - Mereka suka berkumpul dan menari di tajuk pohon saat pagi atau sore hari.
-    - Tapi ingat, burung ini sangat sensitif terhadap suara bising dan kilatan cahaya kamera.
+    - Tapi ingat, burung ini sangat sensitif terhadap suara bising dan kilatan cahaya
+      kamera.
     - Selain hutannya, hubungan warga desa dengan laut di sini juga sangat harmonis.
     - Tiang-tiang rumah panggung mereka dibiarkan menjadi rumah alami bagi ikan karang.
     - Nah, coba jawab 3 pertanyaan ini dulu sebelum kita masuk ke desa mereka!
     islandTriviaQuestions:
-    - questionText: Pertanyaan pertama, Apa nama latin dari spesies Burung Cenderawasih Merah yang menjadi kebanggaan alami Pulau Sawinggrai ini?
+    - questionText: Pertanyaan pertama, Apa nama latin dari spesies Burung Cenderawasih
+        Merah yang menjadi kebanggaan alami Pulau Sawinggrai ini?
       options:
       - Paradisaea rubra
       - Chelonia mydas
@@ -5569,22 +5610,30 @@ MonoBehaviour:
       correctAnswerIndex: 0
       correctFeedback: Tepat sekali! Lanjut ke pertanyaan selanjutnya.
       wrongFeedback: Wah salah! Coba pilih lagi!
-    - questionText: Ketika kita masuk ke dalam hutan untuk mengamati Burung Cenderawasih, aturan paling utama yang wajib kita patuhi adalah?
+    - questionText: Ketika kita masuk ke dalam hutan untuk mengamati Burung Cenderawasih,
+        aturan paling utama yang wajib kita patuhi adalah?
       options:
       - Memberi makan burung dengan roti manis agar mau mendekat ke tanah
-      - Menjaga ketenangan, tidak berisik, dan mematikan lampu kilat kamera agar burung tidak stres
-      - Menggunakan pakaian berwarna terang mencolok agar burung mengenali keberadaan kita
+      - Menjaga ketenangan, tidak berisik, dan mematikan lampu kilat kamera agar
+        burung tidak stres
+      - Menggunakan pakaian berwarna terang mencolok agar burung mengenali keberadaan
+        kita
       correctAnswerIndex: 1
-      correctFeedback: Luar biasa! Kita memang harus jadi pengamat yang bijak. Ke pertanyaan terakhir.
-      wrongFeedback: Jangan dong! Burung ini sangat gampang kaget sama suara dan cahaya terang. Coba pilih yang lebih aman.
-    - questionText: Tiang-tiang kayu rumah panggung warga di bawah air ternyata memiliki fungsi ekologis penting, yaitu?
+      correctFeedback: Luar biasa! Kita memang harus jadi pengamat yang bijak. Ke
+        pertanyaan terakhir.
+      wrongFeedback: Jangan dong! Burung ini sangat gampang kaget sama suara dan
+        cahaya terang. Coba pilih yang lebih aman.
+    - questionText: Tiang-tiang kayu rumah panggung warga di bawah air ternyata memiliki
+        fungsi ekologis penting, yaitu?
       options:
       - Menghalangi pergerakan hiu agar tidak masuk ke perairan dangkal desa
-      - Sebagai tempat perlindungan alami dan rumah bermukim bagi terumbu karang serta kawanan ikan kecil
+      - Sebagai tempat perlindungan alami dan rumah bermukim bagi terumbu karang
+        serta kawanan ikan kecil
       - Menyaring arus laut kencang agar pasang surut di pesisir tetap stabil
       correctAnswerIndex: 1
       correctFeedback: Mantap 100%! Ini bukti kalau manusia dan laut bisa hidup berdampingan.
-      wrongFeedback: Kurang tepat! Tiang-tiang itu justru jadi tempat hidup favorit biota kecil. Ayo tebak lagi!
+      wrongFeedback: Kurang tepat! Tiang-tiang itu justru jadi tempat hidup favorit
+        biota kecil. Ayo tebak lagi!
     postTriviaDialogueLines:
     - Nah, lihat... Dermaga Sawinggrai dan rumah panggungnya sudah di depan mata.
     - Ayo bersiap untuk turun!
@@ -5593,78 +5642,112 @@ MonoBehaviour:
     npcDialogueLines:
     - Destinasi kita berikutnya adalah Pulau Friwen yang sangat tenang.
     - Daratannya punya pantai rindang yang teduh, pas sekali untuk bersantai.
-    - Tapi di bawah airnya, ada dinding karang vertikal sangat curam bernama Friwen Wall!
+    - Tapi di bawah airnya, ada dinding karang vertikal sangat curam bernama Friwen
+      Wall!
     - Dinding karang itu menjadi jalur arus nutrisi tempat ratusan spesies ikan bermukim.
     - Di dekat pulau ini juga ada keajaiban geologis bernama Pasir Timbul.
     - Daratan pasir putih itu hanya muncul di tengah laut saat air sedang surut.
-    - Hati-hati saat melangkah di sana, karena perairannya dangkal dan banyak bibit karang rapuh.
+    - Hati-hati saat melangkah di sana, karena perairannya dangkal dan banyak bibit
+      karang rapuh.
     - Sebelum turun, ayo kita tes wawasanmu dengan 3 pertanyaan berikut ini!
     islandTriviaQuestions:
-    - questionText: Pertanyaan pertama, Apa yang dimaksud dengan fenomena alam Pasir Timbul yang sangat terkenal di sekitar Pulau Friwen ini?
+    - questionText: Pertanyaan pertama, Apa yang dimaksud dengan fenomena alam Pasir
+        Timbul yang sangat terkenal di sekitar Pulau Friwen ini?
       options:
       - Tumpukan batu karang mati yang sengaja dikumpulkan oleh warga setempat
-      - Daratan pasir di tengah laut yang hanya muncul ke permukaan saat air laut sedang surut
+      - Daratan pasir di tengah laut yang hanya muncul ke permukaan saat air laut
+        sedang surut
       - Pulau buatan yang dibangun khusus untuk area pendaratan perahu wisata
       correctAnswerIndex: 1
       correctFeedback: Mantap! Lanjut ke pertanyaan selanjutnya.
-      wrongFeedback: Tetot, kurang tepat! Namanya juga timbul secara alami. Coba lagi ya.
-    - questionText: Pertanyaan Kedua, Apa nama situs konservasi dan patahan dinding karang bawah air yang ikonik di perairan pulau ini?
+      wrongFeedback: Tetot, kurang tepat! Namanya juga timbul secara alami. Coba
+        lagi ya.
+    - questionText: Pertanyaan Kedua, Apa nama situs konservasi dan patahan dinding
+        karang bawah air yang ikonik di perairan pulau ini?
       options:
       - Friwen Wall
       - Piaynemo Cliff
       - Wayag Lagoon
       correctAnswerIndex: 0
-      correctFeedback: Tepat! Friwen Wall memang surganya para penyelam. Ke pertanyaan terakhir.
-      wrongFeedback: Salah dong! Pianemo dan Wayag itu kan nama pulau yang beda. Ingat lagi nama tempat ini!
-    - questionText: Waktu berjalan di daratan Pasir Timbul saat air surut, mengapa kita harus berhati-hati dan memperhatikan pijakan kaki?
+      correctFeedback: Tepat! Friwen Wall memang surganya para penyelam. Ke pertanyaan
+        terakhir.
+      wrongFeedback: Salah dong! Pianemo dan Wayag itu kan nama pulau yang beda.
+        Ingat lagi nama tempat ini!
+    - questionText: Waktu berjalan di daratan Pasir Timbul saat air surut, mengapa
+        kita harus berhati-hati dan memperhatikan pijakan kaki?
       options:
       - Karena pasir timbul bisa tenggelam secara mendadak jika diinjak terlalu keras
-      - Karena di perairan dangkal sekitarnya sering terdapat biota kecil dan bibit karang yang rentan rusak jika terinjak
+      - Karena di perairan dangkal sekitarnya sering terdapat biota kecil dan bibit
+        karang yang rentan rusak jika terinjak
       - Karena berjalan di pasir timbul dapat memicu abrasi pantai secara permanen
       correctAnswerIndex: 1
-      correctFeedback: Luar biasa! Kamu benar-benar punya kepedulian ekologis yang mantap.
-      wrongFeedback: Ayo pikir lagi! Pasirnya tidak akan amblas mendadak kok, ada alasan biologis yang lebih penting. Coba pilih lagi!
+      correctFeedback: Luar biasa! Kamu benar-benar punya kepedulian ekologis yang
+        mantap.
+      wrongFeedback: Ayo pikir lagi! Pasirnya tidak akan amblas mendadak kok, ada
+        alasan biologis yang lebih penting. Coba pilih lagi!
     postTriviaDialogueLines:
     - Nah, lihat... Pantai rindang Friwen sudah di depan mata.
     - Ayo bersiap untuk turun!
   - islandName: 10_Gag
     islandBackgroundPrefab: {fileID: 1294297093}
     npcDialogueLines:
-    - Perahu kita sekarang menuju pulau terakhir di perjalanan ini... yaitu Pulau Gag.
-    - Pulaunya mungkin tidak populer, tapi ada realita penting yang harus kita pelajari di sini.
+    - Perahu kita sekarang menuju pulau terakhir di perjalanan ini... yaitu Pulau
+      Gag.
+    - Pulaunya mungkin tidak populer, tapi ada realita penting yang harus kita pelajari
+      di sini.
     - Secara geografis, daratan di pulau kecil ini sangat kaya akan mineral nikel.
     - Aktivitas pembukaan lahan tambang di pulau sekecil ini risikonya sangat tinggi.
-    - Saat hujan turun, tanah laterit merah dari bukit tergerus dan mengalir ke laut pesisir.
-    - Lumpur merah itu mengendap, menghalangi cahaya matahari, dan membuat karang mati tercekik.
-    - Ekowisata sejati berarti kita juga harus mau peduli pada krisis lingkungan yang sedang terjadi.
+    - Saat hujan turun, tanah laterit merah dari bukit tergerus dan mengalir ke laut
+      pesisir.
+    - Lumpur merah itu mengendap, menghalangi cahaya matahari, dan membuat karang
+      mati tercekik.
+    - Ekowisata sejati berarti kita juga harus mau peduli pada krisis lingkungan
+      yang sedang terjadi.
     - Sebelum mendarat di pantainya, mari jawab 3 pertanyaan terakhir ini.
     islandTriviaQuestions:
-    - questionText: Pertanyaan pertama, Mengapa aliran lumpur tanah merah akibat kikisan lahan ini sangat berbahaya bagi terumbu karang di pesisir pantai?
+    - questionText: Pertanyaan pertama, Mengapa aliran lumpur tanah merah akibat
+        kikisan lahan ini sangat berbahaya bagi terumbu karang di pesisir pantai?
       options:
-      - Karena lumpur mengendap menutupi karang, menghalangi cahaya matahari, dan membuat jaringan karang mati tercekik
-      - Karena aliran lumpur secara otomatis menaikkan suhu permukaan air laut menjadi sangat mendidih
-      - Karena tanah laterit mengandung zat pewarna yang mengubah pigmen warna alami koral laut
+      - Karena lumpur mengendap menutupi karang, menghalangi cahaya matahari, dan
+        membuat jaringan karang mati tercekik
+      - Karena aliran lumpur secara otomatis menaikkan suhu permukaan air laut menjadi
+        sangat mendidih
+      - Karena tanah laterit mengandung zat pewarna yang mengubah pigmen warna alami
+        koral laut
       correctAnswerIndex: 0
-      correctFeedback: Tepat sekali! Sedimentasi itu ancaman fisik terbesar bagi pernapasan karang. Lanjut ke pertanyaan selanjutnya.
+      correctFeedback: Tepat sekali! Sedimentasi itu ancaman fisik terbesar bagi
+        pernapasan karang. Lanjut ke pertanyaan selanjutnya.
       wrongFeedback: Kurang tepat! Karang itu butuh matahari. Coba lagi!
-    - questionText: Secara ekologis, mengapa pulau-pulau kecil jauh lebih rentan terhadap dampak perubahan lingkungan dibanding daratan pulau besar?
+    - questionText: Secara ekologis, mengapa pulau-pulau kecil jauh lebih rentan
+        terhadap dampak perubahan lingkungan dibanding daratan pulau besar?
       options:
       - Karena pulau kecil selalu diterjang oleh ombak laut yang jauh lebih tinggi
-      - Karena pulau kecil memiliki daya tampung terbatas, sehingga polusi darat bisa langsung mencemari perairan pesisirnya
-      - Karena tanah di pulau kecil tidak memiliki daya serap air sama sekali saat hujan
+      - Karena pulau kecil memiliki daya tampung terbatas, sehingga polusi darat
+        bisa langsung mencemari perairan pesisirnya
+      - Karena tanah di pulau kecil tidak memiliki daya serap air sama sekali saat
+        hujan
       correctAnswerIndex: 1
-      correctFeedback: 100 untukmu! Sedikit saja ada campur tangan di darat, laut di sekelilingnya langsung kena imbas. Ke pertanyaan terakhir.
-      wrongFeedback: Pikirkan lagi soal jaraknya! Jarak aktivitas di darat ke laut di pulau kecil itu dekat banget. Coba pilih yang pas.
-    - questionText: Sebagai wisatawan, apa sikap ekowisatawan paling bijak yang bisa kita lakukan saat menyaksikan kondisi krisis lingkungan seperti ini?
+      correctFeedback: 100 untukmu! Sedikit saja ada campur tangan di darat, laut
+        di sekelilingnya langsung kena imbas. Ke pertanyaan terakhir.
+      wrongFeedback: Pikirkan lagi soal jaraknya! Jarak aktivitas di darat ke laut
+        di pulau kecil itu dekat banget. Coba pilih yang pas.
+    - questionText: Sebagai wisatawan, apa sikap ekowisatawan paling bijak yang bisa
+        kita lakukan saat menyaksikan kondisi krisis lingkungan seperti ini?
       options:
-      - Mengabaikan kondisinya dan pindah mencari tempat wisata lain yang pemandangannya masih bersih
-      - Mendengarkan cerita warga lokal, memahami faktanya, dan ikut menyuarakan pentingnya pelestarian alam secara bijak
-      - Mengambil sampel tanah dan air diam-diam untuk dibawa pulang sebagai kenang-kenangan liburan
+      - Mengabaikan kondisinya dan pindah mencari tempat wisata lain yang pemandangannya
+        masih bersih
+      - Mendengarkan cerita warga lokal, memahami faktanya, dan ikut menyuarakan
+        pentingnya pelestarian alam secara bijak
+      - Mengambil sampel tanah dan air diam-diam untuk dibawa pulang sebagai kenang-kenangan
+        liburan
       correctAnswerIndex: 1
-      correctFeedback: Luar biasa! Pemikiranmu benar-benar mencerminkan turis yang peduli lingkungan.
-      wrongFeedback: Kurang tepat. Kita tidak boleh sekadar tutup mata. Ayo cari tindakan yang lebih berempati!
+      correctFeedback: Luar biasa! Pemikiranmu benar-benar mencerminkan turis yang
+        peduli lingkungan.
+      wrongFeedback: Kurang tepat. Kita tidak boleh sekadar tutup mata. Ayo cari
+        tindakan yang lebih berempati!
     postTriviaDialogueLines:
-    - Nah, lihat... Pantai Pulau Gag sudah di depan mata. Airnya sudah kelihatan cokelat kemerahan.
+    - Nah, lihat... Pantai Pulau Gag sudah di depan mata. Airnya sudah kelihatan
+      cokelat kemerahan.
     - Ayo bersiap untuk turun dan temui warga di sana.
 --- !u!4 &1898465148
 Transform:

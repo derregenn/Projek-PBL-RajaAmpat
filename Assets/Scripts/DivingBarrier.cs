@@ -15,6 +15,16 @@ public class DivingBarrier : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
+        TryEnterDiving(collision);
+    }
+
+    private void OnTriggerStay2D(Collider2D collision)
+    {
+        TryEnterDiving(collision);
+    }
+
+    private void TryEnterDiving(Collider2D collision)
+    {
         // Abaikan collider trigger internal milik player (seperti GroundCheck / WallCheck)
         if (collision.isTrigger) return;
 

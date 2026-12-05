@@ -134,6 +134,16 @@ public class SasiInteractable : MonoBehaviour
     {
         CacheChildIndicator();
         if (childIndicator == null) return;
+        string activeSceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+        bool isGagScene = activeSceneName.IndexOf("Gag", System.StringComparison.OrdinalIgnoreCase) >= 0;
+        if (isGagScene || childIndicator.name == "WaterIndicator")
+        {
+            if (childIndicator.gameObject.activeSelf)
+            {
+                childIndicator.gameObject.SetActive(false);
+            }
+            return;
+        }
         if (childIndicator.gameObject.activeSelf != visible)
         {
             childIndicator.gameObject.SetActive(visible);

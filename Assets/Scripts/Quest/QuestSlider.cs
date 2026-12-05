@@ -27,6 +27,10 @@ public class QuestSlider : MonoBehaviour
     [Header("Normalisasi Skala & Posisi")]
     [SerializeField] private bool normalizeTrackerLayout = true;
 
+    [Header("Mode Tampil")]
+    [Tooltip("Jika aktif, Objective Tracker tetap tampil di layar sampai objective/quest selesai (ClearQuest/HideQuestPopup).")]
+    [SerializeField] private bool stayVisibleWhileObjectiveActive = true;
+
     private Coroutine slideCoroutine;
 
     private void Awake()
@@ -202,6 +206,12 @@ public class QuestSlider : MonoBehaviour
             yield return null;
         }
         panelRect.anchoredPosition = visiblePosition;
+
+        if (stayVisibleWhileObjectiveActive)
+        {
+            slideCoroutine = null;
+            yield break;
+        }
 
         // 2. DIAM DI LAYAR
         yield return new WaitForSeconds(displayDuration);

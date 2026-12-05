@@ -38,6 +38,13 @@ public class SawinggraiSeaManager : MonoBehaviour
             return;
         }
 
+        MasterQuestManager.Instance.SetActiveIsland(IslandType.Sawinggrai);
+        MasterQuestManager.Instance.EnsureStageInitialized();
+        if (QuestController.Instance != null && QuestController.Instance.IsQuestActive("02_Sawinggrai")
+            && MasterQuestManager.Instance.CurrentStage < 3)
+        {
+            MasterQuestManager.Instance.AdvanceStageTo(3);
+        }
         RefreshSeaState();
     }
 

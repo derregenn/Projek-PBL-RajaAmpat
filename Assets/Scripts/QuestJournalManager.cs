@@ -52,7 +52,7 @@ public class QuestJournalManager : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float cameraShutterVolume = 0.8f;
     [SerializeField, Min(0f)] private float photoCaptureFeedbackDelay = 0.4f;
     [SerializeField, Min(0f)] private float playerPhotoPoseDuration = 0.6f;
-    public float PhotoCaptureFeedbackDelay => photoCaptureFeedbackDelay;
+    public float PhotoCaptureFeedbackDelay => 0f * photoCaptureFeedbackDelay;
 
     [Header("Travel Journal Panel")]
     public GameObject questTabPanel;
@@ -79,6 +79,12 @@ public class QuestJournalManager : MonoBehaviour
     public GameObject completedCard3; // Card 3 (bottom)
     public TextMeshProUGUI completedText2;
     public TextMeshProUGUI completedText3;
+
+    [Header("Island Map Quest Icons")]
+    [Tooltip("Daftar sprite *_Icon Quest 1/2/3 dari Map Player per-pulau agar icon Objective Travel Journal selaras dengan Island Map.")]
+    public Sprite[] islandMapQuestIconSprites;
+    private AudioSource shutterAudioSource;
+    private readonly Dictionary<string, Sprite> questIconSpriteLookup = new Dictionary<string, Sprite>(StringComparer.OrdinalIgnoreCase);
 
     private bool isOngoingTabActive = true;
 
@@ -271,7 +277,33 @@ public class QuestJournalManager : MonoBehaviour
                 questTabPanel.SetActive(false);
             }
         }
+        SelectJournalPageForScene(scene.name);
         UpdateAllJournalSystems();
+    }
+
+    private void SelectJournalPageForScene(string sceneName)
+    {
+        IslandName? island = GetIslandFromSceneName(sceneName);
+        if (!island.HasValue || allJournalDatabase == null) return;
+
+        int firstIslandPage = -1;
+        for (int i = 0; i < allJournalDatabase.Length; i++)
+        {
+            JournalEntry entry = allJournalDatabase[i];
+            if (entry == null || entry.unlockIsland != island.Value) continue;
+
+            if (firstIslandPage < 0) firstIslandPage = i;
+            if (unlockedPages.Contains(entry.pageID))
+            {
+                currentJournalIndex = i;
+                return;
+            }
+        }
+
+        if (firstIslandPage >= 0)
+        {
+            currentJournalIndex = firstIslandPage;
+        }
     }
 
     private static QuestTabUI FindSceneQuestTabUI(Scene scene)
@@ -317,6 +349,15 @@ public class QuestJournalManager : MonoBehaviour
 
     private void Update()
     {
+        if (Dialogue.IsAnyDialogueActive || InteractionInputLock.IsDialogueActive)
+        {
+            if (questTabPanel != null && questTabPanel.activeSelf)
+            {
+                CloseJournal();
+            }
+            return;
+        }
+
         if (Input.GetKeyDown(KeyCode.Tab) && !isFlashing)
         {
             if (!IsJournalUnlocked()) return;
@@ -327,8 +368,8 @@ public class QuestJournalManager : MonoBehaviour
     public static bool IsJournalUnlockedPersistent()
     {
         if (PlayerPrefs.GetInt(SaveKeyJournalUnlocked, 0) == 1) return true;
-        if (HasCompletedQuestIDPersistent("01_Waisai") ||
-            HasCompletedQuestIDPersistent("02_Waisai") ||
+        if (HasCompletedQuestIDPersistent("02_Waisai") ||
+            HasCompletedQuestIDPersistent("Tour_Guide_Quest") ||
             HasCompletedQuestIDPersistent("03_Waisai"))
         {
             return true;
@@ -459,8 +500,16 @@ public class QuestJournalManager : MonoBehaviour
         if (sceneManager.awardSecretEndingLockedSprite != null) this.awardSecretEndingLockedSprite = sceneManager.awardSecretEndingLockedSprite;
         if (sceneManager.awardSecretEndingUnlockedSprite != null) this.awardSecretEndingUnlockedSprite = sceneManager.awardSecretEndingUnlockedSprite;
         if (sceneManager.trashStatusText != null) this.trashStatusText = sceneManager.trashStatusText;
-        if (sceneManager.tabOngoingSprite != null) this.tabOngoingSprite = sceneManager.tabOngoingSprite;
-        if (sceneManager.tabCompletedSprite != null) this.tabCompletedSprite = sceneManager.tabCompletedSprite;
+        if (sceneManager.tabOngoingSprite != null && !IsLegacyV1Sprite(sceneManager.tabOngoingSprite))
+            this.tabOngoingSprite = sceneManager.tabOngoingSprite;
+        if (sceneManager.tabCompletedSprite != null && !IsLegacyV1Sprite(sceneManager.tabCompletedSprite))
+            this.tabCompletedSprite = sceneManager.tabCompletedSprite;
+        if (sceneManager.cameraShutterSfx != null) this.cameraShutterSfx = sceneManager.cameraShutterSfx;
+        if (sceneManager.islandMapQuestIconSprites != null && sceneManager.islandMapQuestIconSprites.Length > 0)
+        {
+            this.islandMapQuestIconSprites = sceneManager.islandMapQuestIconSprites;
+            questIconSpriteLookup.Clear();
+        }
 
         if (sceneManager.journalPageImage != null) this.journalPageImage = sceneManager.journalPageImage;
         if (sceneManager.journalPhotoImage != null) this.journalPhotoImage = sceneManager.journalPhotoImage;
@@ -506,6 +555,13 @@ public class QuestJournalManager : MonoBehaviour
 
         InitializeUI();
         UpdateAllJournalSystems();
+    }
+
+    private static bool IsLegacyV1Sprite(Sprite sp)
+    {
+        if (sp == null) return false;
+        string n = sp.name.ToLower();
+        return n.Contains("tabquest") || n == "journal1" || n == "journal2" || n.Contains("award_pianemo_");
     }
 
     private void ListenToGameEvents()
@@ -667,7 +723,9 @@ public class QuestJournalManager : MonoBehaviour
     {
         RecordCompletedQuest(questID, null);
 
-        if (string.Equals(questID, "01_Waisai", System.StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(questID, "02_Waisai", System.StringComparison.OrdinalIgnoreCase)
+            || string.Equals(questID, "Tour_Guide_Quest", System.StringComparison.OrdinalIgnoreCase)
+            || string.Equals(questID, "03_Waisai", System.StringComparison.OrdinalIgnoreCase))
         {
             UnlockJournal();
         }
@@ -822,6 +880,11 @@ public class QuestJournalManager : MonoBehaviour
             }
         }
 
+        if (questTabPanel == null || !questTabPanel.activeSelf)
+        {
+            if (Dialogue.IsAnyDialogueActive || InteractionInputLock.IsDialogueActive) return;
+        }
+
         bool willOpen = !questTabPanel.activeSelf;
         questTabPanel.SetActive(willOpen);
         Time.timeScale = willOpen ? 0f : 1f;
@@ -832,6 +895,8 @@ public class QuestJournalManager : MonoBehaviour
             if (tabUI != null)
             {
                 tabUI.EnsureStandardTransform();
+                tabUI.EnsureStandardJournalLayout();
+                tabUI.EnsureStandardAwardsLayout();
                 tabUI.EnsureCanvasSortingOrder();
             }
             UpdateAllJournalSystems();
@@ -938,6 +1003,7 @@ public class QuestJournalManager : MonoBehaviour
 
         if (questTabPanel != null && !questTabPanel.activeSelf)
         {
+            if (Dialogue.IsAnyDialogueActive || InteractionInputLock.IsDialogueActive) return;
             ToggleJournalPanel();
             return;
         }
@@ -962,6 +1028,246 @@ public class QuestJournalManager : MonoBehaviour
         }
     }
 
+    private Sprite ResolveQuestIconSpriteForOngoing()
+    {
+        string activeQuestId = "";
+        if (QuestController.Instance != null && QuestController.Instance.ActiveQuests != null)
+        {
+            for (int i = 0; i < QuestController.Instance.ActiveQuests.Count; i++)
+            {
+                Quest q = QuestController.Instance.ActiveQuests[i];
+                if (q != null && !q.IsComplete && !string.IsNullOrEmpty(q.QuestID))
+                {
+                    activeQuestId = q.QuestID;
+                    break;
+                }
+            }
+        }
+
+        IslandName? sceneIsland = GetIslandFromSceneName(SceneManager.GetActiveScene().name);
+        Sprite resolved = ResolveQuestIconSprite(activeQuestId, currentOngoingQuest, sceneIsland);
+        if (resolved != null) return resolved;
+
+        // Fallback ke LevelMinimap di scene aktif berdasarkan questTargetIcons[0/1/2]
+        LevelMinimap minimap = FindFirstObjectByType<LevelMinimap>(FindObjectsInactive.Include);
+        if (minimap != null && minimap.questTargetIcons != null && minimap.questTargetIcons.Count > 0)
+        {
+            int idx = 0;
+            if (MasterQuestManager.Instance != null)
+            {
+                int st = MasterQuestManager.Instance.CurrentStage;
+                if (minimap.questTargetIcons.Count >= 3)
+                {
+                    if (st >= 6) idx = 2;
+                    else if (st >= 3) idx = 1;
+                }
+                else if (minimap.questTargetIcons.Count == 2 && st >= 5)
+                {
+                    idx = 1;
+                }
+            }
+            idx = Mathf.Clamp(idx, 0, minimap.questTargetIcons.Count - 1);
+            if (minimap.questTargetIcons[idx] != null) return minimap.questTargetIcons[idx];
+        }
+
+        return null;
+    }
+
+    private Sprite ResolveQuestIconSprite(string questID, string questTitle, IslandName? fallbackIsland = null)
+    {
+        EnsureQuestIconLookup();
+
+        string id = questID ?? "";
+        if (string.IsNullOrEmpty(id) && !string.IsNullOrEmpty(questTitle))
+        {
+            foreach (var kv in KnownQuestTitles)
+            {
+                if (string.Equals(kv.Value, questTitle, StringComparison.OrdinalIgnoreCase)
+                    || (!string.IsNullOrEmpty(questTitle) && questTitle.IndexOf(kv.Value, StringComparison.OrdinalIgnoreCase) >= 0))
+                {
+                    id = kv.Key;
+                    break;
+                }
+            }
+        }
+
+        string prefix = null;
+        int iconNum = 1;
+
+        if (!string.IsNullOrEmpty(id))
+        {
+            if (id.Contains("Piaynemo") || id.Contains("Pianemo"))
+            {
+                prefix = "Piaynemo";
+                iconNum = (id == "03_Piaynemo") ? 2 : ((id == "05_Piaynemo" || id == "06_Piaynemo" || id == "06_Pianemo") ? 3 : 1);
+            }
+            else if (id.Contains("Misool"))
+            {
+                prefix = "Misool";
+                iconNum = (id == "04_Misool" || id == "05_Misool") ? 2 : ((id == "06_Misool" || id == "07_Misool") ? 3 : 1);
+            }
+            else if (id.Contains("Arborek"))
+            {
+                prefix = "Arborek";
+                iconNum = (id == "03_Arborek" || id == "04_Arborek") ? 2 : ((id == "05_Arborek" || id == "06_Arborek") ? 3 : 1);
+            }
+            else if (id.Contains("Sawinggrai"))
+            {
+                prefix = "Sawinggrai";
+                iconNum = (id == "02_Sawinggrai" || id == "03_Sawinggrai") ? 2 : ((id == "04_Sawinggrai" || id == "05_Sawinggrai") ? 3 : 1);
+            }
+            else if (id.Contains("Friwen") || id == "10")
+            {
+                prefix = "Friwen";
+                iconNum = (id == "03_Friwen") ? 2 : ((id == "04_Friwen" || id == "10") ? 3 : 1);
+            }
+            else if (id.Contains("Gag") || (fallbackIsland == IslandName.Gag && int.TryParse(id, out _)))
+            {
+                prefix = "Gag";
+                iconNum = (id == "06_Gag" || id == "07_Gag" || id == "08_Gag" || id == "06" || id == "07" || id == "08") ? 2 : 1;
+            }
+        }
+
+        if (string.IsNullOrEmpty(prefix) && !string.IsNullOrEmpty(questTitle))
+        {
+            string low = questTitle.ToLower();
+            if (low.Contains("piaynemo") || low.Contains("puncak bukit") || low.Contains("pesisir pantai"))
+            {
+                prefix = "Piaynemo";
+                iconNum = (low.Contains("potret") || low.Contains("foto")) ? 2 : ((low.Contains("sampah") || low.Contains("dermaga")) ? 3 : 1);
+            }
+            else if (low.Contains("misool") || low.Contains("biota") || low.Contains("bulu seribu"))
+            {
+                prefix = "Misool";
+                iconNum = (low.Contains("menyelam") || low.Contains("selamatkan")) ? 2 : ((low.Contains("foto") || low.Contains("daratan")) ? 3 : 1);
+            }
+            else if (low.Contains("arborek") || low.Contains("umpan") || low.Contains("kerang") || low.Contains("sasi"))
+            {
+                prefix = "Arborek";
+                iconNum = (low.Contains("sasi") || low.Contains("pertanyaan")) ? 2 : ((low.Contains("potret") || low.Contains("dermaga")) ? 3 : 1);
+            }
+            else if (low.Contains("sawinggrai") || low.Contains("cendrawasih") || low.Contains("pembisnis") || low.Contains("makan ikan"))
+            {
+                prefix = "Sawinggrai";
+                iconNum = (low.Contains("menyelam") || low.Contains("potret ikan")) ? 2 : (low.Contains("pembisnis") ? 3 : 1);
+            }
+            else if (low.Contains("friwen") || low.Contains("perahu") || low.Contains("pasir timbul"))
+            {
+                prefix = "Friwen";
+                iconNum = low.Contains("pasir timbul") ? 2 : ((low.Contains("wall") || low.Contains("tour guide friwen")) ? 3 : 1);
+            }
+            else if (low.Contains("gag") || low.Contains("peneliti") || low.Contains("tetua adat") || low.Contains("tambang") || low.Contains("sagu") || low.Contains("sampel air"))
+            {
+                prefix = "Gag";
+                iconNum = (low.Contains("tambang") || low.Contains("kembali ke dermaga")) ? 2 : 1;
+            }
+        }
+
+        if (string.IsNullOrEmpty(prefix) && fallbackIsland.HasValue)
+        {
+            switch (fallbackIsland.Value)
+            {
+                case IslandName.Piaynemo: prefix = "Piaynemo"; break;
+                case IslandName.Misool: prefix = "Misool"; break;
+                case IslandName.Arborek: prefix = "Arborek"; break;
+                case IslandName.Sawinggrai: prefix = "Sawinggrai"; break;
+                case IslandName.Friwen: prefix = "Friwen"; break;
+                case IslandName.Gag: prefix = "Gag"; break;
+            }
+        }
+
+        if (!string.IsNullOrEmpty(prefix))
+        {
+            string key = $"{prefix}_Icon Quest {iconNum}";
+            if (questIconSpriteLookup.TryGetValue(key, out Sprite exact) && exact != null) return exact;
+            for (int n = 1; n <= 3; n++)
+            {
+                if (questIconSpriteLookup.TryGetValue($"{prefix}_Icon Quest {n}", out Sprite fb) && fb != null) return fb;
+            }
+        }
+
+        return null;
+    }
+
+    private void EnsureQuestIconLookup()
+    {
+        if (questIconSpriteLookup.Count > 0) return;
+
+        if (islandMapQuestIconSprites != null)
+        {
+            for (int i = 0; i < islandMapQuestIconSprites.Length; i++)
+            {
+                Sprite sp = islandMapQuestIconSprites[i];
+                if (sp != null && !questIconSpriteLookup.ContainsKey(sp.name))
+                {
+                    questIconSpriteLookup[sp.name] = sp;
+                }
+            }
+        }
+
+        foreach (Sprite sp in Resources.FindObjectsOfTypeAll<Sprite>())
+        {
+            if (sp != null && sp.name.IndexOf("Icon Quest", StringComparison.OrdinalIgnoreCase) >= 0 && !questIconSpriteLookup.ContainsKey(sp.name))
+            {
+                questIconSpriteLookup[sp.name] = sp;
+            }
+        }
+    }
+
+    private void ApplyQuestCardIcon(Image iconImage, Sprite mapIcon, bool active)
+    {
+        if (iconImage == null) return;
+        iconImage.gameObject.SetActive(active);
+        if (!active) return;
+
+        TextMeshProUGUI bangTmp = iconImage.GetComponentInChildren<TextMeshProUGUI>(true);
+        if (mapIcon != null)
+        {
+            iconImage.sprite = mapIcon;
+            iconImage.color = Color.white;
+            iconImage.preserveAspect = true;
+            if (bangTmp != null) bangTmp.gameObject.SetActive(false);
+        }
+        else
+        {
+            iconImage.color = new Color(0.95f, 0.62f, 0.12f, 1f);
+            if (bangTmp != null)
+            {
+                bangTmp.gameObject.SetActive(true);
+                bangTmp.text = "!";
+            }
+        }
+    }
+
+    private void SetCompletedCardIcon(GameObject cardObj, Sprite mapIcon)
+    {
+        if (cardObj == null) return;
+        Transform iconTr = cardObj.transform.Find("QuestIcon");
+        if (iconTr == null && mapIcon == null) return;
+
+        Image iconImg = iconTr != null ? iconTr.GetComponent<Image>() : null;
+        if (iconImg == null && mapIcon != null)
+        {
+            GameObject iconObj = new GameObject("QuestIcon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            iconObj.layer = cardObj.layer;
+            iconObj.transform.SetParent(cardObj.transform, false);
+            iconImg = iconObj.GetComponent<Image>();
+        }
+        if (iconImg == null) return;
+
+        RectTransform rt = iconImg.rectTransform;
+        if (rt != null)
+        {
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = new Vector2(142f, 0f);
+            rt.sizeDelta = new Vector2(40f, 40f);
+            rt.localScale = Vector3.one;
+        }
+        ApplyQuestCardIcon(iconImg, mapIcon, true);
+    }
+
     public void RefreshQuestTabText()
     {
         EnsureQuestCardsInitialized();
@@ -973,7 +1279,7 @@ public class QuestJournalManager : MonoBehaviour
             if (completedCard2 != null) completedCard2.SetActive(false);
             if (completedCard3 != null) completedCard3.SetActive(false);
 
-            if (questIconImage != null) questIconImage.gameObject.SetActive(true);
+            ApplyQuestCardIcon(questIconImage, ResolveQuestIconSpriteForOngoing(), true);
 
             if (ongoingQuestText != null)
             {
@@ -998,10 +1304,9 @@ public class QuestJournalManager : MonoBehaviour
         else
         {
             // === COMPLETED TAB ===
-            if (questIconImage != null) questIconImage.gameObject.SetActive(false);
-
             if (completedQuestTitles == null || completedQuestTitles.Count == 0)
             {
+                if (questIconImage != null) questIconImage.gameObject.SetActive(false);
                 // Belum ada misi selesai -> Tampilkan 1 card pesan kosong
                 if (questBoxPanel != null) questBoxPanel.SetActive(true);
                 if (ongoingQuestText != null)
@@ -1027,24 +1332,27 @@ public class QuestJournalManager : MonoBehaviour
             {
                 int count = completedQuestTitles.Count;
                 int startIdx = Mathf.Max(0, count - 3);
+                IslandName? sceneIsland = GetIslandFromSceneName(SceneManager.GetActiveScene().name);
 
                 // Card 1
                 if (questBoxPanel != null) questBoxPanel.SetActive(true);
+                string title1 = completedQuestTitles[startIdx];
+                ApplyQuestCardIcon(questIconImage, ResolveQuestIconSprite("", title1, sceneIsland), true);
                 if (ongoingQuestText != null)
                 {
                     ongoingQuestText.gameObject.SetActive(true);
                     RectTransform rtText = ongoingQuestText.GetComponent<RectTransform>();
                     if (rtText != null)
                     {
-                        rtText.anchoredPosition = new Vector2(-10f, 70f);
-                        rtText.sizeDelta = new Vector2(314f, 53f);
+                        rtText.anchoredPosition = new Vector2(-28f, 70f);
+                        rtText.sizeDelta = new Vector2(285f, 53f);
                     }
                     ongoingQuestText.alignment = TextAlignmentOptions.MidlineLeft;
                     ongoingQuestText.enableAutoSizing = true;
                     ongoingQuestText.fontSizeMin = 12f;
                     ongoingQuestText.fontSizeMax = 20f;
                     ongoingQuestText.fontSize = 18f;
-                    ongoingQuestText.text = $"<size=18><color=#111111><b>{completedQuestTitles[startIdx]}</b></color></size>";
+                    ongoingQuestText.text = $"<size=18><color=#111111><b>{title1}</b></color></size>";
                 }
 
                 // Card 2
@@ -1053,13 +1361,21 @@ public class QuestJournalManager : MonoBehaviour
                     if (completedCard2 != null)
                     {
                         completedCard2.SetActive(true);
+                        string title2 = completedQuestTitles[startIdx + 1];
+                        SetCompletedCardIcon(completedCard2, ResolveQuestIconSprite("", title2, sceneIsland));
                         if (completedText2 != null)
                         {
+                            RectTransform rtT2 = completedText2.GetComponent<RectTransform>();
+                            if (rtT2 != null)
+                            {
+                                rtT2.offsetMin = new Vector2(18f, 6f);
+                                rtT2.offsetMax = new Vector2(-58f, -6f);
+                            }
                             completedText2.enableAutoSizing = true;
                             completedText2.fontSizeMin = 12f;
                             completedText2.fontSizeMax = 20f;
                             completedText2.fontSize = 18f;
-                            completedText2.text = $"<size=18><color=#111111><b>{completedQuestTitles[startIdx + 1]}</b></color></size>";
+                            completedText2.text = $"<size=18><color=#111111><b>{title2}</b></color></size>";
                         }
                     }
                 }
@@ -1074,13 +1390,21 @@ public class QuestJournalManager : MonoBehaviour
                     if (completedCard3 != null)
                     {
                         completedCard3.SetActive(true);
+                        string title3 = completedQuestTitles[startIdx + 2];
+                        SetCompletedCardIcon(completedCard3, ResolveQuestIconSprite("", title3, sceneIsland));
                         if (completedText3 != null)
                         {
+                            RectTransform rtT3 = completedText3.GetComponent<RectTransform>();
+                            if (rtT3 != null)
+                            {
+                                rtT3.offsetMin = new Vector2(18f, 6f);
+                                rtT3.offsetMax = new Vector2(-58f, -6f);
+                            }
                             completedText3.enableAutoSizing = true;
                             completedText3.fontSizeMin = 12f;
                             completedText3.fontSizeMax = 20f;
                             completedText3.fontSize = 18f;
-                            completedText3.text = $"<size=18><color=#111111><b>{completedQuestTitles[startIdx + 2]}</b></color></size>";
+                            completedText3.text = $"<size=18><color=#111111><b>{title3}</b></color></size>";
                         }
                     }
                 }
@@ -1157,7 +1481,6 @@ public class QuestJournalManager : MonoBehaviour
         if (questIconImage != null)
         {
             questIconImage.gameObject.SetActive(true);
-            questIconImage.color = new Color(0.95f, 0.62f, 0.12f, 1f);
             RectTransform rtIcon = questIconImage.GetComponent<RectTransform>();
             if (rtIcon != null)
             {
@@ -1166,7 +1489,7 @@ public class QuestJournalManager : MonoBehaviour
                 rtIcon.anchorMax = new Vector2(0.5f, 0.5f);
                 rtIcon.pivot = new Vector2(0.5f, 0.5f);
                 rtIcon.anchoredPosition = new Vector2(138f, 70f);
-                rtIcon.sizeDelta = new Vector2(36f, 36f);
+                rtIcon.sizeDelta = new Vector2(40f, 40f);
                 rtIcon.localScale = Vector3.one;
                 rtIcon.SetAsLastSibling();
             }
@@ -2245,9 +2568,42 @@ public class QuestJournalManager : MonoBehaviour
             return;
         }
 
-        PlayPhotoCaptureFeedback(photoPoseSprite);
-        float feedbackDelay = photoPoseSprite != null ? photoCaptureFeedbackDelay : 0f;
-        StartPhotoSequence(photoID, onComplete, captureSfx, feedbackDelay, true);
+        StartPhotoSequence(photoID, onComplete, captureSfx, 0f, true);
+    }
+
+    public void CaptureSpecificPhotoWithFade(int photoID, AudioClip captureSfx, Sprite photoPoseSprite, Action onComplete = null)
+    {
+        CaptureSpecificPhoto(photoID, captureSfx, photoPoseSprite, () => StartCoroutine(FadeAfterPhotoSequence(onComplete)));
+    }
+
+    private IEnumerator FadeAfterPhotoSequence(Action onComplete)
+    {
+        ScreenFader screenFader = ScreenFader.Instance != null
+            ? ScreenFader.Instance
+            : FindFirstObjectByType<ScreenFader>();
+
+        if (screenFader != null)
+        {
+            yield return screenFader.FadeOutRoutine();
+            HidePolaroidPopup();
+            onComplete?.Invoke();
+            yield return screenFader.FadeInRoutine();
+            yield break;
+        }
+
+        UniversalFader universalFader = UniversalFader.Instance;
+        if (universalFader != null)
+        {
+            yield return universalFader.FadeOutRoutine();
+            HidePolaroidPopup();
+            onComplete?.Invoke();
+            yield return universalFader.FadeInRoutine();
+            yield break;
+        }
+
+        Debug.LogWarning("[QuestJournalManager] Screen fader tidak ditemukan setelah foto diambil.");
+        HidePolaroidPopup();
+        onComplete?.Invoke();
     }
 
     public void TakeSpecificPhoto(int photoID, Action onComplete)
@@ -2376,12 +2732,25 @@ public class QuestJournalManager : MonoBehaviour
 
         if (playCaptureSfx)
         {
-            Player player = FindFirstObjectByType<Player>();
             AudioClip shutterSfx = captureSfx != null ? captureSfx : cameraShutterSfx;
             if (shutterSfx != null)
             {
-                Vector3 soundPosition = player != null ? player.transform.position : transform.position;
-                AudioSource.PlayClipAtPoint(shutterSfx, soundPosition, cameraShutterVolume);
+                if (shutterAudioSource == null)
+                {
+                    shutterAudioSource = GetComponent<AudioSource>();
+                    if (shutterAudioSource == null)
+                    {
+                        shutterAudioSource = gameObject.AddComponent<AudioSource>();
+                        shutterAudioSource.playOnAwake = false;
+                        shutterAudioSource.loop = false;
+                        shutterAudioSource.spatialBlend = 0f;
+                    }
+                }
+                if (shutterSfx.loadState == AudioDataLoadState.Unloaded)
+                {
+                    shutterSfx.LoadAudioData();
+                }
+                shutterAudioSource.PlayOneShot(shutterSfx, cameraShutterVolume);
             }
         }
 

@@ -57,6 +57,7 @@ public class SequenceQTE : MonoBehaviour
     private float timer = 0f;
     private int lastTimerSecond = 0;
     private bool isActive = false;
+    private bool isFinishing = false;
     private static SequenceQTE activeSequenceQTEInstance;
     private static int lastActiveFrame = -1;
 
@@ -68,16 +69,25 @@ public class SequenceQTE : MonoBehaviour
     }
 
     public static bool IsAnySequenceQTEActive =>
-        (activeSequenceQTEInstance != null && activeSequenceQTEInstance.isActive && activeSequenceQTEInstance.gameObject.activeInHierarchy)
+        (activeSequenceQTEInstance != null && (activeSequenceQTEInstance.isActive || activeSequenceQTEInstance.isFinishing) && activeSequenceQTEInstance.gameObject.activeInHierarchy)
         || (lastActiveFrame >= 0 && Time.frameCount <= lastActiveFrame + 1);
 
     private Vector3 originalPanelPosition;
     private Coroutine shakeCoroutine;
     private Coroutine fadeCoroutine;
     private Sprite[] originalKeyBoxSprites;
+    private bool hasInitializedUi;
 
     private void Awake()
     {
+        EnsureUiInitialized();
+    }
+
+    private void EnsureUiInitialized()
+    {
+        if (hasInitializedUi) return;
+        hasInitializedUi = true;
+
         if (keyBoxes != null)
         {
             originalKeyBoxSprites = new Sprite[keyBoxes.Length];
@@ -107,6 +117,7 @@ public class SequenceQTE : MonoBehaviour
             lastActiveFrame = Time.frameCount;
             isActive = false;
         }
+        isFinishing = false;
         if (activeSequenceQTEInstance == this) activeSequenceQTEInstance = null;
     }
 
@@ -218,10 +229,20 @@ public class SequenceQTE : MonoBehaviour
     [ContextMenu("Start QTE Test")]
     public void StartQTE()
     {
+        EnsureUiInitialized();
         if (possibleKeys == null || possibleKeys.Length == 0)
         {
             Debug.LogWarning("QTE tidak dapat dimulai karena daftar tombol kosong.");
             return;
+        }
+
+        if (!gameObject.activeSelf)
+        {
+            gameObject.SetActive(true);
+        }
+        if (!enabled)
+        {
+            enabled = true;
         }
 
         CancelInvoke(nameof(HidePanel));
@@ -244,7 +265,14 @@ public class SequenceQTE : MonoBehaviour
         {
             qtePanelTransform.anchoredPosition = originalPanelPosition;
             qtePanelTransform.gameObject.SetActive(true);
-            fadeCoroutine = StartCoroutine(FadeCanvasGroup(0f, 1f));
+            if (gameObject.activeInHierarchy)
+            {
+                fadeCoroutine = StartCoroutine(FadeCanvasGroup(0f, 1f));
+            }
+            else if (qteCanvasGroup != null)
+            {
+                qteCanvasGroup.alpha = 1f;
+            }
         }
 
         for (int i = 0; i < 4; i++)
@@ -303,8 +331,8 @@ public class SequenceQTE : MonoBehaviour
     private void SuccessQTE()
     {
         isActive = false;
+        isFinishing = true;
         lastActiveFrame = Time.frameCount;
-        if (activeSequenceQTEInstance == this) activeSequenceQTEInstance = null;
         PlayQTESfx(successSfx);
         Debug.Log("QTE BERHASIL!");
         onSuccess?.Invoke();
@@ -320,8 +348,8 @@ public class SequenceQTE : MonoBehaviour
         }
 
         isActive = false;
+        isFinishing = true;
         lastActiveFrame = Time.frameCount;
-        if (activeSequenceQTEInstance == this) activeSequenceQTEInstance = null;
         Debug.Log("QTE GAGAL!");
         onFail?.Invoke();
         if (fadeCoroutine != null) StopCoroutine(fadeCoroutine);
@@ -360,6 +388,8 @@ public class SequenceQTE : MonoBehaviour
     private void HidePanel()
     {
         if (qtePanelTransform != null) qtePanelTransform.gameObject.SetActive(false);
+        isFinishing = false;
+        if (activeSequenceQTEInstance == this) activeSequenceQTEInstance = null;
 
         // 2. Aktifkan kembali kontrol gerak Player
         SetPlayerControl(true);

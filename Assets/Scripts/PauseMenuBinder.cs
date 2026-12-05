@@ -4,6 +4,10 @@ using UnityEngine.SceneManagement;
 
 public class PauseMenuBinder : MonoBehaviour
 {
+    [Header("Speaker Icons")]
+    public Sprite speakerOnSprite;
+    public Sprite speakerMuteSprite;
+
     private void Awake()
     {
         BindButtons();
@@ -69,7 +73,8 @@ public class PauseMenuBinder : MonoBehaviour
             }
             else if (btnName.Contains("audio") || btnName.Contains("sound") || btnName.Contains("mute"))
             {
-                btn.onClick.RemoveListener(OnToggleAudioClicked);
+                DisablePersistentListeners(btn);
+                btn.onClick.RemoveAllListeners();
                 btn.onClick.AddListener(OnToggleAudioClicked);
             }
         }
@@ -125,28 +130,78 @@ public class PauseMenuBinder : MonoBehaviour
     public void OnToggleAudioClicked()
     {
         Debug.Log("[PauseMenuBinder] Toggle Audio diklik.");
+        AudioManager.ToggleAudioStatic();
+        RefreshMuteButtonIcon();
+    }
+
+    private Image FindVisibleAudioIconImage(Button btn)
+    {
+        if (btn == null) return null;
+
+        Transform explicitIcon = btn.transform.Find("AudioIcon");
+        if (explicitIcon != null)
+        {
+            Image explicitImg = explicitIcon.GetComponent<Image>();
+            if (explicitImg != null) return explicitImg;
+        }
+
+        Image[] images = btn.GetComponentsInChildren<Image>(true);
+        for (int i = 0; i < images.Length; i++)
+        {
+            Image img = images[i];
+            if (img == null || img.gameObject == btn.gameObject) continue;
+            if (img.gameObject.name.ToLower().Contains("icon") || img.color.a > 0.05f || img.sprite != null)
+            {
+                return img;
+            }
+        }
+
+        if (btn.targetGraphic is Image targetImg && targetImg != null && (targetImg.color.a > 0.05f || targetImg.gameObject != btn.gameObject))
+        {
+            return targetImg;
+        }
+
+        return btn.GetComponent<Image>();
+    }
+
+    private Sprite ResolveSpeakerSprite(bool isMuted)
+    {
         if (AudioManager.Instance != null)
         {
-            AudioManager.Instance.ToggleAudio();
+            Sprite s = isMuted ? AudioManager.Instance.speakerMuteSprite : AudioManager.Instance.speakerOnSprite;
+            if (s != null) return s;
         }
-        else
+
+        Sprite local = isMuted ? speakerMuteSprite : speakerOnSprite;
+        if (local != null) return local;
+
+        foreach (Sprite sp in Resources.FindObjectsOfTypeAll<Sprite>())
         {
-            AudioListener.volume = AudioListener.volume > 0.01f ? 0f : 1f;
+            if (sp == null) continue;
+            string n = sp.name.ToLower();
+            if (isMuted && n.Contains("speaker") && n.Contains("mute")) return sp;
+            if (!isMuted && n.Contains("speaker") && n.Contains("on")) return sp;
         }
-        RefreshMuteButtonIcon();
+
+        return null;
     }
 
     public void RefreshMuteButtonIcon()
     {
         bool isMuted = AudioManager.Instance != null
             ? AudioManager.Instance.IsMuted
-            : AudioListener.volume <= 0.01f;
-        Sprite iconSprite = AudioManager.Instance != null
-            ? (isMuted ? AudioManager.Instance.speakerMuteSprite : AudioManager.Instance.speakerOnSprite)
-            : null;
+            : AudioManager.IsAudioMuted;
+        Sprite iconSprite = ResolveSpeakerSprite(isMuted);
         if (iconSprite == null) return;
 
         Button[] buttons = GetComponentsInChildren<Button>(true);
+        if (buttons == null || buttons.Length == 0)
+        {
+            Canvas canvas = GetComponentInParent<Canvas>(true);
+            if (canvas != null) buttons = canvas.GetComponentsInChildren<Button>(true);
+        }
+        if (buttons == null) return;
+
         foreach (Button btn in buttons)
         {
             if (btn == null) continue;
@@ -154,9 +209,14 @@ public class PauseMenuBinder : MonoBehaviour
             string btnName = btn.gameObject.name.ToLower();
             if (!btnName.Contains("audio") && !btnName.Contains("sound") && !btnName.Contains("mute")) continue;
 
-            Image icon = btn.GetComponent<Image>();
-            if (icon == null) icon = btn.GetComponentInChildren<Image>(true);
-            if (icon != null) icon.sprite = iconSprite;
+            Image icon = FindVisibleAudioIconImage(btn);
+            if (icon != null)
+            {
+                icon.sprite = iconSprite;
+                icon.enabled = true;
+                icon.preserveAspect = true;
+                if (icon.color.a < 0.1f) icon.color = Color.white;
+            }
         }
     }
 

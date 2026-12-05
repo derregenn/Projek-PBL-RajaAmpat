@@ -443,7 +443,7 @@ MonoBehaviour:
   requiredActiveObjectiveID: 
   requiredCompletedQuestID: 
   countsAsGlobalTrash: 0
-  collectSound: {fileID: 0}
+  collectSound: {fileID: 8300000, guid: 26fc66aeca6e1094bb3319a3a36353e6, type: 3}
   holdQTE: {fileID: 3991529128031966693}
   crouchWhileHolding: 0
   collectibleUIText: {fileID: 0}
@@ -451,19 +451,7 @@ MonoBehaviour:
   nextStandaloneObjectivePrompt: 
   onInteractComplete:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 162352378}
-        m_TargetAssemblyTypeName: MasterQuestManager, Assembly-CSharp
-        m_MethodName: AddBuluSeribu
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
   customPrompt: 
 --- !u!212 &105710993
 SpriteRenderer:
@@ -733,17 +721,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 29ae47f98501eeb409005f29f264a0af, type: 3}
---- !u!114 &162352378 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 2969053353881573139, guid: 29ae47f98501eeb409005f29f264a0af, type: 3}
-  m_PrefabInstance: {fileID: 162352377}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2977c87d74df271468b30849ee42ab67, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MasterQuestManager
 --- !u!1 &192646138
 GameObject:
   m_ObjectHideFlags: 0
@@ -1144,7 +1121,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 778457785774907932, guid: d9eef132e72927948852f0a723f816bb, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 778457785774907932, guid: d9eef132e72927948852f0a723f816bb, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1428,7 +1405,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDiving
   swimSpeed: 8
-  waterGravity: 0.5
+  waterGravity: 0
   isDiving: 0
 --- !u!82 &319518436 stripped
 AudioSource:
@@ -1447,7 +1424,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 319518433}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3025d55badd1ca545ae364f27b457d41, type: 3}
   m_Name: 
@@ -3063,6 +3040,9 @@ MonoBehaviour:
   cornerSegments: 8
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
+  showBottomArrow: 1
+  arrowWidth: 24
+  arrowHeight: 14
 --- !u!1 &815675450
 GameObject:
   m_ObjectHideFlags: 0
@@ -3099,7 +3079,7 @@ MonoBehaviour:
   requiredActiveObjectiveID: 
   requiredCompletedQuestID: 
   countsAsGlobalTrash: 0
-  collectSound: {fileID: 0}
+  collectSound: {fileID: 8300000, guid: 26fc66aeca6e1094bb3319a3a36353e6, type: 3}
   holdQTE: {fileID: 3991529128031966693}
   crouchWhileHolding: 0
   collectibleUIText: {fileID: 0}
@@ -3107,19 +3087,7 @@ MonoBehaviour:
   nextStandaloneObjectivePrompt: 
   onInteractComplete:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 162352378}
-        m_TargetAssemblyTypeName: MasterQuestManager, Assembly-CSharp
-        m_MethodName: AddBuluSeribu
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
   customPrompt: 
 --- !u!212 &815675452
 SpriteRenderer:
@@ -3609,7 +3577,7 @@ MonoBehaviour:
   requiredActiveObjectiveID: 
   requiredCompletedQuestID: 
   countsAsGlobalTrash: 0
-  collectSound: {fileID: 0}
+  collectSound: {fileID: 8300000, guid: 26fc66aeca6e1094bb3319a3a36353e6, type: 3}
   holdQTE: {fileID: 3991529128031966693}
   crouchWhileHolding: 0
   collectibleUIText: {fileID: 0}
@@ -4048,7 +4016,7 @@ MonoBehaviour:
   requiredActiveObjectiveID: 
   requiredCompletedQuestID: 
   countsAsGlobalTrash: 0
-  collectSound: {fileID: 0}
+  collectSound: {fileID: 8300000, guid: 26fc66aeca6e1094bb3319a3a36353e6, type: 3}
   holdQTE: {fileID: 3991529128031966693}
   crouchWhileHolding: 0
   collectibleUIText: {fileID: 0}
@@ -4804,7 +4772,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1282438920}
-  - component: {fileID: 1282438919}
+  - component: {fileID: 1282438921}
   m_Layer: 0
   m_Name: AmbienceUnderwater
   m_TagString: Untagged
@@ -4812,103 +4780,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!82 &1282438919
-AudioSource:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1282438918}
-  m_Enabled: 1
-  serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
-  m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 11dad3f775afecc4dbfad0a8774a8b81, type: 3}
-  m_PlayOnAwake: 1
-  m_Volume: 0.3
-  m_Pitch: 1
-  Loop: 1
-  Mute: 0
-  Spatialize: 0
-  SpatializePostEffects: 0
-  Priority: 128
-  DopplerLevel: 0
-  MinDistance: 55
-  MaxDistance: 85
-  Pan2D: 0
-  rolloffMode: 1
-  BypassEffects: 0
-  BypassListenerEffects: 0
-  BypassReverbZones: 0
-  rolloffCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: 1
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  panLevelCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  spreadCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  reverbZoneMixCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
 --- !u!4 &1282438920
 Transform:
   m_ObjectHideFlags: 0
@@ -4924,6 +4795,28 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1282438921
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1282438918}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ec8a9c6571b29f448b32590507915de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SeamlessLoopCrossfade
+  audioClip: {fileID: 8300000, guid: 11dad3f775afecc4dbfad0a8774a8b81, type: 3}
+  outputMixerGroup: {fileID: 0}
+  maxVolume: 0.3
+  crossfadeDuration: 2
+  playOnStart: 1
+  watchLegacyBgmSource: {fileID: 0}
+  initialFadeInDuration: 0
+  is3DSpatial: 1
+  minDistance: 55
+  maxDistance: 85
 --- !u!1 &1293701527
 GameObject:
   m_ObjectHideFlags: 0
@@ -4961,7 +4854,7 @@ MonoBehaviour:
   promptPanel: {fileID: 1197360654}
   interactKey: 101
   fadeBlackScreen: {fileID: 1810099234}
-  seaTransitionSfx: {fileID: 0}
+  seaTransitionSfx: {fileID: 8300000, guid: 819cdb8354acfeb4f8da266d462bc73f, type: 3}
   requiredActiveObjectiveID: 
   requiredActiveOrCompletedQuestID: 
   requiredCompletedQuestID: 
@@ -5002,7 +4895,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -2.9816132, y: -0.75409317}
+  m_Offset: {x: -2.9816132, y: 1.0857618}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
@@ -5012,7 +4905,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 101.0569, y: 15.742935}
+  m_Size: {x: 101.0569, y: 12.063225}
   m_EdgeRadius: 0
 --- !u!4 &1293701530
 Transform:
@@ -5563,7 +5456,7 @@ MonoBehaviour:
   requiredActiveObjectiveID: 
   requiredCompletedQuestID: 
   countsAsGlobalTrash: 0
-  collectSound: {fileID: 0}
+  collectSound: {fileID: 8300000, guid: 26fc66aeca6e1094bb3319a3a36353e6, type: 3}
   holdQTE: {fileID: 3991529128031966693}
   crouchWhileHolding: 0
   collectibleUIText: {fileID: 0}
@@ -6094,7 +5987,7 @@ MonoBehaviour:
   requiredActiveObjectiveID: 
   requiredCompletedQuestID: 
   countsAsGlobalTrash: 0
-  collectSound: {fileID: 0}
+  collectSound: {fileID: 8300000, guid: 26fc66aeca6e1094bb3319a3a36353e6, type: 3}
   holdQTE: {fileID: 3991529128031966693}
   crouchWhileHolding: 0
   collectibleUIText: {fileID: 0}
@@ -6102,19 +5995,7 @@ MonoBehaviour:
   nextStandaloneObjectivePrompt: 
   onInteractComplete:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 162352378}
-        m_TargetAssemblyTypeName: MasterQuestManager, Assembly-CSharp
-        m_MethodName: AddBuluSeribu
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 5
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
   customPrompt: 
 --- !u!212 &1552194312
 SpriteRenderer:
@@ -6330,7 +6211,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3025d55badd1ca545ae364f27b457d41, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Dialogue
-  InteractPrompt: {fileID: 854278293}
+  InteractPrompt: {fileID: 0}
   DialogueBox: {fileID: 802905260}
   DialogueText: {fileID: 1205617454}
   PlayerDialogueBox: {fileID: 802905260}
@@ -6842,6 +6723,10 @@ PrefabInstance:
     - target: {fileID: 918273645000000033, guid: d2aece6feb5024345b1b546076faaf47, type: 3}
       propertyPath: m_ActiveFontFeatures.Array.size
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 918273645000000051, guid: d2aece6feb5024345b1b546076faaf47, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -272
       objectReference: {fileID: 0}
     - target: {fileID: 1614456657876764101, guid: d2aece6feb5024345b1b546076faaf47, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
@@ -7448,13 +7333,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6ec8a9c6571b29f448b32590507915de, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SeamlessLoopCrossfade
-  audioClip: {fileID: 8300000, guid: 875d6e90267ff044aa18e9aa51f45fb8, type: 3}
+  audioClip: {fileID: 8300000, guid: f6284f7822ea28542854311962ab765f, type: 3}
   outputMixerGroup: {fileID: 0}
-  maxVolume: 0.1
-  crossfadeDuration: 0.2
+  maxVolume: 0.75
+  crossfadeDuration: 0.9
   playOnStart: 1
   watchLegacyBgmSource: {fileID: 0}
-  initialFadeInDuration: 1.5
+  initialFadeInDuration: 0
   is3DSpatial: 0
   minDistance: 5
   maxDistance: 30
@@ -7484,7 +7369,7 @@ Transform:
   m_GameObject: {fileID: 1951564613}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -7.52524, y: -15.9, z: 0}
+  m_LocalPosition: {x: -7.52524, y: -10.6, z: 0}
   m_LocalScale: {x: 5, y: 8, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -8205,26 +8090,14 @@ MonoBehaviour:
   requiredHolds: 1
   timeLimit: 7
   failOnRelease: 0
-  objectiveID: tebing_piaynemo
+  objectiveID: 
   audioSource: {fileID: 0}
   successSfx: {fileID: 8300000, guid: 638382076d23c1b44b66fc984534f999, type: 3}
   failSfx: {fileID: 8300000, guid: d2f2246e6cab3c24faede3fbdf6ec116, type: 3}
   sfxVolume: 1
   onSuccess:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: StepClimbing, Assembly-CSharp
-        m_MethodName: OnQTESuccess
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
   onFail:
     m_PersistentCalls:
       m_Calls: []
@@ -8313,7 +8186,7 @@ RectTransform:
   m_GameObject: {fileID: 1589824899928541455}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 3, y: 3, z: 0}
+  m_LocalScale: {x: 3, y: 3, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 6179916474044808773}

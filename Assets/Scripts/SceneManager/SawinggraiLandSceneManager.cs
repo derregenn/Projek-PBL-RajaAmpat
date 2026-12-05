@@ -26,10 +26,35 @@ public class SawinggraiLandSceneManager : MonoBehaviour
     [Tooltip("NPC saat quest sudah terbuka")]
     [SerializeField] private GameObject npcUnlocked;
 
+    private GameObject triggerLaut;
+
     private void Awake()
     {
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
+        CacheSeaTrigger();
+    }
+
+    private void CacheSeaTrigger()
+    {
+        if (triggerLaut != null) return;
+        UnityEngine.SceneManagement.Scene sc = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+        if (!sc.isLoaded) return;
+        foreach (GameObject root in sc.GetRootGameObjects())
+        {
+            if (root == null) continue;
+            if (root.name == "Trigger_Laut")
+            {
+                triggerLaut = root;
+                return;
+            }
+            Transform found = root.transform.Find("Trigger_Laut");
+            if (found != null)
+            {
+                triggerLaut = found.gameObject;
+                return;
+            }
+        }
     }
 
     private void Start()
@@ -84,20 +109,31 @@ public class SawinggraiLandSceneManager : MonoBehaviour
             penjualFotoAfterQuest.SetActive(stage >= 7); // Baru bisa diajak bicara setelah selesai quest
         }
 
+        bool isBirdPhotoQuestActive = stage == 6
+            || (stage < 7 && QuestController.Instance != null
+                && (QuestController.Instance.IsQuestActive("04_Sawinggrai")
+                    || QuestController.Instance.IsQuestActive("03_Sawinggrai")));
+
         if (stepCendrawasih != null && stepCendrawasih.Length > 0)
         {
             for (int i = 0; i < stepCendrawasih.Length; i++)
             {
                 if (stepCendrawasih[i] != null)
                 {
-                    stepCendrawasih[i].SetActive(stage == 6); // Semua langkah aktif saat stage 6, mati saat stage lain
+                    stepCendrawasih[i].SetActive(isBirdPhotoQuestActive);
                 }
             }
         }
 
         if (burungCendrawasih != null)
         {
-            burungCendrawasih.SetActive(stage >= 6 && stage <= 7); // Cendrawasih aktif saat pemain free roam, mati saat sudah disuruh Warlok 2
+            burungCendrawasih.SetActive(isBirdPhotoQuestActive || stage == 7);
+        }
+
+        CacheSeaTrigger();
+        if (triggerLaut != null)
+        {
+            triggerLaut.SetActive(stage >= 3);
         }
 
         // 3. PENGATURAN NPC LOCKED & UNLOCKED (Baru terbuka setelah Quest 3 / Stage 7 selesai)

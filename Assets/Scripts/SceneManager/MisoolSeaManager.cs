@@ -15,6 +15,11 @@ public class MisoolSeaManager : MonoBehaviour
 
     private void Start()
     {
+        if (MasterQuestManager.Instance != null)
+        {
+            MasterQuestManager.Instance.SetActiveIsland(IslandType.Misool);
+            MasterQuestManager.Instance.EnsureStageInitialized();
+        }
         RefreshSeaState();
     }
 

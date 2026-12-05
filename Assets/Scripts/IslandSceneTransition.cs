@@ -18,6 +18,12 @@ public class IslandSceneTransition : MonoBehaviour, IInteractable
     [TextArea(2, 4)]
     [SerializeField] private string epilogCutsceneText = "";
     [SerializeField] private float epilogMinDisplayDuration = 0.5f;
+    [Tooltip("Durasi fade in/out panel epilog cutscene (detik).")]
+    [SerializeField, Min(0.05f)] private float epilogPanelFadeDuration = 0.6f;
+    [Tooltip("Jika aktif, panel epilog otomatis lanjut/selesai setelah durasi habis (pemain tetap bisa klik untuk skip).")]
+    [SerializeField] private bool autoAdvanceEpilog = true;
+    [Tooltip("Durasi tampil panel epilog sebelum otomatis lanjut ke credits / selesai (detik).")]
+    [SerializeField, Min(0f)] private float epilogAutoAdvanceDuration = 5.0f;
     [SerializeField] private Sprite creditsPanelSprite;
 
     [Header("Objective Tracker & Prompt (Opsional)")]
@@ -336,16 +342,17 @@ public class IslandSceneTransition : MonoBehaviour, IInteractable
         blackImg.raycastTarget = false;
 
         // Smoothly reveal Epilog_Airstrip
+        float revealDur = Mathf.Max(0.05f, epilogPanelFadeDuration);
         float t = 0f;
-        while (t < 0.4f)
+        while (t < revealDur)
         {
             t += Time.unscaledDeltaTime;
-            epilogImg.color = new Color(1f, 1f, 1f, Mathf.Clamp01(t / 0.4f));
+            epilogImg.color = new Color(1f, 1f, 1f, Mathf.Clamp01(t / revealDur));
             yield return null;
         }
         epilogImg.color = Color.white;
 
-        // Tunggu input Left Click untuk langsung melanjutkan dari cutscene Epilog_Airstrip
+        // Tunggu input Left Click untuk skip ATAU auto-advance sesuai durasi Inspector
         int epilogStartFrame = Time.frameCount;
         float epilogDisplayElapsed = 0f;
         while (true)
@@ -354,6 +361,12 @@ public class IslandSceneTransition : MonoBehaviour, IInteractable
             if (epilogDisplayElapsed >= Mathf.Max(0f, epilogMinDisplayDuration)
                 && Time.frameCount > epilogStartFrame
                 && Input.GetMouseButtonDown(0))
+            {
+                break;
+            }
+            if (autoAdvanceEpilog
+                && epilogAutoAdvanceDuration > 0f
+                && epilogDisplayElapsed >= Mathf.Max(epilogMinDisplayDuration, epilogAutoAdvanceDuration))
             {
                 break;
             }

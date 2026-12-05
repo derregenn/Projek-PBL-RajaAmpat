@@ -22,6 +22,9 @@ public class MisoolLandSceneManager : MonoBehaviour
     [Tooltip("NPC saat quest sudah terbuka")]
     [SerializeField] private GameObject npcUnlocked;
 
+    private GameObject triggerLautHama;
+    private GameObject triggerLautManta;
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -34,6 +37,34 @@ public class MisoolLandSceneManager : MonoBehaviour
         // Pastikan tourGuideEnd selalu mati di awal sebelum stage dibaca
         if (tourGuideEnd != null)
             tourGuideEnd.SetActive(false);
+
+        CacheSeaTriggers();
+    }
+
+    private void CacheSeaTriggers()
+    {
+        UnityEngine.SceneManagement.Scene sc = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+        if (!sc.isLoaded) return;
+
+        foreach (GameObject root in sc.GetRootGameObjects())
+        {
+            if (root == null) continue;
+            if (triggerLautHama == null && root.name == "Trigger_Laut Hama")
+                triggerLautHama = root;
+            else if (triggerLautHama == null)
+            {
+                Transform t = root.transform.Find("Trigger_Laut Hama");
+                if (t != null) triggerLautHama = t.gameObject;
+            }
+
+            if (triggerLautManta == null && root.name == "Trigger_Laut Manta")
+                triggerLautManta = root;
+            else if (triggerLautManta == null)
+            {
+                Transform t = root.transform.Find("Trigger_Laut Manta");
+                if (t != null) triggerLautManta = t.gameObject;
+            }
+        }
     }
 
     private void Start()
@@ -122,6 +153,16 @@ public class MisoolLandSceneManager : MonoBehaviour
             npcLocked.SetActive(!isUnlocked);
             npcUnlocked.SetActive(isUnlocked);
         }
+
+        CacheSeaTriggers();
+        if (triggerLautHama != null)
+        {
+            triggerLautHama.SetActive(stage >= 2);
+        }
+        if (triggerLautManta != null)
+        {
+            triggerLautManta.SetActive(stage >= 7);
+        }
     }
 
     public void StartTourGuideDialogueAfterTurtleRescue()
@@ -161,6 +202,25 @@ public class MisoolLandSceneManager : MonoBehaviour
         questGiver.GiveQuest();
     }
 
+    public void StartTourGuideEndDialogue()
+    {
+        if (tourGuideEnd == null)
+        {
+            Debug.LogError("[MisoolLandSceneManager] Tour Guide End tidak ditemukan.", this);
+            return;
+        }
+
+        tourGuideEnd.SetActive(true);
+        Dialogue dialogue = tourGuideEnd.GetComponentInChildren<Dialogue>(true);
+        if (dialogue == null)
+        {
+            Debug.LogError("[MisoolLandSceneManager] Dialogue Tour Guide End tidak ditemukan.", this);
+            return;
+        }
+
+        dialogue.StartDialogue();
+    }
+
     // Dipanggil saat Event OnDialogueEnd() Ibu-Ibu di Point 9 Selesai
     public void TriggerPoint9FadeAndTourGuide()
     {
@@ -196,11 +256,7 @@ public class MisoolLandSceneManager : MonoBehaviour
         // 4. Jalankan Dialog Penutup Tour Guide (Point 9)
         if (tourGuideEnd != null)
         {
-            Dialogue tgDialogue = tourGuideEnd.GetComponent<Dialogue>();
-            if (tgDialogue != null)
-            {
-                tgDialogue.StartDialogue();
-            }
+            StartTourGuideEndDialogue();
         }
     }
 }

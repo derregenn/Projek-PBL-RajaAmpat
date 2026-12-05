@@ -489,8 +489,34 @@ public class CanvasHUDAutoBinder : MonoBehaviour
         return 1f;
     }
 
+    private void Update()
+    {
+        if (currentJournalButtonGo != null && currentJournalButtonGo.activeSelf)
+        {
+            bool blockedByDialogue = Dialogue.IsAnyDialogueActive || InteractionInputLock.IsDialogueActive;
+            Button btn = currentJournalButtonGo.GetComponent<Button>();
+            if (btn != null && btn.interactable == blockedByDialogue)
+            {
+                btn.interactable = !blockedByDialogue;
+            }
+            Image img = currentJournalButtonGo.GetComponent<Image>();
+            if (img != null)
+            {
+                float targetAlpha = blockedByDialogue ? 0.45f : 1f;
+                if (!Mathf.Approximately(img.color.a, targetAlpha))
+                {
+                    Color c = img.color;
+                    c.a = targetAlpha;
+                    img.color = c;
+                }
+            }
+        }
+    }
+
     private void OnJournalButtonClicked()
     {
+        if (Dialogue.IsAnyDialogueActive || InteractionInputLock.IsDialogueActive) return;
+
         if (QuestJournalManager.Instance != null)
         {
             QuestJournalManager.Instance.ToggleQuestTab();

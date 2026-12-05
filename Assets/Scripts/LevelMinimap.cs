@@ -447,15 +447,94 @@ public class LevelMinimap : MonoBehaviour
         }
     }
 
+    private static bool IsSlotQuestCompleted(string sceneName, int targetIndex)
+    {
+        if (string.IsNullOrEmpty(sceneName)) return false;
+
+        switch (sceneName)
+        {
+            case "03_Pianemo":
+                if (QuestJournalManager.IsIslandCompletedPersistent(IslandName.Piaynemo)) return true;
+                if (targetIndex == 0) return QuestJournalManager.HasCompletedQuestIDPersistent("02_Piaynemo");
+                if (targetIndex == 1) return QuestJournalManager.HasCompletedQuestIDPersistent("04_Piaynemo");
+                if (targetIndex == 2) return QuestJournalManager.HasCompletedQuestIDPersistent("05_Piaynemo");
+                return false;
+
+            case "04_Misool":
+                if (QuestJournalManager.IsIslandCompletedPersistent(IslandName.Misool)) return true;
+                if (targetIndex == 0) return QuestJournalManager.HasCompletedQuestIDPersistent("01_Misool");
+                if (targetIndex == 1) return QuestJournalManager.HasCompletedQuestIDPersistent("05_Misool");
+                if (targetIndex == 2) return QuestJournalManager.HasCompletedQuestIDPersistent("08_Misool");
+                return false;
+
+            case "05_Arborek":
+                if (QuestJournalManager.IsIslandCompletedPersistent(IslandName.Arborek)) return true;
+                if (targetIndex == 0) return QuestJournalManager.HasCompletedQuestIDPersistent("02_Arborek");
+                if (targetIndex == 1) return QuestJournalManager.HasCompletedQuestIDPersistent("04_Arborek");
+                if (targetIndex == 2) return QuestJournalManager.HasCompletedQuestIDPersistent("05_Arborek");
+                return false;
+
+            case "06_Sawinggrai":
+                if (QuestJournalManager.IsIslandCompletedPersistent(IslandName.Sawinggrai)) return true;
+                if (targetIndex == 0) return QuestJournalManager.HasCompletedQuestIDPersistent("01_Sawinggrai");
+                if (targetIndex == 1) return QuestJournalManager.HasCompletedQuestIDPersistent("03_Sawinggrai")
+                    || QuestJournalManager.HasCompletedQuestIDPersistent("02_SawinggraiKembali");
+                if (targetIndex == 2) return QuestJournalManager.HasCompletedQuestIDPersistent("05_Sawinggrai");
+                return false;
+
+            case "07_Friwen":
+                if (QuestJournalManager.IsIslandCompletedPersistent(IslandName.Friwen)) return true;
+                if (targetIndex == 0) return QuestJournalManager.HasCompletedQuestIDPersistent("01_Friwen");
+                if (targetIndex == 1) return QuestJournalManager.HasCompletedQuestIDPersistent("02_Friwen");
+                if (targetIndex == 2) return QuestJournalManager.HasCompletedQuestIDPersistent("03_Friwen");
+                return false;
+
+            case "10_Gag":
+                if (QuestJournalManager.IsIslandCompletedPersistent(IslandName.Gag)) return true;
+                if (targetIndex == 0) return QuestJournalManager.HasCompletedQuestIDPersistent("01_Gag");
+                if (targetIndex == 1) return QuestJournalManager.HasCompletedQuestIDPersistent("05_Gag")
+                    || QuestJournalManager.HasCompletedQuestIDPersistent("07_Gag");
+                return false;
+
+            default:
+                return false;
+        }
+    }
+
+    private static bool IsMappedIslandScene(string sceneName)
+    {
+        return sceneName == "03_Pianemo"
+            || sceneName == "04_Misool"
+            || sceneName == "05_Arborek"
+            || sceneName == "06_Sawinggrai"
+            || sceneName == "07_Friwen"
+            || sceneName == "10_Gag";
+    }
+
     void CheckPassedQuests()
     {
         if (player == null || startPoint == null || endPoint == null) return;
 
+        string activeSceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+        bool useQuestCompletion = IsMappedIslandScene(activeSceneName);
         bool isMovingRight = endPoint.position.x >= startPoint.position.x;
 
         foreach (var marker in questMarkers)
         {
-            if (marker.isPassed || marker.iconUI == null) continue;
+            if (marker.iconUI == null) continue;
+
+            if (useQuestCompletion)
+            {
+                bool completed = IsSlotQuestCompleted(activeSceneName, marker.targetIndex);
+                marker.isPassed = completed;
+                if (marker.iconUI.gameObject.activeSelf == completed)
+                {
+                    marker.iconUI.gameObject.SetActive(!completed);
+                }
+                continue;
+            }
+
+            if (marker.isPassed) continue;
 
             bool passed = false;
             if (marker.target == null)

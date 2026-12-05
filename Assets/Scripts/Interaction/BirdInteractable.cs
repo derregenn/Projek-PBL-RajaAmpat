@@ -124,7 +124,31 @@ public class BirdInteractable : MonoBehaviour
         {
             // Jika sudah 3x sukses, izinkan ambil foto
             SiapAmbilFoto();
+            return;
         }
+
+        StartCoroutine(TriggerNextQTEAfterFade(currentQTEProgress));
+    }
+
+    private IEnumerator TriggerNextQTEAfterFade(int nextQTEIndex)
+    {
+        while (SequenceQTE.IsAnySequenceQTEActive)
+            yield return null;
+
+        if (qteTriggers == null || nextQTEIndex >= qteTriggers.Length || qteTriggers[nextQTEIndex] == null)
+        {
+            Debug.LogWarning($"[Cenderawasih] QTE berikutnya pada indeks {nextQTEIndex} tidak ditemukan.");
+            yield break;
+        }
+
+        StealthQTEInteractable nextTrigger = qteTriggers[nextQTEIndex].GetComponent<StealthQTEInteractable>();
+        if (nextTrigger == null)
+        {
+            Debug.LogWarning($"[Cenderawasih] QTE Trigger '{qteTriggers[nextQTEIndex].name}' tidak memiliki StealthQTEInteractable.");
+            yield break;
+        }
+
+        nextTrigger.TriggerForPlayer(playerTarget);
     }
 
     // --------------------------------------------------------
@@ -265,6 +289,12 @@ public class BirdInteractable : MonoBehaviour
         // Matikan tulisan "Tekan F"
         if (promptFotoUI != null) promptFotoUI.SetActive(false);
 
+        if (birdAnimation != null)
+        {
+            Transform indikator = birdAnimation.transform.Find("IndikatorFoto");
+            if (indikator != null) indikator.gameObject.SetActive(false);
+        }
+
         if (flashEffect != null)
         {
             float delay = QuestJournalManager.Instance != null
@@ -275,13 +305,18 @@ public class BirdInteractable : MonoBehaviour
 
         if (QuestJournalManager.Instance != null)
         {
-            QuestJournalManager.Instance.CaptureSpecificPhoto(photoID, photoCaptureSfx, playerPhotoPoseSprite);
+            QuestJournalManager.Instance.CaptureSpecificPhotoWithFade(
+                photoID,
+                photoCaptureSfx,
+                playerPhotoPoseSprite,
+                () => onObjectiveEnd?.Invoke());
             QuestJournalManager.Instance.UnlockNewPage(pageIDToUnlock);
             Debug.Log($"[Cenderawasih] Foto ID {photoID} diambil & halaman jurnal ID {pageIDToUnlock} dibuka.");
         }
         else
         {
             Debug.LogWarning("[Cenderawasih] QuestJournalManager.Instance tidak ditemukan di scene!");
+            onObjectiveEnd?.Invoke();
         }
 
         if (QuestController.Instance != null && !string.IsNullOrEmpty(objectiveID))
@@ -290,7 +325,6 @@ public class BirdInteractable : MonoBehaviour
             Debug.Log($"[Cenderawasih] Objective '{objectiveID}' berhasil.");
         }
 
-        onObjectiveEnd?.Invoke();
     }
 
     private void MatikanFlash()

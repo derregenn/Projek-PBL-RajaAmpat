@@ -54,10 +54,12 @@ public class QuestTabUI : MonoBehaviour
     [Tooltip("Sorting order to ensure QuestTabUI renders above Canvas_HUD (order 50)")]
     public int journalSortingOrder = 100;
 
-    private void Awake()
+    public void Awake()
     {
         EnsureDropShadow();
         EnsureStandardTransform();
+        EnsureStandardJournalLayout();
+        EnsureStandardAwardsLayout();
         EnsureCanvasSortingOrder();
         EnsureStandardPageIndicator();
         RegisterToJournalManager();
@@ -67,6 +69,8 @@ public class QuestTabUI : MonoBehaviour
     {
         EnsureDropShadow();
         EnsureStandardTransform();
+        EnsureStandardJournalLayout();
+        EnsureStandardAwardsLayout();
         EnsureCanvasSortingOrder();
         EnsureStandardPageIndicator();
         RegisterToJournalManager();
@@ -77,6 +81,8 @@ public class QuestTabUI : MonoBehaviour
     {
         EnsureDropShadow();
         EnsureStandardTransform();
+        EnsureStandardJournalLayout();
+        EnsureStandardAwardsLayout();
         EnsureCanvasSortingOrder();
         EnsureStandardPageIndicator();
         RegisterToJournalManager();
@@ -176,6 +182,82 @@ public class QuestTabUI : MonoBehaviour
         }
 
         return 1f;
+    }
+
+    public void EnsureStandardJournalLayout()
+    {
+        RectTransform leftRt = transform.Find("LeftPanel") as RectTransform;
+        if (leftRt != null)
+        {
+            leftRt.anchorMin = new Vector2(0.5f, 0.5f);
+            leftRt.anchorMax = new Vector2(0.5f, 0.5f);
+            leftRt.pivot = new Vector2(0.5f, 0.5f);
+            leftRt.sizeDelta = new Vector2(427.3478f, 337.4456f);
+            leftRt.anchoredPosition = new Vector2(-276f, -80f);
+            leftRt.localScale = Vector3.one;
+        }
+
+        RectTransform rightRt = transform.Find("RightPanel") as RectTransform;
+        if (rightRt != null)
+        {
+            rightRt.anchorMin = new Vector2(0.5f, 0.5f);
+            rightRt.anchorMax = new Vector2(0.5f, 0.5f);
+            rightRt.pivot = new Vector2(0.5f, 0.5f);
+            rightRt.sizeDelta = new Vector2(455.902f, 307.3545f);
+            rightRt.anchoredPosition = new Vector2(297f, -80f);
+            rightRt.localScale = Vector3.one;
+        }
+
+        RectTransform labelRt = journalLabel != null
+            ? journalLabel.rectTransform
+            : transform.Find("JournalLabel") as RectTransform;
+        if (labelRt != null)
+        {
+            labelRt.anchorMin = new Vector2(0.5f, 0.5f);
+            labelRt.anchorMax = new Vector2(0.5f, 0.5f);
+            labelRt.pivot = new Vector2(0.5f, 0.5f);
+            labelRt.sizeDelta = new Vector2(148.4642f, 53.5544f);
+            labelRt.anchoredPosition = new Vector2(-272f, 138.03267f);
+            labelRt.localScale = Vector3.one;
+        }
+
+        RectTransform prevRt = prevPageButton != null
+            ? prevPageButton.GetComponent<RectTransform>()
+            : transform.Find("Btn_Prev") as RectTransform;
+        if (prevRt != null)
+        {
+            prevRt.anchorMin = new Vector2(0.5f, 0.5f);
+            prevRt.anchorMax = new Vector2(0.5f, 0.5f);
+            prevRt.pivot = new Vector2(0.5f, 0.5f);
+            prevRt.sizeDelta = new Vector2(60.4324f, 53.1642f);
+            prevRt.anchoredPosition = new Vector2(-314f, 7f);
+            prevRt.localScale = Vector3.one;
+        }
+
+        RectTransform nextRt = nextPageButton != null
+            ? nextPageButton.GetComponent<RectTransform>()
+            : transform.Find("Btn_Next") as RectTransform;
+        if (nextRt != null)
+        {
+            nextRt.anchorMin = new Vector2(0.5f, 0.5f);
+            nextRt.anchorMax = new Vector2(0.5f, 0.5f);
+            nextRt.pivot = new Vector2(0.5f, 0.5f);
+            nextRt.sizeDelta = new Vector2(60.4324f, 53.1642f);
+            nextRt.anchoredPosition = new Vector2(235.4f, 6.882f);
+            nextRt.localScale = Vector3.one;
+        }
+
+        foreach (TMPro.TMP_Text tmp in GetComponentsInChildren<TMPro.TMP_Text>(true))
+        {
+            if (tmp == null) continue;
+            string t = tmp.text;
+            if (!string.IsNullOrEmpty(t) &&
+                (t.IndexOf("Lorem ipsum", System.StringComparison.OrdinalIgnoreCase) >= 0
+                 || t.IndexOf("Boskyuh", System.StringComparison.OrdinalIgnoreCase) >= 0))
+            {
+                tmp.gameObject.SetActive(false);
+            }
+        }
     }
 
     public void EnsureCanvasSortingOrder()
@@ -343,6 +425,7 @@ public class QuestTabUI : MonoBehaviour
         EnsureCanvasSortingOrder();
         EnsureStandardPageIndicator();
         EnsureSpecialAwardsInCollectibles();
+        EnsureStandardAwardsLayout();
         EnsureQuestIconVisible();
 
         QuestJournalManager manager = QuestJournalManager.Instance;
@@ -456,6 +539,67 @@ public class QuestTabUI : MonoBehaviour
         NormalizeSpecialAwardTransform(awardRajaAmpat);
     }
 
+    public void EnsureStandardAwardsLayout()
+    {
+        Transform collectiblesTransform = transform.Find("Collectibles");
+        if (collectiblesTransform == null && awardGag != null)
+        {
+            collectiblesTransform = awardGag.transform.parent;
+        }
+        if (collectiblesTransform == null && awardPiaynemo != null)
+        {
+            collectiblesTransform = awardPiaynemo.transform.parent;
+        }
+        if (collectiblesTransform == null) return;
+
+        RectTransform colRt = collectiblesTransform as RectTransform;
+        if (colRt != null)
+        {
+            colRt.anchorMin = new Vector2(0.5f, 0.5f);
+            colRt.anchorMax = new Vector2(0.5f, 0.5f);
+            colRt.pivot = new Vector2(0.5f, 0.5f);
+            colRt.anchoredPosition = new Vector2(24f, 140f);
+            colRt.sizeDelta = new Vector2(580f, 76f);
+            colRt.localScale = Vector3.one;
+        }
+
+        Image[] orderedAwards = new Image[]
+        {
+            awardPiaynemo,
+            awardArborek,
+            awardMisool,
+            awardFriwen,
+            awardSawinggrai,
+            awardGag,
+            awardSecretEnding,
+            awardRajaAmpat
+        };
+
+        const int count = 8;
+        const float stepX = 68f;
+        const float startX = -((count - 1) * stepX) * 0.5f; // -238f .. +238f
+        for (int i = 0; i < orderedAwards.Length; i++)
+        {
+            Image img = orderedAwards[i];
+            if (img == null) continue;
+            if (img.transform.parent != collectiblesTransform)
+            {
+                img.transform.SetParent(collectiblesTransform, false);
+            }
+            img.preserveAspect = true;
+            RectTransform rt = img.rectTransform;
+            if (rt != null)
+            {
+                rt.anchorMin = new Vector2(0.5f, 0.5f);
+                rt.anchorMax = new Vector2(0.5f, 0.5f);
+                rt.pivot = new Vector2(0.5f, 0.5f);
+                rt.sizeDelta = new Vector2(60f, 60f);
+                rt.localScale = Vector3.one;
+                rt.anchoredPosition = new Vector2(startX + i * stepX, 0f);
+            }
+        }
+    }
+
     private Image FindOrCreateSpecialAward(Transform parent, string[] candidateNames, string createName, Vector2 anchoredPosition)
     {
         for (int i = 0; i < candidateNames.Length; i++)
@@ -477,8 +621,8 @@ public class QuestTabUI : MonoBehaviour
         rt.anchorMax = new Vector2(0.5f, 0.5f);
         rt.pivot = new Vector2(0.5f, 0.5f);
         rt.anchoredPosition = anchoredPosition;
-        rt.sizeDelta = new Vector2(87f, 76f);
-        rt.localScale = new Vector3(1f, 4.65f, 1f);
+        rt.sizeDelta = new Vector2(60f, 60f);
+        rt.localScale = Vector3.one;
 
         Image img = awardObj.GetComponent<Image>();
         img.preserveAspect = true;
@@ -491,7 +635,8 @@ public class QuestTabUI : MonoBehaviour
         img.preserveAspect = true;
         if (img.rectTransform != null)
         {
-            img.rectTransform.localScale = new Vector3(1f, 4.65f, 1f);
+            img.rectTransform.sizeDelta = new Vector2(60f, 60f);
+            img.rectTransform.localScale = Vector3.one;
         }
     }
 
@@ -501,7 +646,8 @@ public class QuestTabUI : MonoBehaviour
         img.preserveAspect = true;
         if (img.rectTransform != null)
         {
-            img.rectTransform.localScale = new Vector3(1f, 4.65f, 1f);
+            img.rectTransform.sizeDelta = new Vector2(60f, 60f);
+            img.rectTransform.localScale = Vector3.one;
         }
 
         if (manager.islandAwards == null) manager.islandAwards = new System.Collections.Generic.List<IslandAwardData>();

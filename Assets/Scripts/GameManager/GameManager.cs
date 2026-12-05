@@ -179,6 +179,8 @@ public class GameManager : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.Escape))
         {
+            if (Dialogue.WasEscapeConsumedByDialogueCancelThisFrame || Dialogue.IsAnyCancelableDialogueActive)
+                return;
             TogglePause();
         }
     }

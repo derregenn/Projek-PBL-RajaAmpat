@@ -13,42 +13,81 @@ public class PlayerDiving : MonoBehaviour
     [HideInInspector]
     public bool isDiving = false;
 
+    private Vector2 swimInput;
+    private bool hasCachedDefaultGravity = false;
+
+    private void Awake()
+    {
+        CacheComponents();
+    }
+
+    private void CacheComponents()
+    {
+        if (rb == null) rb = GetComponent<Rigidbody2D>();
+        if (playerScript == null) playerScript = GetComponent<Player>();
+        if (rb != null && !hasCachedDefaultGravity)
+        {
+            defaultGravity = rb.gravityScale;
+            hasCachedDefaultGravity = true;
+        }
+    }
+
     private void Start()
     {
-        rb = GetComponent<Rigidbody2D>();
-        playerScript = GetComponent<Player>();
-        
-        if (rb != null)
-        {
-            defaultGravity = rb.gravityScale; // Simpan gravitasi asli darat
-        }
+        CacheComponents();
 
-        // DIBERSIHKAN: Jangan aktifkan StartDiving() otomatis di sini!
+        string sceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+        if (!isDiving && sceneName.IndexOf("Laut", System.StringComparison.OrdinalIgnoreCase) >= 0)
+        {
+            StartDiving();
+        }
     }
 
     private void Update()
     {
+        CacheComponents();
         if (!isDiving || rb == null) return;
 
+        if (playerScript != null && playerScript.isMovementLocked)
+        {
+            swimInput = Vector2.zero;
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
+        float moveX = Input.GetAxisRaw("Horizontal");
+        float moveY = Input.GetAxisRaw("Vertical");
+        swimInput = new Vector2(moveX, moveY);
+        if (swimInput.sqrMagnitude > 1f) swimInput.Normalize();
+
+        rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+        rb.linearVelocity = swimInput * swimSpeed;
+    }
+
+    private void FixedUpdate()
+    {
+        if (!isDiving || rb == null) return;
         if (playerScript != null && playerScript.isMovementLocked)
         {
             rb.linearVelocity = Vector2.zero;
             return;
         }
 
-        // Kontrol renang bebas (kiri, kanan, atas, bawah) saat di air
-        float moveX = Input.GetAxisRaw("Horizontal");
-        float moveY = Input.GetAxisRaw("Vertical");
-
-        rb.linearVelocity = new Vector2(moveX * swimSpeed, moveY * swimSpeed);
+        rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+        rb.linearVelocity = swimInput * swimSpeed;
     }
 
     public void StartDiving()
     {
+        CacheComponents();
         if (isDiving) return;
 
         isDiving = true;
-        if (rb != null) rb.gravityScale = waterGravity; // Matikan gravitasi
+        if (rb != null)
+        {
+            rb.gravityScale = waterGravity;
+            rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+        }
         
         if (playerScript != null)
         {
@@ -60,10 +99,12 @@ public class PlayerDiving : MonoBehaviour
 
     public void StopDiving()
     {
+        CacheComponents();
         if (!isDiving) return;
 
         isDiving = false;
-        if (rb != null) rb.gravityScale = defaultGravity; // Kembalikan gravitasi darat
+        swimInput = Vector2.zero;
+        if (rb != null && hasCachedDefaultGravity) rb.gravityScale = defaultGravity;
         
         if (playerScript != null)
         {

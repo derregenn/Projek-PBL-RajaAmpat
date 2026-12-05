@@ -48,8 +48,9 @@ public class LandscapeViewInteractable : MonoBehaviour
                 return;
             }
             SetPromptVisible(true);
-            if (Input.GetKeyDown(KeyCode.F))
+            if (!InteractionInputLock.WasInteractKeyConsumedThisFrame && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F)))
             {
+                InteractionInputLock.ConsumeInteractKeyThisFrame();
                 StartCoroutine(RoutineViewing());
             }
         }

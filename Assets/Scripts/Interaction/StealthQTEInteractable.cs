@@ -43,11 +43,34 @@ public class StealthQTEInteractable : MonoBehaviour, IInteractable
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (isDone || qteRunning || !other.CompareTag(playerTag)) return;
+        TryTriggerQTE(other);
+    }
+
+    private void OnTriggerStay2D(Collider2D other)
+    {
+        TryTriggerQTE(other);
+    }
+
+    private void TryTriggerQTE(Collider2D other)
+    {
+        if (isDone || qteRunning || SequenceQTE.IsAnySequenceQTEActive || other == null || !other.CompareTag(playerTag)) return;
         if (!QuestProgressionGate.Passes(requiredActiveObjectiveID, string.Empty, requiredCompletedQuestID)) return;
 
-        playerTransform = other.transform;
-        playerRigidbody = other.attachedRigidbody;
+        BeginQTE(other.transform, other.attachedRigidbody);
+    }
+
+    public void TriggerForPlayer(Transform player)
+    {
+        if (player == null || isDone || qteRunning || SequenceQTE.IsAnySequenceQTEActive) return;
+        if (!QuestProgressionGate.Passes(requiredActiveObjectiveID, string.Empty, requiredCompletedQuestID)) return;
+
+        BeginQTE(player, player.GetComponent<Rigidbody2D>());
+    }
+
+    private void BeginQTE(Transform player, Rigidbody2D rigidbody)
+    {
+        playerTransform = player;
+        playerRigidbody = rigidbody;
         LockPlayerMovement();
 
         if (qteToTrigger != null)
