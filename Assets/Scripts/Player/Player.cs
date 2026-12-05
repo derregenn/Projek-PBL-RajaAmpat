@@ -23,6 +23,7 @@ public class Player : MonoBehaviour
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip swimClip;
     [SerializeField] private AudioClip defaultRunClip; // Suara cadangan jika tanah tidak terdaftar
+    [SerializeField] private AudioClip puddleRunClip; // Suara cadangan saat menginjak genangan air (Puddle)
     [SerializeField] private List<SurfaceAudioData> surfaceAudioList; // Setup daftar suara di Inspector
     [SerializeField, Range(0f, 1f)] private float movementVolume = 0.7f;
     [SerializeField, Range(0.1f, 3f)] private float audioPitch = 1f;
@@ -34,6 +35,7 @@ public class Player : MonoBehaviour
     // Dictionary pencarian cepat (Key: Jenis Tanah -> Value: Audio Clip)
     private Dictionary<SurfaceKind, AudioClip> surfaceAudioDict = new Dictionary<SurfaceKind, AudioClip>();
     private AudioClip currentRunClip;
+    private AudioClip currentGroundClip;
     private Collider2D lastSurfaceCollider;
     private BoxCollider2D cachedBoxCollider;
     private Vector2 standingColliderSize;
@@ -61,8 +63,13 @@ public class Player : MonoBehaviour
                 surfaceAudioDict.Add(data.surfaceKind, data.runClip);
             }
         }
+        if (!surfaceAudioDict.ContainsKey(SurfaceKind.Puddle) && puddleRunClip != null)
+        {
+            surfaceAudioDict.Add(SurfaceKind.Puddle, puddleRunClip);
+        }
 
         currentRunClip = defaultRunClip;
+        currentGroundClip = defaultRunClip;
 
         if (audioSource == null)
         {
@@ -360,6 +367,11 @@ public class Player : MonoBehaviour
         if (other == lastSurfaceCollider)
         {
             lastSurfaceCollider = null;
+            SurfaceType surface = other.GetComponent<SurfaceType>() ?? other.GetComponentInParent<SurfaceType>();
+            if (surface != null && surface.surfaceKind == SurfaceKind.Puddle)
+            {
+                currentRunClip = currentGroundClip != null ? currentGroundClip : defaultRunClip;
+            }
         }
     }
 
@@ -373,6 +385,10 @@ public class Player : MonoBehaviour
 
         if (surface != null && surfaceAudioDict.TryGetValue(surface.surfaceKind, out AudioClip clip))
         {
+            if (surface.surfaceKind != SurfaceKind.Puddle)
+            {
+                currentGroundClip = clip;
+            }
             currentRunClip = clip;
         }
     }
