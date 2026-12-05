@@ -2276,6 +2276,41 @@ public class QuestJournalManager : MonoBehaviour
         StartPhotoSequence(photoID, onComplete, captureSfx, 0f, true);
     }
 
+    public void CaptureSpecificPhotoWithFade(int photoID, AudioClip captureSfx, Sprite photoPoseSprite, Action onComplete = null)
+    {
+        CaptureSpecificPhoto(photoID, captureSfx, photoPoseSprite, () => StartCoroutine(FadeAfterPhotoSequence(onComplete)));
+    }
+
+    private IEnumerator FadeAfterPhotoSequence(Action onComplete)
+    {
+        ScreenFader screenFader = ScreenFader.Instance != null
+            ? ScreenFader.Instance
+            : FindFirstObjectByType<ScreenFader>();
+
+        if (screenFader != null)
+        {
+            yield return screenFader.FadeOutRoutine();
+            HidePolaroidPopup();
+            onComplete?.Invoke();
+            yield return screenFader.FadeInRoutine();
+            yield break;
+        }
+
+        UniversalFader universalFader = UniversalFader.Instance;
+        if (universalFader != null)
+        {
+            yield return universalFader.FadeOutRoutine();
+            HidePolaroidPopup();
+            onComplete?.Invoke();
+            yield return universalFader.FadeInRoutine();
+            yield break;
+        }
+
+        Debug.LogWarning("[QuestJournalManager] Screen fader tidak ditemukan setelah foto diambil.");
+        HidePolaroidPopup();
+        onComplete?.Invoke();
+    }
+
     public void TakeSpecificPhoto(int photoID, Action onComplete)
     {
         StartPhotoSequence(photoID, onComplete, null, 0f, false);

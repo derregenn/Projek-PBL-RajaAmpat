@@ -107,6 +107,15 @@ public class Dialogue2 : MonoBehaviour
         }
     }
 
+    private void ShowInteractPrompt()
+    {
+        EnsureInteractPrompt();
+        if (InteractPrompt != null && !InteractPrompt.activeSelf)
+        {
+            InteractPrompt.SetActive(true);
+        }
+    }
+
     private void EnsureDialogueCanvasSorting()
     {
         Canvas[] canvases = GetComponentsInChildren<Canvas>(true);
@@ -196,9 +205,9 @@ public class Dialogue2 : MonoBehaviour
             if (inProximity)
             {
                 canInteract = true;
-                if (hasBeenTriggered && InteractPrompt != null && !InteractPrompt.activeSelf)
+                if (hasBeenTriggered && (InteractPrompt == null || !InteractPrompt.activeSelf))
                 {
-                    InteractPrompt.SetActive(true);
+                    ShowInteractPrompt();
                 }
             }
             else
@@ -810,9 +819,9 @@ public class Dialogue2 : MonoBehaviour
                     hasBeenTriggered = true;
                     StartDialogue();
                 }
-                else if (InteractPrompt != null && !InteractPrompt.activeSelf)
+                else if (InteractPrompt == null || !InteractPrompt.activeSelf)
                 {
-                    InteractPrompt.SetActive(true);
+                    ShowInteractPrompt();
                 }
             }
         }
@@ -838,9 +847,9 @@ public class Dialogue2 : MonoBehaviour
             if (!isInteracting)
             {
                 canInteract = true;
-                if (hasBeenTriggered && InteractPrompt != null && !InteractPrompt.activeSelf)
+                if (hasBeenTriggered && (InteractPrompt == null || !InteractPrompt.activeSelf))
                 {
-                    InteractPrompt.SetActive(true);
+                    ShowInteractPrompt();
                 }
             }
         }

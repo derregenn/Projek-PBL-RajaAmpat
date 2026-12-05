@@ -256,6 +256,7 @@ public class Dialogue : MonoBehaviour
                 {
                     mat.SetFloat(ShaderUtilities.ID_OutlineSoftness, 0.05f);
                 }
+                tmp.fontMaterial = mat;
             }
 
             tmp.outlineWidth = 0.22f;

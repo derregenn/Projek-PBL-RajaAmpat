@@ -29,6 +29,8 @@ public class PhotoTriggerArea : MonoBehaviour
     [Header("Events")]
     [Tooltip("Jika dicentang, onObjectiveEnd menunggu hingga popup Polaroid selesai tampil sebelum dipanggil.")]
     [SerializeField] private bool waitForPolaroidBeforeEnd = false;
+    [Tooltip("Mulai fade sebelum onObjectiveEnd dipanggil jika event belum mengatur transisi layar.")]
+    [SerializeField] private bool fadeBeforeObjectiveEnd = false;
     [Tooltip("Dipanggil tepat setelah foto berhasil diambil & objective quest diproses")]
     public UnityEvent onObjectiveEnd;
 
@@ -230,13 +232,24 @@ public class PhotoTriggerArea : MonoBehaviour
         if (QuestJournalManager.Instance != null)
         {
             QuestJournalManager.Instance.UnlockNewPage(pageIDToUnlock);
-            if (waitForPolaroidBeforeEnd)
+            if (waitForPolaroidBeforeEnd || fadeBeforeObjectiveEnd)
             {
-                QuestJournalManager.Instance.CaptureSpecificPhoto(photoID, photoCaptureSfx, playerPhotoPoseSprite, () =>
+                if (fadeBeforeObjectiveEnd)
                 {
-                    onObjectiveEnd?.Invoke();
-                    if (this != null && gameObject != null) gameObject.SetActive(false);
-                });
+                    QuestJournalManager.Instance.CaptureSpecificPhotoWithFade(
+                        photoID,
+                        photoCaptureSfx,
+                        playerPhotoPoseSprite,
+                        CompletePhotoCapture);
+                }
+                else
+                {
+                    QuestJournalManager.Instance.CaptureSpecificPhoto(
+                        photoID,
+                        photoCaptureSfx,
+                        playerPhotoPoseSprite,
+                        CompletePhotoCapture);
+                }
             }
             else
             {
@@ -252,5 +265,11 @@ public class PhotoTriggerArea : MonoBehaviour
             onObjectiveEnd?.Invoke();
             gameObject.SetActive(false);
         }
+    }
+
+    private void CompletePhotoCapture()
+    {
+        onObjectiveEnd?.Invoke();
+        if (this != null && gameObject != null) gameObject.SetActive(false);
     }
 }
