@@ -16,6 +16,9 @@ public class GagSceneManager : MonoBehaviour
     [Tooltip("Peneliti pada Quest 3")]
     [SerializeField] private GameObject penelitiQuest3;
 
+    [Tooltip("NPC asisten peneliti opsional")]
+    [SerializeField] private GameObject npcAsistenPeneliti;
+
     [Header("Referensi Tetua Lemas")]
     [SerializeField] private GameObject tetuaLemas1;
     [SerializeField] private GameObject tetuaLemas2;
@@ -50,6 +53,7 @@ public class GagSceneManager : MonoBehaviour
         if (penelitiAwal == null) penelitiAwal = GameObject.Find("NPC_Peneliti_Awal");
         if (penelitiQuest2 == null) penelitiQuest2 = GameObject.Find("NPC_Peneliti_Quest2");
         if (penelitiQuest3 == null) penelitiQuest3 = GameObject.Find("NPC_Peneliti_Quest3");
+        if (npcAsistenPeneliti == null) npcAsistenPeneliti = GameObject.Find("NPC_AsistenPeneliti");
 
         if (tetuaLemas1 == null) tetuaLemas1 = GameObject.Find("NPC_Tetua_Lemas");
         if (tetuaLemas2 == null) tetuaLemas2 = GameObject.Find("NPC_Tetua_Lemas2");
@@ -102,6 +106,7 @@ public class GagSceneManager : MonoBehaviour
 
         // Asisten Peneliti (NPC_Kampanye) selalu hadir sejak awal di meja kampanyenya
         if (npcKampanye != null) npcKampanye.SetActive(true);
+        if (npcAsistenPeneliti != null) npcAsistenPeneliti.SetActive(true);
 
         // NPC Locked / Unlocked (NPCMap) selalu sinkron dengan progres pulau
         if (npcLocked != null && npcUnlocked != null)

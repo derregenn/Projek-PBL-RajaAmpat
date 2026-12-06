@@ -54,8 +54,8 @@ public class MisoolSeaManager : MonoBehaviour
             monologueTrigger.SetActive(stage == 2);
         }
 
-        // Poin 5: Objek 3 Bulu Seribu HANYA aktif saat Stage 5 (Petugas Minta Bantuan)
-        bool isCollectingStage = (stage >= 2 && stage < 6);
+        // Poin 5: Bulu Seribu baru aktif setelah Petugas meminta bantuan (Stage 4).
+        bool isCollectingStage = stage == 4;
         if (buluSeribuGroup != null)
         {
             foreach (var item in buluSeribuGroup)

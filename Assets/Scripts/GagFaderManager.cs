@@ -33,13 +33,13 @@ public class GagFaderManager : MonoBehaviour
             "NPC_Peneliti_Awal",
             "NPC_Peneliti_Quest2",
             "NPC_Peneliti_Quest3",
-            "NPC_AsistenPeneliti",
             "NPC_Tetua_Lemas",
             "NPC_Tetua_Lemas2",
             "NPC_Tetua_Lemas3",
             "Item_Sagu");
 
         IslandCompletedStateRestorer.SetObjectsActive(scene, true,
+            "NPC_AsistenPeneliti",
             "NPC_Tetua_Lemas4",
             "TourGuide",
             "Area_ViewTambang",
@@ -256,7 +256,8 @@ public class GagFaderManager : MonoBehaviour
         UnityEngine.SceneManagement.Scene scene = gameObject.scene;
         IslandCompletedStateRestorer.SetObjectsActive(scene, false,
             "NPC_Peneliti_Awal",
-            "NPC_Peneliti_Quest2",
+            "NPC_Peneliti_Quest2");
+        IslandCompletedStateRestorer.SetObjectsActive(scene, true,
             "NPC_AsistenPeneliti");
 
         yield return new WaitForSeconds(0.3f);
