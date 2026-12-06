@@ -99,6 +99,9 @@ public class SeaSceneTransition : MonoBehaviour
         {
             if (InteractionInputLock.IsAnyModalBlockingWorldInteract
                 || InteractionInputLock.IsSignboardOpen
+                || SasiInteractable.IsAnyActiveQuestSasiInRange
+                || PlayerInteraction.IsHighPriorityQuestInteractableInRange
+                || Dialogue.HasOverlappingActiveQuestDialogue(null)
                 || !QuestProgressionGate.Passes(requiredActiveObjectiveID, requiredActiveOrCompletedQuestID, requiredCompletedQuestID))
             {
                 SetWarningVisible(false);
@@ -134,6 +137,9 @@ public class SeaSceneTransition : MonoBehaviour
 
             if (InteractionInputLock.IsAnyModalBlockingWorldInteract
                 || InteractionInputLock.IsSignboardOpen
+                || SasiInteractable.IsAnyActiveQuestSasiInRange
+                || PlayerInteraction.IsHighPriorityQuestInteractableInRange
+                || Dialogue.HasOverlappingActiveQuestDialogue(null)
                 || !QuestProgressionGate.Passes(requiredActiveObjectiveID, requiredActiveOrCompletedQuestID, requiredCompletedQuestID))
             {
                 SetWarningVisible(false);

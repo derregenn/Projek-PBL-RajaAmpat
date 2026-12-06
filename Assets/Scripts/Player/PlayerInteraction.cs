@@ -14,6 +14,7 @@ public class PlayerInteraction : MonoBehaviour
 
     private readonly List<IInteractable> nearbyInteractables = new List<IInteractable>();
     private IInteractable currentInteractable;
+    private int currentInteractablePriority = 0;
     private string lastPromptMessage;
     private bool isShowingPrompt = false;
     private readonly HashSet<Collider2D> activeTriggerColliders = new HashSet<Collider2D>();
@@ -23,12 +24,35 @@ public class PlayerInteraction : MonoBehaviour
     private readonly List<Collider2D> overlapResults = new List<Collider2D>(8);
     private ContactFilter2D overlapFilter;
 
+    private static PlayerInteraction activeInstance;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticState()
+    {
+        activeInstance = null;
+    }
+
+    public static bool IsHighPriorityQuestInteractableInRange =>
+        activeInstance != null
+        && activeInstance.gameObject.activeInHierarchy
+        && activeInstance.currentInteractable != null
+        && activeInstance.currentInteractablePriority >= 3;
+
     private void Awake()
     {
+        activeInstance = this;
         playerCollider = GetComponent<Collider2D>();
         overlapFilter = ContactFilter2D.noFilter;
         overlapFilter.useTriggers = true;
         EnsurePromptPanelReferences();
+    }
+
+    private void OnDestroy()
+    {
+        if (activeInstance == this)
+        {
+            activeInstance = null;
+        }
     }
 
     private void Start()
@@ -89,10 +113,21 @@ public class PlayerInteraction : MonoBehaviour
             return;
         }
 
-        // Priority 3: Cari interactable valid terdekat
+        // Priority 3: Cari interactable valid dengan prioritas Quest tertinggi
         RefreshOverlappingInteractables();
         CleanupNearbyInteractables();
-        currentInteractable = ResolveBestInteractable(out string promptMessage);
+        currentInteractable = ResolveBestInteractable(out string promptMessage, out int priority);
+        currentInteractablePriority = priority;
+
+        if (currentInteractable != null
+            && (SasiInteractable.IsAnyActiveQuestSasiInRange
+                || (priority < 3 && Dialogue.HasOverlappingActiveQuestDialogue(null))))
+        {
+            currentInteractable = null;
+            currentInteractablePriority = 0;
+            HidePrompt();
+            return;
+        }
 
         if (currentInteractable != null)
         {
@@ -215,10 +250,35 @@ public class PlayerInteraction : MonoBehaviour
         }
     }
 
-    private IInteractable ResolveBestInteractable(out string promptMessage)
+    private static int GetInteractablePriority(IInteractable item)
+    {
+        if (item == null) return 0;
+        if (item is SignboardInteractable signboard)
+        {
+            return signboard.IsPendingQuestTrigger ? 3 : 1;
+        }
+        if (item is TrashPickup)
+        {
+            return 2;
+        }
+        if (item is IslandSceneTransition
+            || item is WallInteractable
+            || item is BirdInteractable
+            || item is LandscapeViewInteractable
+            || item is TrashInteractable
+            || item is QuestObjectiveTrigger
+            || item is QuestGiver)
+        {
+            return 3;
+        }
+        return 2;
+    }
+
+    private IInteractable ResolveBestInteractable(out string promptMessage, out int bestPriority)
     {
         IInteractable best = null;
         string bestPrompt = null;
+        bestPriority = 0;
         float bestSqrDist = float.MaxValue;
         Vector2 playerPos = transform.position;
 
@@ -228,6 +288,7 @@ public class PlayerInteraction : MonoBehaviour
             string msg = item.GetPromptText();
             if (string.IsNullOrEmpty(msg)) continue;
 
+            int priority = GetInteractablePriority(item);
             float sqrDist = float.MaxValue * 0.5f;
             if (item is Component comp && comp != null)
             {
@@ -235,10 +296,11 @@ public class PlayerInteraction : MonoBehaviour
                 sqrDist = (itemPos - playerPos).sqrMagnitude;
             }
 
-            if (best == null || sqrDist < bestSqrDist)
+            if (best == null || priority > bestPriority || (priority == bestPriority && sqrDist < bestSqrDist))
             {
                 best = item;
                 bestPrompt = msg;
+                bestPriority = priority;
                 bestSqrDist = sqrDist;
             }
         }
@@ -254,11 +316,24 @@ public class PlayerInteraction : MonoBehaviour
 
         if (InteractionInputLock.IsAnyModalBlockingWorldInteract || InteractionInputLock.IsSignboardOpen)
         {
+            currentInteractable = null;
+            currentInteractablePriority = 0;
             HidePrompt(true);
             return;
         }
 
-        currentInteractable = ResolveBestInteractable(out string msg);
+        currentInteractable = ResolveBestInteractable(out string msg, out int priority);
+        currentInteractablePriority = priority;
+        if (currentInteractable != null
+            && (SasiInteractable.IsAnyActiveQuestSasiInRange
+                || (priority < 3 && Dialogue.HasOverlappingActiveQuestDialogue(null))))
+        {
+            currentInteractable = null;
+            currentInteractablePriority = 0;
+            HidePrompt();
+            return;
+        }
+
         if (currentInteractable != null)
         {
             ShowPrompt(msg);

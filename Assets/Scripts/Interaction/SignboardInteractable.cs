@@ -48,12 +48,20 @@ public class SignboardInteractable : MonoBehaviour, IInteractable
     [SerializeField] private AudioSource voiceOverAudioSource;
     [SerializeField] private bool autoCloseAfterVoiceOver = true;
     [Tooltip("Jika aktif dan ada Voice Over, pemain wajib mendengarkan VO hingga selesai sebelum papan tertutup (tidak dapat ditutup manual).")]
-    [SerializeField] private bool requireVoiceOverToFinish = true;
+    [SerializeField] private bool requireVoiceOverToFinish = false;
     [SerializeField, Min(0f)] private float extraDelayAfterVoiceOver = 0.25f;
 
     private bool isOpen = false;
+    private int openedFrame = -1;
+    public bool IsQuestSignboard =>
+        requireVoiceOverToFinish
+        || !string.IsNullOrEmpty(requiredCompletedQuestID)
+        || (onClose != null && onClose.GetPersistentEventCount() > 0)
+        || ((objectiveID == "papan_friwen" || objectiveID == "interact_friwen") && QuestController.Instance != null && QuestController.Instance.IsQuestActive("02_Friwen"));
+    public bool IsPendingQuestTrigger => IsQuestSignboard && (!triggerOnce || !hasTriggered);
     private bool IsWaitingForVoiceOver =>
         requireVoiceOverToFinish
+        && IsQuestSignboard
         && voiceOverClip != null
         && (voAutoCloseCoroutine != null || (voiceOverAudioSource != null && voiceOverAudioSource.isPlaying));
     private static SignboardInteractable activeOpenSignboard;
@@ -219,6 +227,7 @@ public class SignboardInteractable : MonoBehaviour, IInteractable
 
         if (isOpen)
         {
+            openedFrame = Time.frameCount;
             activeOpenSignboard = this;
             LockPlayerMovement();
             if (audioSource != null && popupSfx != null)
@@ -378,11 +387,51 @@ public class SignboardInteractable : MonoBehaviour, IInteractable
         voiceOverAudioSource.clip = voiceOverClip;
         voiceOverAudioSource.Play();
 
-        if (autoCloseAfterVoiceOver || requireVoiceOverToFinish)
+        if (autoCloseAfterVoiceOver || (requireVoiceOverToFinish && IsQuestSignboard))
         {
             float delay = voiceOverClip.length + Mathf.Max(0f, extraDelayAfterVoiceOver);
             voAutoCloseCoroutine = StartCoroutine(AutoCloseAfterVoiceOverRoutine(delay));
         }
+    }
+
+    private void Update()
+    {
+        if (!isOpen || IsWaitingForVoiceOver || IsQuestSignboard || Time.frameCount <= openedFrame) return;
+        if (InteractionInputLock.IsAnyModalBlockingWorldInteract) return;
+
+        if (Input.GetMouseButtonDown(0) && !IsPointerOverHudControl())
+        {
+            Interact();
+        }
+    }
+
+    private static bool IsPointerOverHudControl()
+    {
+        if (UnityEngine.EventSystems.EventSystem.current == null) return false;
+        var eventData = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current)
+        {
+            position = Input.mousePosition
+        };
+        var results = new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>();
+        UnityEngine.EventSystems.EventSystem.current.RaycastAll(eventData, results);
+        for (int i = 0; i < results.Count; i++)
+        {
+            GameObject hitGo = results[i].gameObject;
+            if (hitGo == null) continue;
+            UnityEngine.UI.Button hitBtn = hitGo.GetComponentInParent<UnityEngine.UI.Button>();
+            if (hitBtn == null || !hitBtn.interactable) continue;
+            string n = hitBtn.gameObject.name.ToLower();
+            if (n.Contains("pause") || n.Contains("journal") || n.Contains("audio") || n.Contains("sound") || n.Contains("mute") || n.Contains("resume") || n.Contains("menu"))
+            {
+                return true;
+            }
+            Canvas parentCanvas = hitBtn.GetComponentInParent<Canvas>();
+            if (parentCanvas != null && (parentCanvas.name.Contains("Canvas_HUD") || parentCanvas.name.Contains("Canvas_Pause")))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void StopVoiceOverAndAutoClose()

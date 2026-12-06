@@ -35,12 +35,14 @@ public class SasiInteractable : MonoBehaviour
     private Vector3 childIndicatorBaseLocalPos;
     private static SasiInteractable activeSasiInstance;
     private static readonly System.Collections.Generic.HashSet<SasiInteractable> activePromptInstances = new System.Collections.Generic.HashSet<SasiInteractable>();
+    private static readonly System.Collections.Generic.HashSet<SasiInteractable> activeInRangeQuestInstances = new System.Collections.Generic.HashSet<SasiInteractable>();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStaticState()
     {
         activeSasiInstance = null;
         activePromptInstances.Clear();
+        activeInRangeQuestInstances.Clear();
     }
 
     public static bool IsAnySasiQTEActive =>
@@ -49,6 +51,23 @@ public class SasiInteractable : MonoBehaviour
         && activeSasiInstance.gameObject.activeInHierarchy;
 
     public static bool IsAnySasiPromptActive => activePromptInstances.Count > 0;
+
+    public static bool IsAnyActiveQuestSasiInRange
+    {
+        get
+        {
+            foreach (SasiInteractable s in activeInRangeQuestInstances)
+            {
+                if (s != null && s.gameObject.activeInHierarchy && !s.isCompleted && !s.isQTEActive
+                    && s.isPlayerInArea
+                    && QuestProgressionGate.Passes(s.requiredActiveObjectiveID, string.Empty, s.requiredCompletedQuestID))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
 
     public bool IsCompleted => isCompleted;
 
@@ -219,15 +238,16 @@ public class SasiInteractable : MonoBehaviour
             && QuestProgressionGate.Passes(requiredActiveObjectiveID, string.Empty, requiredCompletedQuestID);
         SetChildIndicatorVisible(showIndicator);
 
-        if (isPlayerInArea && !isQTEActive && !isCompleted)
+        bool isActiveQuestSasiInRange = isPlayerInArea
+            && !isCompleted
+            && !isQTEActive
+            && !InteractionInputLock.IsAnyModalBlockingWorldInteract
+            && !InteractionInputLock.IsSignboardOpen
+            && QuestProgressionGate.Passes(requiredActiveObjectiveID, string.Empty, requiredCompletedQuestID);
+
+        if (isActiveQuestSasiInRange)
         {
-            if (InteractionInputLock.IsAnyModalBlockingWorldInteract
-                || InteractionInputLock.IsSignboardOpen
-                || !QuestProgressionGate.Passes(requiredActiveObjectiveID, string.Empty, requiredCompletedQuestID))
-            {
-                SetPromptVisible(false);
-                return;
-            }
+            activeInRangeQuestInstances.Add(this);
             SetPromptVisible(true);
             if (!InteractionInputLock.WasInteractKeyConsumedThisFrame && Input.GetKeyDown(KeyCode.E))
             {
@@ -235,9 +255,13 @@ public class SasiInteractable : MonoBehaviour
                 MulaiQTE();
             }
         }
-        else if (isShowingPrompt)
+        else
         {
-            SetPromptVisible(false);
+            activeInRangeQuestInstances.Remove(this);
+            if (isShowingPrompt)
+            {
+                SetPromptVisible(false);
+            }
         }
     }
 
