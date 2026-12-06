@@ -268,8 +268,9 @@ public class IslandSceneTransition : MonoBehaviour, IInteractable
 
         if (markGameCompletedOnTransition)
         {
-            bool isAlt = GlobalTrashManager.Instance != null && GlobalTrashManager.Instance.IsAllTrashCollected();
-            PlayerPrefs.SetInt(isAlt ? "AltEndingReached" : "NormalEndingReached", 1);
+            bool isAlt = EndingBranchController.ResolveIsAltEnding(false);
+            PlayerPrefs.SetInt("AltEndingReached", isAlt ? 1 : 0);
+            PlayerPrefs.SetInt("NormalEndingReached", isAlt ? 0 : 1);
             PlayerPrefs.SetInt("GameCompleted", 1);
             PlayerPrefs.Save();
         }

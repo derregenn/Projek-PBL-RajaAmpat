@@ -21,6 +21,7 @@ public class EndingBranchController : MonoBehaviour
     // (terutama saat pengujian langsung di Editor dengan testForceAltEnding).
     private static bool? sessionAltEndingOverride;
     private static bool isSceneHookRegistered;
+    private const string SessionAltEndingKey = "EndingBranch_SessionAltEnding";
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStaticState()
@@ -36,6 +37,8 @@ public class EndingBranchController : MonoBehaviour
     public static void ResetSessionOverride()
     {
         sessionAltEndingOverride = null;
+        PlayerPrefs.DeleteKey(SessionAltEndingKey);
+        PlayerPrefs.Save();
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -169,11 +172,13 @@ public class EndingBranchController : MonoBehaviour
         return null;
     }
 
-    private static bool ResolveIsAltEnding(bool forceAlt)
+    public static bool ResolveIsAltEnding(bool forceAlt)
     {
         if (forceAlt)
         {
             sessionAltEndingOverride = true;
+            PlayerPrefs.SetInt(SessionAltEndingKey, 1);
+            PlayerPrefs.Save();
             Debug.Log("[EndingBranchController] Mode Testing aktif: testForceAltEnding = true -> Mengaktifkan Alt Ending.");
             return true;
         }
@@ -182,6 +187,14 @@ public class EndingBranchController : MonoBehaviour
         {
             Debug.Log($"[EndingBranchController] Menggunakan status ending dari scene sebelumnya: AltEnding = {sessionAltEndingOverride.Value}");
             return sessionAltEndingOverride.Value;
+        }
+
+        if (PlayerPrefs.HasKey(SessionAltEndingKey))
+        {
+            bool savedAltEnding = PlayerPrefs.GetInt(SessionAltEndingKey, 0) == 1;
+            sessionAltEndingOverride = savedAltEnding;
+            Debug.Log($"[EndingBranchController] Menggunakan status ending sesi: AltEnding = {savedAltEnding}");
+            return savedAltEnding;
         }
 
         bool allMainIslandsUnlocked =
@@ -201,6 +214,8 @@ public class EndingBranchController : MonoBehaviour
         int trashCount = PlayerPrefs.GetInt("TotalTrashCollected", TrashInteractable.totalCollected);
         bool isSecretEndingUnlocked = allIslandsDone && (sasiCount >= 2 || trashCount >= 20);
         sessionAltEndingOverride = isSecretEndingUnlocked;
+        PlayerPrefs.SetInt(SessionAltEndingKey, isSecretEndingUnlocked ? 1 : 0);
+        PlayerPrefs.Save();
 
         Debug.Log($"[EndingBranchController] Cek Ending. Pulau selesai: {allIslandsDone}, " +
                   $"Sasi: {sasiCount}, Sampah jurnal: {trashCount}/20, AltEnding: {isSecretEndingUnlocked}");
@@ -215,6 +230,11 @@ public class EndingBranchController : MonoBehaviour
         if (RedirectIfEndgameLocked(gameObject.scene)) return;
 
         AutoFindTourGuidesIfEmpty();
+
+        if (gameObject.scene.name == "11_Waisai Ending" && !testForceAltEnding)
+        {
+            ResetSessionOverride();
+        }
 
         bool is100Percent = ResolveIsAltEnding(testForceAltEnding);
 
