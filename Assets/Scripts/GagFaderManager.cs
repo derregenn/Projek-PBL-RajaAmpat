@@ -6,19 +6,54 @@ using UnityEngine.SceneManagement;
 public class GagFaderManager : MonoBehaviour
 {
     private bool isTransitioning = false;
+    private bool isReadyToBoardBoat = false;
     public float durasiFade = 1.0f;
 
     [Header("Transisi 1: Peneliti Pamit Pulang (Quest 2 Minta Air)")]
     [Tooltip("Drag NPC_Peneliti_Awal (Peneliti Cewek) ke sini")]
     public GameObject npcPeneliti;
 
+    private void Awake()
+    {
+        isReadyToBoardBoat = false;
+    }
+
     private void Start()
     {
         if (QuestJournalManager.IsIslandCompletedPersistent(IslandName.Gag) ||
             PlayerPrefs.GetInt("GameCompleted", 0) == 1)
         {
+            isReadyToBoardBoat = true;
             ApplyCompletedState();
+            return;
         }
+
+        if (MasterQuestManager.Instance != null && MasterQuestManager.Instance.CurrentStage >= 5)
+        {
+            isReadyToBoardBoat = true;
+        }
+
+        if (!isReadyToBoardBoat && !FreeRoamManager.IsFreeRoamUnlocked())
+        {
+            Dialogue npcMapDlg = FindNpcMapDialogueInScene();
+            if (npcMapDlg != null)
+            {
+                npcMapDlg.ConfigureLines(
+                    new string[]
+                    {
+                        "Saya tunggu di sini ya.",
+                        "Selesaikan dulu eksplorasi mu di pulau ini baru kita lanjut berlayar.",
+                        "Oke bang!"
+                    },
+                    new bool[] { false, false, true });
+            }
+        }
+    }
+
+    private Dialogue FindNpcMapDialogueInScene()
+    {
+        GameObject npcMapObj = IslandCompletedStateRestorer.FindObjectInScene(gameObject.scene, "NPCMap");
+        return npcMapObj != null ? npcMapObj.GetComponentInChildren<Dialogue>(true) : null;
     }
 
     /// <summary>
@@ -141,7 +176,100 @@ public class GagFaderManager : MonoBehaviour
         if (!isTransitioning) StartCoroutine(RoutinePenelitiPulang());
     }
 
-    // 2. Panggil ini di On Dialogue End TourGuide di Dermaga
+    // 2. Panggil ini di On Dialogue End TourGuide di Dermaga (arahkan ke Supir Perahu / NPCMap)
+    public void OnTourGuidePierDialogueEnd()
+    {
+        if (FreeRoamManager.IsFreeRoamUnlocked())
+        {
+            CloseDialogueUI();
+            return;
+        }
+        if (isTransitioning || CutsceneTransitionManager.IsCutsceneActive) return;
+
+        isReadyToBoardBoat = true;
+        CloseDialogueUI();
+
+        if (QuestController.Instance != null)
+        {
+            QuestController.Instance.ProgressObjective("Kembali", 1);
+            QuestController.Instance.MarkQuestCompleted("08_Gag");
+        }
+
+        if (MasterQuestManager.Instance != null && MasterQuestManager.Instance.CurrentStage < 5)
+        {
+            MasterQuestManager.Instance.AdvanceStageTo(5);
+        }
+
+        QuestUI qui = FindFirstObjectByType<QuestUI>(FindObjectsInactive.Include);
+        if (qui != null)
+        {
+            qui.ShowStandalonePrompt("Kembali ke perahu untuk kembali ke Pulau Waisai");
+        }
+
+        GameObject tourGuideObj = IslandCompletedStateRestorer.FindObjectInScene(gameObject.scene, "TourGuide");
+        if (tourGuideObj != null)
+        {
+            Dialogue tgDlg = tourGuideObj.GetComponentInChildren<Dialogue>(true);
+            if (tgDlg != null)
+            {
+                tgDlg.SetPostQuestLoopLines(new string[]
+                {
+                    "Ayo, naik ke perahu di dermaga. Supir Perahu sudah menunggu kita untuk berlayar kembali ke Pelabuhan Waisai!"
+                });
+            }
+        }
+
+        GameObject npcMapObj = IslandCompletedStateRestorer.FindObjectInScene(gameObject.scene, "NPCMap");
+        if (npcMapObj != null)
+        {
+            npcMapObj.SetActive(true);
+            Dialogue npcMapDlg = npcMapObj.GetComponentInChildren<Dialogue>(true);
+            if (npcMapDlg != null)
+            {
+                npcMapDlg.ConfigureLines(
+                    new string[]
+                    {
+                        "Udah siap berangkat kembali ke Pelabuhan Waisai?",
+                        "Siap bang!"
+                    },
+                    new bool[] { false, true });
+            }
+        }
+    }
+
+    // 2b. Panggil ini di On Dialogue End NPCMap di Pulau Gag
+    public void OnBoatDepartToWaisaiEnding()
+    {
+        if (FreeRoamManager.IsFreeRoamUnlocked())
+        {
+            GameObject npcMapObj = IslandCompletedStateRestorer.FindObjectInScene(gameObject.scene, "NPCMap");
+            NPCMapTrigger mapTrig = npcMapObj != null ? npcMapObj.GetComponentInChildren<NPCMapTrigger>(true) : null;
+            if (mapTrig != null)
+            {
+                mapTrig.OpenWorldMap();
+            }
+            return;
+        }
+
+        if (!isReadyToBoardBoat)
+        {
+            if ((MasterQuestManager.Instance != null && MasterQuestManager.Instance.CurrentStage >= 5)
+                || QuestJournalManager.HasCompletedQuestIDPersistent("08_Gag")
+                || QuestJournalManager.IsIslandCompletedPersistent(IslandName.Gag))
+            {
+                isReadyToBoardBoat = true;
+            }
+            else
+            {
+                CloseDialogueUI();
+                return;
+            }
+        }
+
+        PindahKeWaisai();
+    }
+
+    // 2c. Jalankan Portrait Cutscene Sunset Pulau Gag -> 11_Waisai Ending (tanpa membuka World Map)
     public void PindahKeWaisai()
     {
         if (FreeRoamManager.IsFreeRoamUnlocked())

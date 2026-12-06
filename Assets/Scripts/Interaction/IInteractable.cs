@@ -21,7 +21,7 @@ public static class InteractionInputLock
     public static bool IsInfographicOpen => InfographicUI.IsAnyInfographicOpen;
     public static bool IsTriviaActive => TriviaQuizUI.IsAnyQuizActive;
     public static bool IsWorldMapOpen => NPCMapTrigger.IsAnyMapOpen;
-    public static bool IsCutscenePlaying => CutsceneTransitionManager.IsCutsceneActive;
+    public static bool IsCutscenePlaying => CutsceneTransitionManager.IsCutsceneActive || IslandSceneTransition.IsAnyEpilogPlaying;
     public static bool IsHoldQTEActive => QTE2.IsAnyQTE2Active || SasiInteractable.IsAnySasiQTEActive;
     public static bool IsSceneTransitioning => ArborekFaderManager.IsAnyTransitioning;
 

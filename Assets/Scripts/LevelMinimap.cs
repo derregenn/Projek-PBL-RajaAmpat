@@ -175,12 +175,32 @@ public class LevelMinimap : MonoBehaviour
             {
                 playerIcon.gameObject.SetActive(true);
             }
-            float iconSize = Mathf.Clamp(targetH * 0.16f, 14f, 48f);
+            float iconHeight = Mathf.Clamp(targetH * 0.16f, 16f, 34f);
+            float iconAspect = 1f;
+            RawImage playerRaw = playerIcon.GetComponent<RawImage>();
+            Image playerImg = playerIcon.GetComponent<Image>();
+            if (playerRaw != null && playerRaw.texture != null && playerRaw.texture.height > 0)
+            {
+                iconAspect = (float)playerRaw.texture.width / playerRaw.texture.height;
+                if (playerRaw.texture.name.IndexOf("Kepala", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    playerRaw.color = Color.white;
+                }
+            }
+            else if (playerImg != null && playerImg.sprite != null && playerImg.sprite.rect.height > 0f)
+            {
+                iconAspect = playerImg.sprite.rect.width / playerImg.sprite.rect.height;
+                if (playerImg.sprite.name.IndexOf("Kepala", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    playerImg.color = Color.white;
+                }
+            }
+
             playerIcon.anchorMin = new Vector2(0f, 0.5f);
             playerIcon.anchorMax = new Vector2(0f, 0.5f);
             playerIcon.pivot = new Vector2(0.5f, 0.5f);
             playerIcon.localScale = Vector3.one;
-            playerIcon.sizeDelta = new Vector2(iconSize, iconSize);
+            playerIcon.sizeDelta = new Vector2(iconHeight * iconAspect, iconHeight);
             playerIcon.anchoredPosition = new Vector2(playerIcon.anchoredPosition.x, 0f);
             playerIcon.SetAsLastSibling();
         }
