@@ -1335,7 +1335,7 @@ MonoBehaviour:
   targetSceneName: 08_Laut Misool 2
   fadeDuration: 1
   warningUI: {fileID: 1754165466}
-  promptPanel: {fileID: 0}
+  promptPanel: {fileID: 13759398}
   interactKey: 101
   fadeBlackScreen: {fileID: 94105055}
   seaTransitionSfx: {fileID: 0}
@@ -1622,6 +1622,7 @@ MonoBehaviour:
   isBuluSeribu: 0
   holdQTE: {fileID: 0}
   collectSound: {fileID: 8300000, guid: 26fc66aeca6e1094bb3319a3a36353e6, type: 3}
+  collectVolume: 1.25
   collectibleUIText: {fileID: 0}
   trashCollectedPopupUI: {fileID: 1913056350}
   popupFadeInDuration: 0.25
@@ -1930,7 +1931,7 @@ MonoBehaviour:
     m_PressedTrigger: Pressed
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
-  m_Interactable: 1
+  m_Interactable: 0
   m_TargetGraphic: {fileID: 146954196}
   m_OnClick:
     m_PersistentCalls:
@@ -2059,8 +2060,8 @@ MonoBehaviour:
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
   showBottomArrow: 1
-  arrowWidth: 24
-  arrowHeight: 14
+  arrowWidth: 17
+  arrowHeight: 9.5
 --- !u!114 &147110603
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2868,8 +2869,8 @@ MonoBehaviour:
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
   showBottomArrow: 1
-  arrowWidth: 24
-  arrowHeight: 14
+  arrowWidth: 17
+  arrowHeight: 9.5
 --- !u!114 &219621180
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3461,6 +3462,7 @@ MonoBehaviour:
   isBuluSeribu: 0
   holdQTE: {fileID: 0}
   collectSound: {fileID: 8300000, guid: 26fc66aeca6e1094bb3319a3a36353e6, type: 3}
+  collectVolume: 1.25
   collectibleUIText: {fileID: 0}
   trashCollectedPopupUI: {fileID: 1913056350}
   popupFadeInDuration: 0.25
@@ -4373,7 +4375,7 @@ MonoBehaviour:
     m_PressedTrigger: Pressed
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
-  m_Interactable: 1
+  m_Interactable: 0
   m_TargetGraphic: {fileID: 475304783}
   m_OnClick:
     m_PersistentCalls:
@@ -5082,6 +5084,7 @@ MonoBehaviour:
   isBuluSeribu: 0
   holdQTE: {fileID: 0}
   collectSound: {fileID: 8300000, guid: 26fc66aeca6e1094bb3319a3a36353e6, type: 3}
+  collectVolume: 1.25
   collectibleUIText: {fileID: 0}
   trashCollectedPopupUI: {fileID: 1913056350}
   popupFadeInDuration: 0.25
@@ -5712,8 +5715,8 @@ MonoBehaviour:
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
   showBottomArrow: 1
-  arrowWidth: 24
-  arrowHeight: 14
+  arrowWidth: 17
+  arrowHeight: 9.5
 --- !u!1001 &708766007
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5996,7 +5999,7 @@ MonoBehaviour:
     m_PressedTrigger: Pressed
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
-  m_Interactable: 1
+  m_Interactable: 0
   m_TargetGraphic: {fileID: 732993966}
   m_OnClick:
     m_PersistentCalls:
@@ -6901,6 +6904,7 @@ MonoBehaviour:
   isBuluSeribu: 0
   holdQTE: {fileID: 0}
   collectSound: {fileID: 8300000, guid: 26fc66aeca6e1094bb3319a3a36353e6, type: 3}
+  collectVolume: 1.25
   collectibleUIText: {fileID: 0}
   trashCollectedPopupUI: {fileID: 1913056350}
   popupFadeInDuration: 0.25
@@ -7049,7 +7053,7 @@ MonoBehaviour:
   targetSceneName: 08_Laut Misool 1
   fadeDuration: 1
   warningUI: {fileID: 1754165466}
-  promptPanel: {fileID: 0}
+  promptPanel: {fileID: 13759398}
   interactKey: 101
   fadeBlackScreen: {fileID: 94105055}
   seaTransitionSfx: {fileID: 0}
@@ -8043,8 +8047,8 @@ MonoBehaviour:
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
   showBottomArrow: 1
-  arrowWidth: 24
-  arrowHeight: 14
+  arrowWidth: 17
+  arrowHeight: 9.5
 --- !u!1 &941657331
 GameObject:
   m_ObjectHideFlags: 0
@@ -8986,8 +8990,8 @@ MonoBehaviour:
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
   showBottomArrow: 1
-  arrowWidth: 24
-  arrowHeight: 14
+  arrowWidth: 17
+  arrowHeight: 9.5
 --- !u!114 &1052244225
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11558,6 +11562,7 @@ MonoBehaviour:
   voiceOverClip: {fileID: 8300000, guid: 15f143b63de923f44a0b0766598a0141, type: 3}
   voiceOverAudioSource: {fileID: 1299675755}
   autoCloseAfterVoiceOver: 1
+  requireVoiceOverToFinish: 1
   extraDelayAfterVoiceOver: 0.25
 --- !u!212 &1299675752
 SpriteRenderer:
@@ -12118,8 +12123,8 @@ MonoBehaviour:
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
   showBottomArrow: 1
-  arrowWidth: 24
-  arrowHeight: 14
+  arrowWidth: 17
+  arrowHeight: 9.5
 --- !u!114 &1302061349
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12564,8 +12569,8 @@ MonoBehaviour:
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
   showBottomArrow: 1
-  arrowWidth: 24
-  arrowHeight: 14
+  arrowWidth: 17
+  arrowHeight: 9.5
 --- !u!114 &1376259515
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13973,7 +13978,7 @@ MonoBehaviour:
     m_PressedTrigger: Pressed
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
-  m_Interactable: 1
+  m_Interactable: 0
   m_TargetGraphic: {fileID: 1492545983}
   m_OnClick:
     m_PersistentCalls:
@@ -15076,7 +15081,7 @@ MonoBehaviour:
     m_PressedTrigger: Pressed
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
-  m_Interactable: 1
+  m_Interactable: 0
   m_TargetGraphic: {fileID: 1621872373}
   m_OnClick:
     m_PersistentCalls:
@@ -15406,8 +15411,8 @@ MonoBehaviour:
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
   showBottomArrow: 1
-  arrowWidth: 24
-  arrowHeight: 14
+  arrowWidth: 17
+  arrowHeight: 9.5
 --- !u!114 &1665060638
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16357,8 +16362,8 @@ MonoBehaviour:
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
   showBottomArrow: 1
-  arrowWidth: 24
-  arrowHeight: 14
+  arrowWidth: 17
+  arrowHeight: 9.5
 --- !u!114 &1695990691
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16623,7 +16628,7 @@ MonoBehaviour:
     m_PressedTrigger: Pressed
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
-  m_Interactable: 1
+  m_Interactable: 0
   m_TargetGraphic: {fileID: 1719262661}
   m_OnClick:
     m_PersistentCalls:
@@ -17385,7 +17390,7 @@ MonoBehaviour:
     m_PressedTrigger: Pressed
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
-  m_Interactable: 1
+  m_Interactable: 0
   m_TargetGraphic: {fileID: 1813550124}
   m_OnClick:
     m_PersistentCalls:
@@ -17951,8 +17956,8 @@ MonoBehaviour:
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
   showBottomArrow: 1
-  arrowWidth: 24
-  arrowHeight: 14
+  arrowWidth: 17
+  arrowHeight: 9.5
 --- !u!114 &1903455872
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18884,7 +18889,7 @@ MonoBehaviour:
     m_PressedTrigger: Pressed
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
-  m_Interactable: 1
+  m_Interactable: 0
   m_TargetGraphic: {fileID: 2075810294}
   m_OnClick:
     m_PersistentCalls:
@@ -18971,8 +18976,8 @@ MonoBehaviour:
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
   showBottomArrow: 1
-  arrowWidth: 24
-  arrowHeight: 14
+  arrowWidth: 17
+  arrowHeight: 9.5
 --- !u!1001 &2088552267
 PrefabInstance:
   m_ObjectHideFlags: 0

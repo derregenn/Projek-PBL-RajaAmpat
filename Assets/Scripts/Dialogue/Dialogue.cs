@@ -49,10 +49,10 @@ public class Dialogue : MonoBehaviour
 
     [Header("NPC Sprite Settings")]
     [SerializeField] private SpriteRenderer npcSpriteRenderer;
-    [SerializeField] private Sprite talkingSprite1; 
-    [SerializeField] private Sprite talkingSprite2; 
-    [SerializeField] private Sprite idleSprite;      
-    [SerializeField] private int spriteToggleInterval = 3; 
+    [SerializeField] private Sprite talkingSprite1;
+    [SerializeField] private Sprite talkingSprite2;
+    [SerializeField] private Sprite idleSprite;
+    [SerializeField] private int spriteToggleInterval = 3;
 
     [Header("Camera Zoom Settings")]
     public CinemachineCamera dialogueCamera;
@@ -118,12 +118,12 @@ public class Dialogue : MonoBehaviour
     private bool canInteract = false;
     private bool isPlayerInCollider = false; // Penjaga status posisi player
     private bool isTyping = false;
-    private bool hasBeenTriggered = false; 
+    private bool hasBeenTriggered = false;
 
     private QuestGiver questGiver;
     private Coroutine typingCoroutine;
     private Action onDialogueCompleteCallback;
-    
+
     // Referensi ke Player Controller untuk dimatikan saat dialog
     private MonoBehaviour playerMovementScript;
 
@@ -1379,7 +1379,7 @@ public class Dialogue : MonoBehaviour
                 idleSprite = npcSpriteRenderer.sprite;
             }
         }
-        
+
         EnsureInteractPromptHierarchy();
         EnsureDialogueCanvasSorting();
         EnsureWaisaiDialogueStandard();
@@ -1390,7 +1390,7 @@ public class Dialogue : MonoBehaviour
         if (playerObj != null)
         {
             cachedPlayerObj = playerObj;
-            playerMovementScript = playerObj.GetComponent<Player>(); 
+            playerMovementScript = playerObj.GetComponent<Player>();
         }
 
         // Pastikan dialogue camera terhubung
