@@ -46,7 +46,7 @@ public class SeaToLandTeleporter : MonoBehaviour
         {
             mqm.AdvanceStageTo(5);
         }
-        else if (currentStage == 8)
+        else if (currentStage == 7 || currentStage == 8)
         {
             exitPoint = "SEA_MANTA";
         }

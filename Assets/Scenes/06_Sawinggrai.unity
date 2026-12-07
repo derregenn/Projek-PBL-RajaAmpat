@@ -440,6 +440,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8f7491de1464db044a08ff6e00a897a0, type: 3}
+--- !u!1 &28074246 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3551916076822611479, guid: 8f7491de1464db044a08ff6e00a897a0, type: 3}
+  m_PrefabInstance: {fileID: 28074245}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &29982007 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1314439071546586254, guid: 1984951723130ac4fad4763f2fd43838, type: 3}
@@ -1363,8 +1368,8 @@ MonoBehaviour:
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
   showBottomArrow: 1
-  arrowWidth: 24
-  arrowHeight: 14
+  arrowWidth: 17
+  arrowHeight: 9.5
 --- !u!1 &302797909
 GameObject:
   m_ObjectHideFlags: 0
@@ -2130,7 +2135,8 @@ MonoBehaviour:
   requiredActiveObjectiveID: 
   requiredCompletedQuestID: 
   countsAsGlobalTrash: 0
-  collectSound: {fileID: 0}
+  collectSound: {fileID: 8300000, guid: 26fc66aeca6e1094bb3319a3a36353e6, type: 3}
+  collectVolume: 1.25
   holdQTE: {fileID: 1734275151}
   crouchWhileHolding: 1
   collectibleUIText: {fileID: 0}
@@ -2723,8 +2729,8 @@ MonoBehaviour:
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
   showBottomArrow: 1
-  arrowWidth: 24
-  arrowHeight: 14
+  arrowWidth: 17
+  arrowHeight: 9.5
 --- !u!114 &502471156
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3267,8 +3273,8 @@ MonoBehaviour:
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
   showBottomArrow: 1
-  arrowWidth: 24
-  arrowHeight: 14
+  arrowWidth: 17
+  arrowHeight: 9.5
 --- !u!114 &511503919
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3572,6 +3578,7 @@ MonoBehaviour:
   isBuluSeribu: 0
   holdQTE: {fileID: 0}
   collectSound: {fileID: 8300000, guid: 26fc66aeca6e1094bb3319a3a36353e6, type: 3}
+  collectVolume: 1.25
   collectibleUIText: {fileID: 0}
   trashCollectedPopupUI: {fileID: 1420449186}
   popupFadeInDuration: 0.25
@@ -4457,6 +4464,18 @@ PrefabInstance:
       propertyPath: m_Offset.y
       value: 0.24599504
       objectReference: {fileID: 0}
+    - target: {fileID: 7846843865277977716, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
+      propertyPath: m_SortingLayer
+      value: 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 7846843865277977716, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
+      propertyPath: m_SortingLayerID
+      value: 992077337
+      objectReference: {fileID: 0}
+    - target: {fileID: 7846843865277977716, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
     - target: {fileID: 8226774000362214352, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
       propertyPath: m_Name
       value: TourGuide
@@ -4655,8 +4674,8 @@ MonoBehaviour:
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
   showBottomArrow: 1
-  arrowWidth: 24
-  arrowHeight: 14
+  arrowWidth: 17
+  arrowHeight: 9.5
 --- !u!114 &749863334
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5719,9 +5738,9 @@ MonoBehaviour:
   correctKeySprites: []
   incorrectKeySprites: []
   qteAudioSource: {fileID: 0}
-  tappingSfx: {fileID: 0}
-  timerSfx: {fileID: 0}
-  successSfx: {fileID: 0}
+  tappingSfx: {fileID: 8300000, guid: 3bc954e8b31a6e64292f1815ee46f170, type: 3}
+  timerSfx: {fileID: 8300000, guid: 52cef828fa0610c41aa578a243921838, type: 3}
+  successSfx: {fileID: 8300000, guid: 638382076d23c1b44b66fc984534f999, type: 3}
   timeLimit: 5
   timePenalty: 1
   normalColor: {r: 1, g: 1, b: 1, a: 1}
@@ -5817,7 +5836,7 @@ Transform:
   m_GameObject: {fileID: 1017150866}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 14.3, y: -3.91, z: 0}
+  m_LocalPosition: {x: 15.34, y: -3.91, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -6437,8 +6456,8 @@ MonoBehaviour:
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
   showBottomArrow: 1
-  arrowWidth: 24
-  arrowHeight: 14
+  arrowWidth: 17
+  arrowHeight: 9.5
 --- !u!114 &1064087817
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6865,6 +6884,7 @@ MonoBehaviour:
   isBuluSeribu: 0
   holdQTE: {fileID: 0}
   collectSound: {fileID: 8300000, guid: 26fc66aeca6e1094bb3319a3a36353e6, type: 3}
+  collectVolume: 1.25
   collectibleUIText: {fileID: 0}
   trashCollectedPopupUI: {fileID: 1420449186}
   popupFadeInDuration: 0.25
@@ -7722,8 +7742,8 @@ MonoBehaviour:
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
   showBottomArrow: 1
-  arrowWidth: 24
-  arrowHeight: 14
+  arrowWidth: 17
+  arrowHeight: 9.5
 --- !u!114 &1121572450
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7798,9 +7818,9 @@ MonoBehaviour:
   correctKeySprites: []
   incorrectKeySprites: []
   qteAudioSource: {fileID: 0}
-  tappingSfx: {fileID: 0}
-  timerSfx: {fileID: 0}
-  successSfx: {fileID: 0}
+  tappingSfx: {fileID: 8300000, guid: 3bc954e8b31a6e64292f1815ee46f170, type: 3}
+  timerSfx: {fileID: 8300000, guid: 52cef828fa0610c41aa578a243921838, type: 3}
+  successSfx: {fileID: 8300000, guid: 638382076d23c1b44b66fc984534f999, type: 3}
   timeLimit: 5
   timePenalty: 1
   normalColor: {r: 1, g: 1, b: 1, a: 1}
@@ -7896,7 +7916,7 @@ Transform:
   m_GameObject: {fileID: 1130753296}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 15.5, y: -3.91, z: 0}
+  m_LocalPosition: {x: 16.47, y: -3.91, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -8371,7 +8391,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
       propertyPath: onDialogueEnd.m_PersistentCalls.m_Calls.Array.size
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
       propertyPath: onDialogueEnd.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
@@ -8379,7 +8399,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
       propertyPath: onDialogueEnd.m_PersistentCalls.m_Calls.Array.data[1].m_Mode
-      value: 6
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
       propertyPath: onDialogueEnd.m_PersistentCalls.m_Calls.Array.data[0].m_Target
@@ -8388,7 +8408,7 @@ PrefabInstance:
     - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
       propertyPath: onDialogueEnd.m_PersistentCalls.m_Calls.Array.data[1].m_Target
       value: 
-      objectReference: {fileID: 1967846984}
+      objectReference: {fileID: 1196730889}
     - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
       propertyPath: onDialogueEnd.m_PersistentCalls.m_Calls.Array.data[1].m_CallState
       value: 2
@@ -8399,7 +8419,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
       propertyPath: onDialogueEnd.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
-      value: SetActive
+      value: TriggerFadeAndDoAction
       objectReference: {fileID: 0}
     - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
       propertyPath: onDialogueEnd.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
@@ -8407,10 +8427,14 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
       propertyPath: onDialogueEnd.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
-      value: UnityEngine.GameObject, UnityEngine
+      value: FaderTrigger, Assembly-CSharp
       objectReference: {fileID: 0}
     - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
       propertyPath: onDialogueEnd.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_IntArgument
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
+      propertyPath: onDialogueEnd.m_PersistentCalls.m_Calls.Array.data[1].m_Arguments.m_IntArgument
       value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
@@ -8616,6 +8640,9 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8226774000362214352, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1196730889}
     - targetCorrespondingSourceObject: {fileID: 8422842111439378360, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1196730887}
@@ -8658,8 +8685,8 @@ MonoBehaviour:
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
   showBottomArrow: 1
-  arrowWidth: 24
-  arrowHeight: 14
+  arrowWidth: 17
+  arrowHeight: 9.5
 --- !u!114 &1196730887
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8679,6 +8706,35 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 8226774000362214352, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
   m_PrefabInstance: {fileID: 1196730883}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1196730889
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1196730888}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 737693aee9ec2504e82c2e7a69222350, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaderTrigger
+  onMidFade:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1196730888}
+        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
+        m_MethodName: SetActive
+        m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  triggerOnEnter: 0
+  activatorTag: Player
 --- !u!114 &1264849950 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 777074499203898109, guid: 7fce59567506eb742ad448a8e151aad8, type: 3}
@@ -8774,6 +8830,7 @@ MonoBehaviour:
   isBuluSeribu: 0
   holdQTE: {fileID: 0}
   collectSound: {fileID: 8300000, guid: 26fc66aeca6e1094bb3319a3a36353e6, type: 3}
+  collectVolume: 1.25
   collectibleUIText: {fileID: 0}
   trashCollectedPopupUI: {fileID: 1420449186}
   popupFadeInDuration: 0.25
@@ -9207,10 +9264,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 302797910}
     m_Modifications:
-    - target: {fileID: 918273645000000051, guid: d2aece6feb5024345b1b546076faaf47, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: -272
-      objectReference: {fileID: 0}
     - target: {fileID: 918273645000000033, guid: d2aece6feb5024345b1b546076faaf47, type: 3}
       propertyPath: m_text
       value: 0/20
@@ -9226,6 +9279,10 @@ PrefabInstance:
     - target: {fileID: 918273645000000033, guid: d2aece6feb5024345b1b546076faaf47, type: 3}
       propertyPath: m_ActiveFontFeatures.Array.size
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 918273645000000051, guid: d2aece6feb5024345b1b546076faaf47, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -272
       objectReference: {fileID: 0}
     - target: {fileID: 1165122792168759080, guid: d2aece6feb5024345b1b546076faaf47, type: 3}
       propertyPath: m_Type
@@ -10493,8 +10550,8 @@ MonoBehaviour:
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
   showBottomArrow: 1
-  arrowWidth: 24
-  arrowHeight: 14
+  arrowWidth: 17
+  arrowHeight: 9.5
 --- !u!114 &1505345606
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11666,12 +11723,20 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1990562755}
     - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
+      propertyPath: allowManualInteract
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
       propertyPath: spriteToggleInterval
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
       propertyPath: DialogueLines.Array.size
       value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
+      propertyPath: autoTriggerOnPlayerEnter
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
       propertyPath: 'DialogueLines.Array.data[0]'
@@ -12460,8 +12525,8 @@ MonoBehaviour:
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
   showBottomArrow: 1
-  arrowWidth: 24
-  arrowHeight: 14
+  arrowWidth: 17
+  arrowHeight: 9.5
 --- !u!114 &1856785276
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12679,8 +12744,8 @@ MonoBehaviour:
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
   showBottomArrow: 1
-  arrowWidth: 24
-  arrowHeight: 14
+  arrowWidth: 17
+  arrowHeight: 9.5
 --- !u!1 &1885671053 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8226774000362214352, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
@@ -12768,9 +12833,9 @@ MonoBehaviour:
   correctKeySprites: []
   incorrectKeySprites: []
   qteAudioSource: {fileID: 0}
-  tappingSfx: {fileID: 0}
-  timerSfx: {fileID: 0}
-  successSfx: {fileID: 0}
+  tappingSfx: {fileID: 8300000, guid: 3bc954e8b31a6e64292f1815ee46f170, type: 3}
+  timerSfx: {fileID: 8300000, guid: 52cef828fa0610c41aa578a243921838, type: 3}
+  successSfx: {fileID: 8300000, guid: 638382076d23c1b44b66fc984534f999, type: 3}
   timeLimit: 5
   timePenalty: 1
   normalColor: {r: 1, g: 1, b: 1, a: 1}
@@ -12866,7 +12931,7 @@ Transform:
   m_GameObject: {fileID: 1896340985}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 13, y: -3.91, z: 0}
+  m_LocalPosition: {x: 14.26, y: -3.91, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -13536,10 +13601,10 @@ MonoBehaviour:
   targetSceneName: 09_Laut Sawinggrai
   fadeDuration: 1
   warningUI: {fileID: 1916842769}
-  promptPanel: {fileID: 0}
+  promptPanel: {fileID: 28074246}
   interactKey: 101
   fadeBlackScreen: {fileID: 1981070006}
-  seaTransitionSfx: {fileID: 0}
+  seaTransitionSfx: {fileID: 8300000, guid: 819cdb8354acfeb4f8da266d462bc73f, type: 3}
   requiredActiveObjectiveID: 
   requiredActiveOrCompletedQuestID: 
   requiredCompletedQuestID: 
@@ -13601,7 +13666,7 @@ Transform:
   m_GameObject: {fileID: 1967846984}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -20.85, y: -4.28, z: 0}
+  m_LocalPosition: {x: -18.63, y: -4.28, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -13626,7 +13691,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1981070003
 RectTransform:
   m_ObjectHideFlags: 0

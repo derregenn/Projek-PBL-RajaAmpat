@@ -47,6 +47,19 @@ public class NPCMapTrigger : MonoBehaviour
     // Hanya dipanggil melalui UnityEvent atau script event lain.
     public void OpenWorldMap()
     {
+        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "10_Gag"
+            && !FreeRoamManager.IsFreeRoamUnlocked())
+        {
+            isMapOpen = false;
+            if (mapController != null)
+            {
+                MapController.HideCanvasGroupImmediate(mapController.worldMapCanvasGroup);
+            }
+            Time.timeScale = 1f;
+            Debug.Log("[NPCMapTrigger] World Map dinonaktifkan di Pulau Gag selama alur cerita (langsung ke cutscene sunset Waisai Ending).");
+            return;
+        }
+
         if (mapController == null)
         {
             mapController = FindFirstObjectByType<MapController>(FindObjectsInactive.Include);

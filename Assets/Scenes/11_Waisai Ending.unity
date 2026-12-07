@@ -644,6 +644,9 @@ MonoBehaviour:
   cornerSegments: 8
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
+  showBottomArrow: 1
+  arrowWidth: 17
+  arrowHeight: 9.5
 --- !u!114 &211116400
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -776,6 +779,9 @@ MonoBehaviour:
   epilogCutsceneSprite: {fileID: 0}
   epilogCutsceneText: 
   epilogMinDisplayDuration: 0.5
+  epilogPanelFadeDuration: 0.6
+  autoAdvanceEpilog: 1
+  epilogAutoAdvanceDuration: 5
   creditsPanelSprite: {fileID: 0}
   objectivePromptOnEnable: Menuju Bandara
   interactPromptText: Menuju Bandara
@@ -1281,7 +1287,7 @@ MonoBehaviour:
     m_PressedTrigger: Pressed
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
-  m_Interactable: 1
+  m_Interactable: 0
   m_TargetGraphic: {fileID: 346163013}
   m_OnClick:
     m_PersistentCalls:
@@ -1497,8 +1503,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 22
-  m_fontSizeBase: 22
+  m_fontSize: 18
+  m_fontSizeBase: 18
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -1885,6 +1891,7 @@ MonoBehaviour:
   - Wah, jangan dong! Sampah plastik di pasir atau laut bisa tertelan oleh penyu
     dan membunuh mereka. Coba jawab lagi!
   closeKey: 101
+  allowCloseKeyToCancel: 0
 --- !u!1001 &638748627
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2425,6 +2432,9 @@ MonoBehaviour:
   cornerSegments: 8
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
+  showBottomArrow: 1
+  arrowWidth: 17
+  arrowHeight: 9.5
 --- !u!1 &680819728
 GameObject:
   m_ObjectHideFlags: 0
@@ -2912,7 +2922,7 @@ MonoBehaviour:
     m_PressedTrigger: Pressed
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
-  m_Interactable: 1
+  m_Interactable: 0
   m_TargetGraphic: {fileID: 740392102}
   m_OnClick:
     m_PersistentCalls:
@@ -4666,6 +4676,9 @@ MonoBehaviour:
   cornerSegments: 8
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
+  showBottomArrow: 1
+  arrowWidth: 17
+  arrowHeight: 9.5
 --- !u!114 &804400372
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4886,8 +4899,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 22
-  m_fontSizeBase: 22
+  m_fontSize: 18
+  m_fontSizeBase: 18
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -5449,7 +5462,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
       propertyPath: 'DialogueLineSpeakers.Array.data[17]'
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
       propertyPath: 'DialogueLineSpeakers.Array.data[18]'
@@ -5784,6 +5797,9 @@ MonoBehaviour:
   cornerSegments: 8
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
+  showBottomArrow: 1
+  arrowWidth: 17
+  arrowHeight: 9.5
 --- !u!114 &996707846
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9416,7 +9432,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7329684390682359966, guid: a84d7211e1f1d974a9a9fa6a3ee97dca, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 1.5168152
+      value: 1.5168457
       objectReference: {fileID: 0}
     - target: {fileID: 7329684390682359966, guid: a84d7211e1f1d974a9a9fa6a3ee97dca, type: 3}
       propertyPath: m_AnchoredPosition.y

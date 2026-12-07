@@ -26,6 +26,22 @@ public class IslandSceneTransition : MonoBehaviour, IInteractable
     [SerializeField, Min(0f)] private float epilogAutoAdvanceDuration = 5.0f;
     [SerializeField] private Sprite creditsPanelSprite;
 
+    [Header("Multi-Panel Epilog Cutscene (Urutan Sprite & Monolog)")]
+    [SerializeField] private Sprite[] epilogCutsceneSprites;
+    [TextArea(2, 4)]
+    [SerializeField] private string[] epilogCutsceneTexts;
+    [SerializeField, Min(0.005f)] private float epilogTypingSpeed = 0.035f;
+    [SerializeField] private AudioClip epilogTypingAudioClip;
+    [SerializeField, Range(0f, 1f)] private float epilogTypingVolume = 0.85f;
+    [SerializeField, Min(0f)] private float epilogTypingAudioInterval = 0.06f;
+
+    [Header("UI Epilog di Hierarchy (Opsional - Kontrol di Inspector)")]
+    [SerializeField] private GameObject epilogCanvasRoot;
+    [SerializeField] private Image epilogImageUI;
+    [SerializeField] private GameObject epilogDialogueBox;
+    [SerializeField] private TMP_Text epilogDialogueText;
+    [SerializeField] private Image epilogFadeOverlay;
+
     [Header("Objective Tracker & Prompt (Opsional)")]
     [SerializeField] private string objectivePromptOnEnable = "";
     [SerializeField] private string interactPromptText = "";
@@ -43,6 +59,19 @@ public class IslandSceneTransition : MonoBehaviour, IInteractable
     private bool playerInRange = false;
     private TMP_Text promptLabel;
     private string cachedDefaultPromptLabel = "";
+
+    public static bool IsAnyEpilogPlaying { get; private set; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticState()
+    {
+        IsAnyEpilogPlaying = false;
+    }
+
+    private void OnDestroy()
+    {
+        IsAnyEpilogPlaying = false;
+    }
 
     private void Awake()
     {
@@ -104,6 +133,11 @@ public class IslandSceneTransition : MonoBehaviour, IInteractable
 
     private void Start()
     {
+        if (epilogCanvasRoot != null)
+        {
+            epilogCanvasRoot.SetActive(false);
+        }
+
         if (promptPanel != null)
         {
             promptPanel.SetActive(false);
@@ -218,7 +252,8 @@ public class IslandSceneTransition : MonoBehaviour, IInteractable
             qui.panelHUD.SetActive(false);
         }
 
-        if (epilogCutsceneSprite != null)
+        bool hasMultiEpilog = epilogCutsceneSprites != null && epilogCutsceneSprites.Length > 0;
+        if (hasMultiEpilog || epilogCutsceneSprite != null)
         {
             yield return StartCoroutine(PlayEpilogSingleFadeAndCreditsRoutine());
             yield break;
@@ -268,8 +303,9 @@ public class IslandSceneTransition : MonoBehaviour, IInteractable
 
         if (markGameCompletedOnTransition)
         {
-            bool isAlt = GlobalTrashManager.Instance != null && GlobalTrashManager.Instance.IsAllTrashCollected();
-            PlayerPrefs.SetInt(isAlt ? "AltEndingReached" : "NormalEndingReached", 1);
+            bool isAlt = EndingBranchController.ResolveIsAltEnding(false);
+            PlayerPrefs.SetInt("AltEndingReached", isAlt ? 1 : 0);
+            PlayerPrefs.SetInt("NormalEndingReached", isAlt ? 0 : 1);
             PlayerPrefs.SetInt("GameCompleted", 1);
             PlayerPrefs.Save();
         }
@@ -292,107 +328,288 @@ public class IslandSceneTransition : MonoBehaviour, IInteractable
 
     private IEnumerator PlayEpilogSingleFadeAndCreditsRoutine()
     {
-        GameObject overlayRoot = new GameObject(
-            "EpilogEndingOverlayCanvas",
-            typeof(Canvas),
-            typeof(CanvasScaler),
-            typeof(GraphicRaycaster));
+        IsAnyEpilogPlaying = true;
+        Sprite[] panels = (epilogCutsceneSprites != null && epilogCutsceneSprites.Length > 0)
+            ? epilogCutsceneSprites
+            : new Sprite[] { epilogCutsceneSprite };
 
-        Canvas canvas = overlayRoot.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 500;
+        Transform overlayTransform;
+        Image epilogImg;
+        CanvasGroup captionGroup = null;
+        TMP_Text captionTmp = null;
+        Image blackImg = null;
 
-        CanvasScaler scaler = overlayRoot.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920f, 1080f);
-        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-        scaler.matchWidthOrHeight = 0.5f;
-
-        // Layer 1: Epilog_Airstrip Cutscene Image
-        GameObject epilogObj = new GameObject("EpilogImage", typeof(RectTransform), typeof(Image));
-        epilogObj.transform.SetParent(overlayRoot.transform, false);
-        RectTransform epilogRt = epilogObj.GetComponent<RectTransform>();
-        epilogRt.anchorMin = Vector2.zero;
-        epilogRt.anchorMax = Vector2.one;
-        epilogRt.offsetMin = Vector2.zero;
-        epilogRt.offsetMax = Vector2.zero;
-
-        Image epilogImg = epilogObj.GetComponent<Image>();
-        epilogImg.sprite = epilogCutsceneSprite;
-        epilogImg.preserveAspect = false;
-        epilogImg.color = new Color(1f, 1f, 1f, 0f);
-        epilogImg.raycastTarget = true;
-
-        if (!string.IsNullOrWhiteSpace(epilogCutsceneText))
+        if (epilogCanvasRoot != null && epilogImageUI != null)
         {
-            CreateCutsceneCaption(overlayRoot.transform, epilogCutsceneText);
+            epilogCanvasRoot.SetActive(true);
+            overlayTransform = epilogCanvasRoot.transform;
+
+            epilogImg = epilogImageUI;
+            epilogImg.gameObject.SetActive(true);
+            epilogImg.color = new Color(1f, 1f, 1f, 0f);
+            epilogImg.raycastTarget = true;
+
+            if (epilogDialogueBox != null)
+            {
+                captionGroup = epilogDialogueBox.GetComponent<CanvasGroup>();
+                if (captionGroup == null)
+                {
+                    captionGroup = epilogDialogueBox.AddComponent<CanvasGroup>();
+                }
+                captionTmp = epilogDialogueText != null
+                    ? epilogDialogueText
+                    : epilogDialogueBox.GetComponentInChildren<TMP_Text>(true);
+                captionGroup.alpha = 0f;
+                epilogDialogueBox.SetActive(false);
+            }
+
+            if (epilogFadeOverlay != null)
+            {
+                epilogFadeOverlay.gameObject.SetActive(true);
+                epilogFadeOverlay.color = new Color(0f, 0f, 0f, 0f);
+                epilogFadeOverlay.raycastTarget = false;
+                blackImg = epilogFadeOverlay;
+            }
+            else
+            {
+                GameObject blackObj = new GameObject("SingleBlackFade", typeof(RectTransform), typeof(Image));
+                blackObj.transform.SetParent(overlayTransform, false);
+                RectTransform blackRt = blackObj.GetComponent<RectTransform>();
+                blackRt.anchorMin = Vector2.zero;
+                blackRt.anchorMax = Vector2.one;
+                blackRt.offsetMin = Vector2.zero;
+                blackRt.offsetMax = Vector2.zero;
+                blackImg = blackObj.GetComponent<Image>();
+                blackImg.color = new Color(0f, 0f, 0f, 0f);
+                blackImg.raycastTarget = false;
+            }
+        }
+        else
+        {
+            GameObject overlayRoot = new GameObject(
+                "EpilogEndingOverlayCanvas",
+                typeof(Canvas),
+                typeof(CanvasScaler),
+                typeof(GraphicRaycaster));
+            overlayTransform = overlayRoot.transform;
+
+            Canvas canvas = overlayRoot.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 500;
+
+            CanvasScaler scaler = overlayRoot.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.matchWidthOrHeight = 0.5f;
+
+            // Layer 0: Solid Black Base agar fade antar panel mulus tanpa tembus ke scene
+            GameObject baseBlackObj = new GameObject("BaseBlack", typeof(RectTransform), typeof(Image));
+            baseBlackObj.transform.SetParent(overlayTransform, false);
+            RectTransform baseBlackRt = baseBlackObj.GetComponent<RectTransform>();
+            baseBlackRt.anchorMin = Vector2.zero;
+            baseBlackRt.anchorMax = Vector2.one;
+            baseBlackRt.offsetMin = Vector2.zero;
+            baseBlackRt.offsetMax = Vector2.zero;
+            Image baseBlackImg = baseBlackObj.GetComponent<Image>();
+            baseBlackImg.color = Color.black;
+            baseBlackImg.raycastTarget = true;
+
+            // Layer 1: Epilog Cutscene Image
+            GameObject epilogObj = new GameObject("EpilogImage", typeof(RectTransform), typeof(Image));
+            epilogObj.transform.SetParent(overlayTransform, false);
+            RectTransform epilogRt = epilogObj.GetComponent<RectTransform>();
+            epilogRt.anchorMin = Vector2.zero;
+            epilogRt.anchorMax = Vector2.one;
+            epilogRt.offsetMin = Vector2.zero;
+            epilogRt.offsetMax = Vector2.zero;
+
+            epilogImg = epilogObj.GetComponent<Image>();
+            epilogImg.preserveAspect = false;
+            epilogImg.color = new Color(1f, 1f, 1f, 0f);
+            epilogImg.raycastTarget = true;
+
+            // Layer 2: Caption Box (hanya aktif jika panel punya teks monolog)
+            captionTmp = CreateCutsceneCaption(overlayTransform, out captionGroup);
+            if (captionGroup != null)
+            {
+                captionGroup.alpha = 0f;
+                captionGroup.gameObject.SetActive(false);
+            }
+
+            // Layer 3: Single Black Fade Backdrop (untuk transisi akhir ke credits / Main Menu)
+            GameObject blackObj = new GameObject("SingleBlackFade", typeof(RectTransform), typeof(Image));
+            blackObj.transform.SetParent(overlayTransform, false);
+            RectTransform blackRt = blackObj.GetComponent<RectTransform>();
+            blackRt.anchorMin = Vector2.zero;
+            blackRt.anchorMax = Vector2.one;
+            blackRt.offsetMin = Vector2.zero;
+            blackRt.offsetMax = Vector2.zero;
+
+            blackImg = blackObj.GetComponent<Image>();
+            blackImg.color = new Color(0f, 0f, 0f, 0f);
+            blackImg.raycastTarget = false;
         }
 
-        // Layer 2: Single Black Fade Backdrop (di atas epilog, di bawah credits)
-        GameObject blackObj = new GameObject("SingleBlackFade", typeof(RectTransform), typeof(Image));
-        blackObj.transform.SetParent(overlayRoot.transform, false);
-        RectTransform blackRt = blackObj.GetComponent<RectTransform>();
-        blackRt.anchorMin = Vector2.zero;
-        blackRt.anchorMax = Vector2.one;
-        blackRt.offsetMin = Vector2.zero;
-        blackRt.offsetMax = Vector2.zero;
+        AudioSource typingSource = gameObject.GetComponent<AudioSource>();
+        if (typingSource == null)
+        {
+            typingSource = gameObject.AddComponent<AudioSource>();
+            typingSource.playOnAwake = false;
+            typingSource.loop = false;
+            typingSource.spatialBlend = 0f;
+        }
+        AudioClip clipToUse = epilogTypingAudioClip != null
+            ? epilogTypingAudioClip
+            : Resources.Load<AudioClip>("Dialog_TypingSlow");
+        if (clipToUse != null && clipToUse.loadState == AudioDataLoadState.Unloaded)
+        {
+            clipToUse.LoadAudioData();
+        }
 
-        Image blackImg = blackObj.GetComponent<Image>();
-        blackImg.color = new Color(0f, 0f, 0f, 0f);
-        blackImg.raycastTarget = false;
-
-        // Smoothly reveal Epilog_Airstrip
         float revealDur = Mathf.Max(0.05f, epilogPanelFadeDuration);
-        float t = 0f;
-        while (t < revealDur)
-        {
-            t += Time.unscaledDeltaTime;
-            epilogImg.color = new Color(1f, 1f, 1f, Mathf.Clamp01(t / revealDur));
-            yield return null;
-        }
-        epilogImg.color = Color.white;
 
-        // Tunggu input Left Click untuk skip ATAU auto-advance sesuai durasi Inspector
-        int epilogStartFrame = Time.frameCount;
-        float epilogDisplayElapsed = 0f;
-        while (true)
+        for (int i = 0; i < panels.Length; i++)
         {
-            epilogDisplayElapsed += Time.unscaledDeltaTime;
-            if (epilogDisplayElapsed >= Mathf.Max(0f, epilogMinDisplayDuration)
-                && Time.frameCount > epilogStartFrame
-                && Input.GetMouseButtonDown(0))
+            Sprite panelSprite = panels[i];
+            if (panelSprite == null) continue;
+
+            string panelText = "";
+            if (epilogCutsceneTexts != null && i < epilogCutsceneTexts.Length && !string.IsNullOrWhiteSpace(epilogCutsceneTexts[i]))
             {
-                break;
+                panelText = epilogCutsceneTexts[i];
             }
-            if (autoAdvanceEpilog
-                && epilogAutoAdvanceDuration > 0f
-                && epilogDisplayElapsed >= Mathf.Max(epilogMinDisplayDuration, epilogAutoAdvanceDuration))
+            else if (panels.Length == 1 && !string.IsNullOrWhiteSpace(epilogCutsceneText))
             {
-                break;
+                panelText = epilogCutsceneText;
             }
-            yield return null;
+
+            bool hasText = !string.IsNullOrWhiteSpace(panelText);
+            epilogImg.sprite = panelSprite;
+            epilogImg.color = new Color(1f, 1f, 1f, 0f);
+
+            if (captionGroup != null && captionTmp != null)
+            {
+                captionTmp.text = hasText ? panelText : "";
+                captionTmp.maxVisibleCharacters = 0;
+                captionGroup.alpha = 0f;
+                captionGroup.gameObject.SetActive(hasText);
+            }
+
+            // Fade In panel
+            float t = 0f;
+            while (t < revealDur)
+            {
+                t += Time.unscaledDeltaTime;
+                float a = Mathf.Clamp01(t / revealDur);
+                epilogImg.color = new Color(1f, 1f, 1f, a);
+                if (hasText && captionGroup != null) captionGroup.alpha = a;
+                yield return null;
+            }
+            epilogImg.color = Color.white;
+            if (hasText && captionGroup != null) captionGroup.alpha = 1f;
+
+            // Typewriter monolog (jika panel memiliki teks)
+            if (hasText && captionTmp != null)
+            {
+                int totalChars = panelText.Length;
+                int revealed = 0;
+                float charTimer = 0f;
+                float nextSfxTime = 0f;
+                int typeStartFrame = Time.frameCount;
+
+                while (revealed < totalChars)
+                {
+                    if (Time.frameCount > typeStartFrame && Input.GetMouseButtonDown(0))
+                    {
+                        revealed = totalChars;
+                        captionTmp.maxVisibleCharacters = totalChars;
+                        if (typingSource != null) typingSource.Stop();
+                        break;
+                    }
+
+                    charTimer += Time.unscaledDeltaTime;
+                    if (charTimer >= epilogTypingSpeed)
+                    {
+                        charTimer = 0f;
+                        revealed++;
+                        captionTmp.maxVisibleCharacters = revealed;
+
+                        char ch = panelText[revealed - 1];
+                        if (!char.IsWhiteSpace(ch) && clipToUse != null && typingSource != null && Time.unscaledTime >= nextSfxTime && !typingSource.isPlaying)
+                        {
+                            typingSource.PlayOneShot(clipToUse, epilogTypingVolume);
+                            nextSfxTime = Time.unscaledTime + epilogTypingAudioInterval;
+                        }
+                    }
+                    yield return null;
+                }
+                if (typingSource != null) typingSource.Stop();
+            }
+
+            // Tunggu input Left Click untuk skip ATAU auto-advance sesuai durasi Inspector
+            int epilogStartFrame = Time.frameCount;
+            float epilogDisplayElapsed = 0f;
+            while (true)
+            {
+                epilogDisplayElapsed += Time.unscaledDeltaTime;
+                if (epilogDisplayElapsed >= Mathf.Max(0f, epilogMinDisplayDuration)
+                    && Time.frameCount > epilogStartFrame
+                    && Input.GetMouseButtonDown(0))
+                {
+                    break;
+                }
+                if (autoAdvanceEpilog
+                    && epilogAutoAdvanceDuration > 0f
+                    && epilogDisplayElapsed >= Mathf.Max(epilogMinDisplayDuration, epilogAutoAdvanceDuration))
+                {
+                    break;
+                }
+                yield return null;
+            }
+
+            // Fade Out panel antar epilog (ke BaseBlack)
+            if (i < panels.Length - 1)
+            {
+                t = 0f;
+                while (t < revealDur)
+                {
+                    t += Time.unscaledDeltaTime;
+                    float a = 1f - Mathf.Clamp01(t / revealDur);
+                    epilogImg.color = new Color(1f, 1f, 1f, a);
+                    if (hasText && captionGroup != null) captionGroup.alpha = a;
+                    yield return null;
+                }
+                epilogImg.color = new Color(1f, 1f, 1f, 0f);
+                if (captionGroup != null)
+                {
+                    captionGroup.alpha = 0f;
+                    captionGroup.gameObject.SetActive(false);
+                }
+            }
         }
 
-        // Fade hitam SATU KALI
+        // Fade hitam SATU KALI setelah panel terakhir
         float fadeTime = Mathf.Max(0.25f, fadeDuration);
-        t = 0f;
-        while (t < fadeTime)
+        float fadeT = 0f;
+        while (fadeT < fadeTime)
         {
-            t += Time.unscaledDeltaTime;
-            blackImg.color = new Color(0f, 0f, 0f, Mathf.Clamp01(t / fadeTime));
+            fadeT += Time.unscaledDeltaTime;
+            blackImg.color = new Color(0f, 0f, 0f, Mathf.Clamp01(fadeT / fadeTime));
             yield return null;
         }
         blackImg.color = Color.black;
-        epilogObj.SetActive(false);
+        epilogImg.gameObject.SetActive(false);
+        if (captionGroup != null) captionGroup.gameObject.SetActive(false);
 
         PersistEndingCompletion();
 
-        // Tampilkan Credits di atas layar hitam sebelum langsung ke Main Menu
+        // Tampilkan Credits di atas layar hitam (jika diaktifkan) sebelum ke Main Menu
         if (showEndCreditsBeforeLoad)
         {
             if (creditsPanelSprite != null)
             {
-                yield return StartCoroutine(ShowSpriteCreditsRoutine(overlayRoot.transform));
+                yield return StartCoroutine(ShowSpriteCreditsRoutine(overlayTransform));
             }
             else
             {
@@ -402,40 +619,50 @@ public class IslandSceneTransition : MonoBehaviour, IInteractable
             }
         }
 
+        IsAnyEpilogPlaying = false;
         Time.timeScale = 1f;
         SceneManager.LoadScene(targetSceneName);
     }
 
-    private static void CreateCutsceneCaption(Transform parent, string caption)
+    private static TMP_Text CreateCutsceneCaption(Transform parent, out CanvasGroup captionGroup)
     {
-        GameObject hintGo = new GameObject("EpilogCaption", typeof(RectTransform), typeof(Image), typeof(TextMeshProUGUI));
+        GameObject hintGo = new GameObject("EpilogCaption", typeof(RectTransform), typeof(CanvasGroup), typeof(ProceduralRoundedRect));
         hintGo.transform.SetParent(parent, false);
         RectTransform rt = hintGo.GetComponent<RectTransform>();
-        rt.anchorMin = new Vector2(0.15f, 0.04f);
-        rt.anchorMax = new Vector2(0.85f, 0.16f);
-        rt.offsetMin = Vector2.zero;
-        rt.offsetMax = Vector2.zero;
+        rt.anchorMin = new Vector2(0.5f, 0f);
+        rt.anchorMax = new Vector2(0.5f, 0f);
+        rt.pivot = new Vector2(0.5f, 0f);
+        rt.anchoredPosition = new Vector2(0f, 40f);
+        rt.sizeDelta = new Vector2(1400f, 160f);
 
-        Image bg = hintGo.GetComponent<Image>();
-        bg.color = new Color(0f, 0f, 0f, 0.65f);
+        captionGroup = hintGo.GetComponent<CanvasGroup>();
+        captionGroup.alpha = 0f;
+
+        ProceduralRoundedRect bg = hintGo.GetComponent<ProceduralRoundedRect>();
+        bg.color = new Color(0f, 0f, 0f, 0.78f);
+        bg.cornerRadius = 25f;
+        bg.cornerSegments = 8;
+        bg.outlineThickness = 0f;
+        bg.outlineColor = Color.clear;
+        bg.showBottomArrow = false;
         bg.raycastTarget = false;
+        bg.SetVerticesDirty();
 
-        // TMP cannot share GO with Image; put text on child
-        Destroy(hintGo.GetComponent<TextMeshProUGUI>());
         GameObject txtGo = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI));
         txtGo.transform.SetParent(hintGo.transform, false);
         RectTransform txtRt = txtGo.GetComponent<RectTransform>();
         txtRt.anchorMin = Vector2.zero;
         txtRt.anchorMax = Vector2.one;
-        txtRt.offsetMin = new Vector2(24f, 10f);
-        txtRt.offsetMax = new Vector2(-24f, -10f);
+        txtRt.offsetMin = new Vector2(40f, 20f);
+        txtRt.offsetMax = new Vector2(-40f, -20f);
 
         TextMeshProUGUI tmp = txtGo.GetComponent<TextMeshProUGUI>();
-        tmp.text = caption;
+        tmp.text = "";
         tmp.fontSize = 26f;
         tmp.color = Color.white;
         tmp.alignment = TextAlignmentOptions.Center;
         tmp.raycastTarget = false;
+        return tmp;
     }
 
     private IEnumerator ShowSpriteCreditsRoutine(Transform overlayParent)

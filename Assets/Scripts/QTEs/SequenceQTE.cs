@@ -57,6 +57,7 @@ public class SequenceQTE : MonoBehaviour
     private float timer = 0f;
     private int lastTimerSecond = 0;
     private bool isActive = false;
+    private bool isFinishing = false;
     private static SequenceQTE activeSequenceQTEInstance;
     private static int lastActiveFrame = -1;
 
@@ -68,7 +69,7 @@ public class SequenceQTE : MonoBehaviour
     }
 
     public static bool IsAnySequenceQTEActive =>
-        (activeSequenceQTEInstance != null && activeSequenceQTEInstance.isActive && activeSequenceQTEInstance.gameObject.activeInHierarchy)
+        (activeSequenceQTEInstance != null && (activeSequenceQTEInstance.isActive || activeSequenceQTEInstance.isFinishing) && activeSequenceQTEInstance.gameObject.activeInHierarchy)
         || (lastActiveFrame >= 0 && Time.frameCount <= lastActiveFrame + 1);
 
     private Vector3 originalPanelPosition;
@@ -116,6 +117,7 @@ public class SequenceQTE : MonoBehaviour
             lastActiveFrame = Time.frameCount;
             isActive = false;
         }
+        isFinishing = false;
         if (activeSequenceQTEInstance == this) activeSequenceQTEInstance = null;
     }
 
@@ -329,8 +331,8 @@ public class SequenceQTE : MonoBehaviour
     private void SuccessQTE()
     {
         isActive = false;
+        isFinishing = true;
         lastActiveFrame = Time.frameCount;
-        if (activeSequenceQTEInstance == this) activeSequenceQTEInstance = null;
         PlayQTESfx(successSfx);
         Debug.Log("QTE BERHASIL!");
         onSuccess?.Invoke();
@@ -346,8 +348,8 @@ public class SequenceQTE : MonoBehaviour
         }
 
         isActive = false;
+        isFinishing = true;
         lastActiveFrame = Time.frameCount;
-        if (activeSequenceQTEInstance == this) activeSequenceQTEInstance = null;
         Debug.Log("QTE GAGAL!");
         onFail?.Invoke();
         if (fadeCoroutine != null) StopCoroutine(fadeCoroutine);
@@ -386,6 +388,8 @@ public class SequenceQTE : MonoBehaviour
     private void HidePanel()
     {
         if (qtePanelTransform != null) qtePanelTransform.gameObject.SetActive(false);
+        isFinishing = false;
+        if (activeSequenceQTEInstance == this) activeSequenceQTEInstance = null;
 
         // 2. Aktifkan kembali kontrol gerak Player
         SetPlayerControl(true);

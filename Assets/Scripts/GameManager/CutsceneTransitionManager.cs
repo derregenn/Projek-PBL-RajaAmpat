@@ -361,6 +361,7 @@ public class CutsceneTransitionManager : MonoBehaviour
     private IEnumerator TypewriterText(string textToType)
     {
         EnsureTypingAudioSource();
+        nextTypingAudioTime = 0f;
         dialogueText.text = "";
 
         foreach (char letter in textToType.ToCharArray())
@@ -368,7 +369,7 @@ public class CutsceneTransitionManager : MonoBehaviour
             dialogueText.text += letter;
             if (!char.IsWhiteSpace(letter) && typingAudioClip != null && typingAudioSource != null)
             {
-                if (Time.unscaledTime >= nextTypingAudioTime)
+                if (Time.unscaledTime >= nextTypingAudioTime && !typingAudioSource.isPlaying)
                 {
                     typingAudioSource.PlayOneShot(typingAudioClip, typingAudioVolume);
                     nextTypingAudioTime = Time.unscaledTime + typingAudioInterval;

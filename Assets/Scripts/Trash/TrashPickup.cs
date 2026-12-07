@@ -43,6 +43,7 @@ public class TrashPickup : MonoBehaviour, IInteractable
 
     [Header("Audio & FX")]
     [SerializeField] private AudioClip collectSound;
+    [SerializeField, Range(0f, 2f)] private float collectVolume = 1.25f;
 
     [Header("UI Counter (Opsional)")]
     [Tooltip("Teks UI progress sampah. Diisi otomatis.")]
@@ -142,6 +143,20 @@ public class TrashPickup : MonoBehaviour, IInteractable
         collectionInProgress = false;
     }
 
+    private void PlayCollectSound()
+    {
+        if (collectSound == null) return;
+
+        GameObject audioObject = new GameObject("Trash Collect SFX");
+        audioObject.transform.position = transform.position;
+        AudioSource audioSource = audioObject.AddComponent<AudioSource>();
+        audioSource.clip = collectSound;
+        audioSource.spatialBlend = 0f;
+        audioSource.volume = collectVolume;
+        audioSource.Play();
+        Destroy(audioObject, collectSound.length + 0.1f);
+    }
+
     private void CompleteCollection()
     {
         if (collected) return;
@@ -186,7 +201,7 @@ public class TrashPickup : MonoBehaviour, IInteractable
 
         // 4. Audio
         if (collectSound != null)
-            AudioSource.PlayClipAtPoint(collectSound, transform.position);
+            PlayCollectSound();
 
         // 5. Update UI Counter
         if (collectibleUIText != null)
