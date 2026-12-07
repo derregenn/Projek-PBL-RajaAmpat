@@ -185,7 +185,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -6203600715009920666, guid: c95d2fb371264d145914492d0c0b4247, type: 3}
+  m_Sprite: {fileID: -1955448553306655712, guid: 017cd03950371834ca6057a0dd6dff18, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -4907,7 +4907,7 @@ MonoBehaviour:
       m_Calls: []
   m_Sprite: {fileID: -522367714226421056, guid: d2b9d38c24167054ca2e75d3664b55d7, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -5550,7 +5550,7 @@ MonoBehaviour:
       m_Calls: []
   m_Sprite: {fileID: -4996677937778337502, guid: 39b430cfe6a07b34da651ac65941bd0c, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -5835,7 +5835,7 @@ MonoBehaviour:
       m_Calls: []
   m_Sprite: {fileID: 4507146844360440850, guid: ed57e290e8db73e49a8823bf16df1653, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -8563,8 +8563,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 72ee7890d044fa041bcbf8d9a982ed46, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PauseMenuBinder
-  speakerOnSprite: {fileID: 0}
-  speakerMuteSprite: {fileID: 0}
+  speakerOnSprite: {fileID: -5527343743723317587, guid: 227f72352b5a66d40a6a8c2154d2b4f2, type: 3}
+  speakerMuteSprite: {fileID: 3016121451036282721, guid: e97c0a00e0eb2734b928c1822683279d, type: 3}
 --- !u!1 &2106128639
 GameObject:
   m_ObjectHideFlags: 0
@@ -16691,6 +16691,17 @@ MonoBehaviour:
         m_CallState: 2
   triggerOnEnter: 0
   activatorTag: Player
+--- !u!114 &5913900872321672128 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2234339725698155879, guid: 179a524b27695a144beba7db9270af13, type: 3}
+  m_PrefabInstance: {fileID: 5913900872321672124}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5913900872321672125}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3025d55badd1ca545ae364f27b457d41, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Dialogue
 --- !u!225 &5981169407751390930
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -19679,6 +19690,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 1
         m_CallState: 2
+      - m_Target: {fileID: 341935612170193135}
+        m_TargetAssemblyTypeName: Dialogue, Assembly-CSharp
+        m_MethodName: StartDialogueForced
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 1
+        m_CallState: 2
   audioSource: {fileID: 8101472669859810491}
   popupSfx: {fileID: 8300000, guid: 8503080d343440e40ae2ff7645108ad6, type: 3}
   voiceOverClip: {fileID: 8300000, guid: 0238287d02fe81242aa42326d609abb5, type: 3}
@@ -19795,6 +19818,18 @@ MonoBehaviour:
         m_TargetAssemblyTypeName: MasterQuestManager, Assembly-CSharp
         m_MethodName: AdvanceStageTo
         m_Mode: 3
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 3
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 1
+        m_CallState: 2
+      - m_Target: {fileID: 5913900872321672128}
+        m_TargetAssemblyTypeName: Dialogue, Assembly-CSharp
+        m_MethodName: StartDialogueForced
+        m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine

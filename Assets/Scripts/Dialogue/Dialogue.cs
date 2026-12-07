@@ -49,10 +49,10 @@ public class Dialogue : MonoBehaviour
 
     [Header("NPC Sprite Settings")]
     [SerializeField] private SpriteRenderer npcSpriteRenderer;
-    [SerializeField] private Sprite talkingSprite1; 
-    [SerializeField] private Sprite talkingSprite2; 
-    [SerializeField] private Sprite idleSprite;      
-    [SerializeField] private int spriteToggleInterval = 3; 
+    [SerializeField] private Sprite talkingSprite1;
+    [SerializeField] private Sprite talkingSprite2;
+    [SerializeField] private Sprite idleSprite;
+    [SerializeField] private int spriteToggleInterval = 3;
 
     [Header("Camera Zoom Settings")]
     public CinemachineCamera dialogueCamera;
@@ -118,12 +118,12 @@ public class Dialogue : MonoBehaviour
     private bool canInteract = false;
     private bool isPlayerInCollider = false; // Penjaga status posisi player
     private bool isTyping = false;
-    private bool hasBeenTriggered = false; 
+    private bool hasBeenTriggered = false;
 
     private QuestGiver questGiver;
     private Coroutine typingCoroutine;
     private Action onDialogueCompleteCallback;
-    
+
     // Referensi ke Player Controller untuk dimatikan saat dialog
     private MonoBehaviour playerMovementScript;
 
@@ -157,6 +157,90 @@ public class Dialogue : MonoBehaviour
         isInteracting
         && !CheckIsCutscene()
         && (isPostQuestLoop || IsOptionalRepeatableNPC());
+
+    public bool IsActiveQuestDialogueCandidate =>
+        this != null
+        && gameObject.activeInHierarchy
+        && !CheckIsCutscene()
+        && allowManualInteract
+        && !isPostQuestLoop
+        && !ShouldHideInteractPrompt
+        && HasAnyDialogueLines
+        && PassesQuestPrerequisite()
+        && !IsOptionalRepeatableNPC()
+        && !IsMapNPC();
+
+    private bool IsPlayerWithinInteractReach()
+    {
+        if (cachedPlayerObj == null)
+        {
+            cachedPlayerObj = GameObject.FindGameObjectWithTag("Player");
+            if (cachedPlayerObj == null) cachedPlayerObj = GameObject.Find("Player");
+        }
+        if (cachedPlayerObj == null) return false;
+
+        GameObject charOwner = GetCharacterOwnerObject();
+        if (!hasSearchedOwnerCollider)
+        {
+            hasSearchedOwnerCollider = true;
+            cachedOwnerCollider = GetComponent<Collider2D>();
+            if (cachedOwnerCollider == null) cachedOwnerCollider = GetComponentInChildren<Collider2D>();
+            if (cachedOwnerCollider == null && charOwner != gameObject)
+            {
+                cachedOwnerCollider = charOwner.GetComponent<Collider2D>();
+            }
+        }
+
+        Collider2D col = cachedOwnerCollider;
+        if (col != null && !col.enabled)
+        {
+            isPlayerInCollider = false;
+            return false;
+        }
+
+        bool inProximity = false;
+        if (col != null && col.enabled)
+        {
+            if (speaker2IsOtherNpc)
+            {
+                float distToCenter = Vector2.Distance((Vector2)col.bounds.center, (Vector2)cachedPlayerObj.transform.position);
+                inProximity = distToCenter <= interactDistance;
+            }
+            else
+            {
+                Vector2 closestPoint = col.ClosestPoint(cachedPlayerObj.transform.position);
+                float distToCol = Vector2.Distance(closestPoint, cachedPlayerObj.transform.position);
+                inProximity = distToCol <= 0.8f;
+            }
+        }
+        else
+        {
+            float dist = Vector2.Distance(charOwner.transform.position, cachedPlayerObj.transform.position);
+            inProximity = dist <= interactDistance;
+        }
+
+        return isPlayerInCollider || inProximity;
+    }
+
+    public static bool HasOverlappingActiveQuestDialogue(Dialogue exclude)
+    {
+        for (int i = 0; i < activeDialogues.Count; i++)
+        {
+            Dialogue d = activeDialogues[i];
+            if (d == null || d == exclude) continue;
+            if (!d.IsActiveQuestDialogueCandidate) continue;
+            if (d.IsPlayerWithinInteractReach()) return true;
+        }
+        return false;
+    }
+
+    private bool ShouldYieldToHigherPriorityQuest()
+    {
+        if (IsActiveQuestDialogueCandidate) return false;
+        return SasiInteractable.IsAnyActiveQuestSasiInRange
+            || PlayerInteraction.IsHighPriorityQuestInteractableInRange
+            || HasOverlappingActiveQuestDialogue(this);
+    }
 
     private int dialogueStartFrame = -1;
     private TMP_Text currentActiveText;
@@ -1180,7 +1264,8 @@ public class Dialogue : MonoBehaviour
             || !PassesQuestPrerequisite()
             || IsAnyDialogueActive
             || InteractionInputLock.IsAnyOverlayBlockingDialogue
-            || CheckIsCutscene();
+            || CheckIsCutscene()
+            || ShouldYieldToHigherPriorityQuest();
 
         if (blockedByActiveState)
         {
@@ -1379,7 +1464,7 @@ public class Dialogue : MonoBehaviour
                 idleSprite = npcSpriteRenderer.sprite;
             }
         }
-        
+
         EnsureInteractPromptHierarchy();
         EnsureDialogueCanvasSorting();
         EnsureWaisaiDialogueStandard();
@@ -1390,7 +1475,7 @@ public class Dialogue : MonoBehaviour
         if (playerObj != null)
         {
             cachedPlayerObj = playerObj;
-            playerMovementScript = playerObj.GetComponent<Player>(); 
+            playerMovementScript = playerObj.GetComponent<Player>();
         }
 
         // Pastikan dialogue camera terhubung
@@ -1499,6 +1584,7 @@ public class Dialogue : MonoBehaviour
         // 1. Memulai dialog manual dengan memencet E
         if (allowManualInteract && !anotherDialogueActive && canInteract && !isInteracting
             && !InteractionInputLock.IsAnyOverlayBlockingDialogue
+            && !ShouldYieldToHigherPriorityQuest()
             && !InteractionInputLock.WasInteractKeyConsumedThisFrame
             && Input.GetKeyDown(KeyCode.E))
         {
@@ -2232,6 +2318,32 @@ public class Dialogue : MonoBehaviour
         SwitchToLoopDialogue();
     }
 
+    public void ConfigureLines(string[] newLines, bool[] newIsPlayerLine = null)
+    {
+        DialogueLines = newLines ?? Array.Empty<string>();
+        if (newIsPlayerLine != null && newIsPlayerLine.Length > 0)
+        {
+            DialogueLineSpeakers = new DialogueSpeaker[DialogueLines.Length];
+            for (int i = 0; i < DialogueLines.Length; i++)
+            {
+                bool isPlayer = i < newIsPlayerLine.Length && newIsPlayerLine[i];
+                DialogueLineSpeakers[i] = isPlayer ? DialogueSpeaker.Player : DialogueSpeaker.NPC;
+            }
+        }
+        else
+        {
+            DialogueLineSpeakers = Array.Empty<DialogueSpeaker>();
+        }
+
+        hasCompletedInitialDialogue = false;
+        hasBeenTriggered = false;
+        isPostQuestLoop = false;
+        lineIndex = 0;
+        initialDialogueLines = (string[])DialogueLines.Clone();
+        initialDialogueLineSpeakers = DialogueLineSpeakers != null ? (DialogueSpeaker[])DialogueLineSpeakers.Clone() : null;
+        hasCachedInitialDialogueData = DialogueLines.Length > 0;
+    }
+
     private static bool IsPlayerCharacterSprite(Sprite s)
     {
         if (s == null) return false;
@@ -2423,7 +2535,7 @@ public class Dialogue : MonoBehaviour
             }
 
             isPlayerInCollider = true;
-            if (InteractionInputLock.IsAnyOverlayBlockingDialogue)
+            if (InteractionInputLock.IsAnyOverlayBlockingDialogue || ShouldYieldToHigherPriorityQuest())
             {
                 canInteract = false;
                 if (InteractPrompt != null && InteractPrompt.activeSelf)
@@ -2462,7 +2574,7 @@ public class Dialogue : MonoBehaviour
     private void OnTriggerStay2D(Collider2D collision)
     {
         if (CheckIsCutscene()) return;
-        if (ShouldHideInteractPrompt || !PassesQuestPrerequisite() || InteractionInputLock.IsAnyOverlayBlockingDialogue)
+        if (ShouldHideInteractPrompt || !PassesQuestPrerequisite() || InteractionInputLock.IsAnyOverlayBlockingDialogue || ShouldYieldToHigherPriorityQuest())
         {
             canInteract = false;
             if (InteractPrompt != null && InteractPrompt.activeSelf)

@@ -14,6 +14,7 @@ public class TrashInteractable : MonoBehaviour, IInteractable
 
     [Header("Audio & FX (Opsional)")]
     [SerializeField] private AudioClip collectSound;
+    [SerializeField, Range(0f, 2f)] private float collectVolume = 1.25f;
 
     [Header("QTE Hold E")]
     [Tooltip("Hubungkan komponen QTE2 di Inspector. Sampah diambil setelah QTE berhasil.")]
@@ -127,6 +128,20 @@ public class TrashInteractable : MonoBehaviour, IInteractable
         collectionPlayer = null;
     }
 
+    private void PlayCollectSound()
+    {
+        if (collectSound == null) return;
+
+        GameObject audioObject = new GameObject("Trash Collect SFX");
+        audioObject.transform.position = transform.position;
+        AudioSource audioSource = audioObject.AddComponent<AudioSource>();
+        audioSource.clip = collectSound;
+        audioSource.spatialBlend = 0f;
+        audioSource.volume = collectVolume;
+        audioSource.Play();
+        Destroy(audioObject, collectSound.length + 0.1f);
+    }
+
     // Dipanggil otomatis saat QTE2 berhasil.
     private void CompleteCollection()
     {
@@ -160,7 +175,7 @@ public class TrashInteractable : MonoBehaviour, IInteractable
         // 3. Putar Suara
         if (collectSound != null)
         {
-            AudioSource.PlayClipAtPoint(collectSound, transform.position);
+            PlayCollectSound();
         }
 
         // 4. Perbarui progress sampah lokal hanya jika objek ini dihitung sebagai sampah global

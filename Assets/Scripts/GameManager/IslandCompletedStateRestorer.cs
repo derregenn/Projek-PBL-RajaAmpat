@@ -254,6 +254,7 @@ public class IslandCompletedStateRestorer : MonoBehaviour
             "NPC_Tetua_Lemas3",
             "Item_Sagu");
         SetObjectsActive(scene, true,
+            "NPC_AsistenPeneliti",
             "NPC_Tetua_Lemas4",
             "TourGuide",
             "Area_ViewTambang",
