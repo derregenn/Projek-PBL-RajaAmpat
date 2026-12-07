@@ -18,6 +18,7 @@ public class SeamlessLoopCrossfade : MonoBehaviour
 
     [Header("3D Spatial Settings (Centang Khusus Ambience)")]
     public bool is3DSpatial = false;
+    public AudioRolloffMode rolloffMode = AudioRolloffMode.Linear;
     public float minDistance = 5f;
     public float maxDistance = 30f;
 
@@ -65,7 +66,7 @@ public class SeamlessLoopCrossfade : MonoBehaviour
             if (is3DSpatial)
             {
                 sources[i].spatialBlend = 1f;
-                sources[i].rolloffMode = AudioRolloffMode.Logarithmic;
+                sources[i].rolloffMode = rolloffMode;
                 sources[i].minDistance = minDistance;
                 sources[i].maxDistance = maxDistance;
             }
