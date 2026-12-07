@@ -9,6 +9,7 @@ public class BiotaInteractable : MonoBehaviour, IInteractable
     [SerializeField] private string biotaName = "Penyu Laut";
     [SerializeField] private SequenceQTE qteToTrigger;
     [SerializeField] private string objectiveID = "inspect_turtle";
+    [SerializeField] private bool autoTriggerOnApproach;
 
     [Header("Animation & Camera")]
     [SerializeField] private Animator startAnimator;
@@ -29,11 +30,14 @@ public class BiotaInteractable : MonoBehaviour, IInteractable
     public UnityEvent onInteractComplete; // Akan muncul di Inspector
 
     private bool isDone = false;
+    private bool isQTEStarted;
 
     private void Awake()
     {
         if (qteToTrigger != null)
         {
+            qteToTrigger.onFail.RemoveListener(OnQTEFailed);
+            qteToTrigger.onFail.AddListener(OnQTEFailed);
             qteToTrigger.onSuccess.AddListener(OnQTESuccess);
         }
     }
@@ -42,6 +46,7 @@ public class BiotaInteractable : MonoBehaviour, IInteractable
     {
         if (qteToTrigger != null)
         {
+            qteToTrigger.onFail.RemoveListener(OnQTEFailed);
             qteToTrigger.onSuccess.RemoveListener(OnQTESuccess);
         }
     }
@@ -69,15 +74,40 @@ public class BiotaInteractable : MonoBehaviour, IInteractable
 
     public void Interact()
     {
-        if (isDone) return;
+        if (isDone || isQTEStarted) return;
 
         if (qteToTrigger != null)
         {
+            isQTEStarted = true;
             qteToTrigger.StartQTE();
             return;
         }
 
         OnQTESuccess();
+    }
+
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (!autoTriggerOnApproach || isDone || isQTEStarted || !IsPlayer(other)
+            || InteractionInputLock.IsAnyModalBlockingWorldInteract
+            || SequenceQTE.IsAnySequenceQTEActive)
+        {
+            return;
+        }
+
+        Interact();
+    }
+
+    private static bool IsPlayer(Collider2D other)
+    {
+        return other != null
+            && (other.CompareTag("Player")
+                || (other.transform.root != null && other.transform.root.CompareTag("Player")));
+    }
+
+    private void OnQTEFailed()
+    {
+        isQTEStarted = false;
     }
 
     private void OnQTESuccess()
@@ -136,5 +166,9 @@ public class BiotaInteractable : MonoBehaviour, IInteractable
         onInteractComplete?.Invoke();
     }
 
-    public string GetPromptText() => isDone ? string.Empty : $"Bantu {biotaName}";
+    public string GetPromptText()
+    {
+        if (isDone || isQTEStarted || autoTriggerOnApproach) return string.Empty;
+        return $"Bantu {biotaName}";
+    }
 }

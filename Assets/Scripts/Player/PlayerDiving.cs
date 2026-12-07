@@ -57,11 +57,23 @@ public class PlayerDiving : MonoBehaviour
 
         float moveX = Input.GetAxisRaw("Horizontal");
         float moveY = Input.GetAxisRaw("Vertical");
+        float keyboardMoveX = GetKeyboardAxis(KeyCode.A, KeyCode.D, KeyCode.LeftArrow, KeyCode.RightArrow);
+        float keyboardMoveY = GetKeyboardAxis(KeyCode.S, KeyCode.W, KeyCode.DownArrow, KeyCode.UpArrow);
+        if (keyboardMoveX != 0f) moveX = keyboardMoveX;
+        if (keyboardMoveY != 0f) moveY = keyboardMoveY;
         swimInput = new Vector2(moveX, moveY);
         if (swimInput.sqrMagnitude > 1f) swimInput.Normalize();
 
         rb.constraints = RigidbodyConstraints2D.FreezeRotation;
         rb.linearVelocity = swimInput * swimSpeed;
+    }
+
+    private static float GetKeyboardAxis(KeyCode negativeKey, KeyCode positiveKey, KeyCode negativeArrow, KeyCode positiveArrow)
+    {
+        float value = 0f;
+        if (Input.GetKey(negativeKey) || Input.GetKey(negativeArrow)) value -= 1f;
+        if (Input.GetKey(positiveKey) || Input.GetKey(positiveArrow)) value += 1f;
+        return value;
     }
 
     private void FixedUpdate()

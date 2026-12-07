@@ -27,6 +27,12 @@ public class WaisaiLandSceneManager : MonoBehaviour
     [Tooltip("Tour Guide setelah Petugas Hub (Trivia Waisai)")]
     [SerializeField] private GameObject tourGuideTrivia;
 
+    [Tooltip("NPC peta saat akses map masih terkunci")]
+    [SerializeField] private GameObject npcMapLocked;
+
+    [Tooltip("NPC peta saat akses map sudah terbuka")]
+    [SerializeField] private GameObject npcMapUnlocked;
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -41,13 +47,20 @@ public class WaisaiLandSceneManager : MonoBehaviour
 
     private void AutoFindReferencesIfNull()
     {
-        if (petugasHub == null) petugasHub = GameObject.Find("PetugasHub");
-        if (npcQuest2 == null) npcQuest2 = GameObject.Find("NPCQuest2");
-        if (warlok == null) warlok = GameObject.Find("Warlok");
-        if (dialogueAfterTrivia == null) dialogueAfterTrivia = GameObject.Find("DialogueAfterTrivia");
-        if (dermagaTrigger == null) dermagaTrigger = GameObject.Find("Dermaga_Waisai");
-        if (tourGuideIntro == null) tourGuideIntro = GameObject.Find("TourGuide");
-        if (tourGuideTrivia == null) tourGuideTrivia = GameObject.Find("TourGuide_Trivia");
+        if (petugasHub == null) petugasHub = FindInScene("PetugasHub");
+        if (npcQuest2 == null) npcQuest2 = FindInScene("NPCQuest2");
+        if (warlok == null) warlok = FindInScene("Warlok");
+        if (dialogueAfterTrivia == null) dialogueAfterTrivia = FindInScene("DialogueAfterTrivia");
+        if (dermagaTrigger == null) dermagaTrigger = FindInScene("Dermaga_Waisai");
+        if (tourGuideIntro == null) tourGuideIntro = FindInScene("TourGuide");
+        if (tourGuideTrivia == null) tourGuideTrivia = FindInScene("TourGuide_Trivia");
+        if (npcMapLocked == null) npcMapLocked = FindInScene("NPCMapLocked");
+        if (npcMapUnlocked == null) npcMapUnlocked = FindInScene("NPCMapUnlocked");
+    }
+
+    private GameObject FindInScene(string objectName)
+    {
+        return IslandCompletedStateRestorer.FindObjectInScene(gameObject.scene, objectName);
     }
 
     private void Start()
@@ -127,8 +140,8 @@ public class WaisaiLandSceneManager : MonoBehaviour
             dermagaTrigger.SetActive(stage >= 2);
         }
 
-        if (tourGuideIntro == null) tourGuideIntro = GameObject.Find("TourGuide");
-        if (tourGuideTrivia == null) tourGuideTrivia = GameObject.Find("TourGuide_Trivia");
+        if (tourGuideIntro == null) tourGuideIntro = FindInScene("TourGuide");
+        if (tourGuideTrivia == null) tourGuideTrivia = FindInScene("TourGuide_Trivia");
 
         bool hubUnlocked = IsHubUnlocked(stage);
         bool introQuestCompleted = QuestJournalManager.HasCompletedQuestIDPersistent("01_Waisai");
@@ -175,6 +188,16 @@ public class WaisaiLandSceneManager : MonoBehaviour
             {
                 ui.ShowStandalonePrompt("Temui Tour Guide di pelabuhan Waisai");
             }
+        }
+
+        // NPC locked muncul dari stage 0, NPC unlocked muncul saat stage 2
+        if (npcMapLocked != null)
+        {
+            npcMapLocked.SetActive(stage < 2);
+        }
+        if (npcMapUnlocked != null)
+        {
+            npcMapUnlocked.SetActive(stage >= 2);
         }
     }
 

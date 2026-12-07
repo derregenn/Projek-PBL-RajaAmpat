@@ -131,6 +131,7 @@ public class Dialogue : MonoBehaviour
     [SerializeField] private float interactDistance = 1.8f;
     [SerializeField] private bool allowManualInteract = true;
     [SerializeField] private bool autoTriggerOnPlayerEnter = false;
+    [SerializeField, Min(0f)] private float autoContinueDelay = 0.25f;
 
     private static Dialogue activeDialogueInstance;
     private static readonly List<Dialogue> activeDialogues = new List<Dialogue>();
@@ -243,6 +244,7 @@ public class Dialogue : MonoBehaviour
     }
 
     private int dialogueStartFrame = -1;
+    private float autoContinueTimer;
     private TMP_Text currentActiveText;
     private GameObject currentActiveNextPrompt;
     private bool currentLineIsNpcPrimary;
@@ -1614,6 +1616,14 @@ public class Dialogue : MonoBehaviour
                 return;
             }
 
+            if (isTyping && !InteractionInputLock.WasInteractKeyConsumedThisFrame
+                && Input.GetKeyDown(KeyCode.E))
+            {
+                InteractionInputLock.ConsumeInteractKeyThisFrame();
+                CompleteCurrentLineTyping();
+                return;
+            }
+
             bool nextPromptVisible = (NextPrompt != null && NextPrompt.activeInHierarchy)
                 || (PlayerNextPrompt != null && PlayerNextPrompt.activeInHierarchy)
                 || (SecondaryNPCNextPrompt != null && SecondaryNPCNextPrompt.activeInHierarchy);
@@ -1623,6 +1633,20 @@ public class Dialogue : MonoBehaviour
             {
                 InteractionInputLock.ConsumeInteractKeyThisFrame();
                 NextLine();
+            }
+
+            if (isInteracting && !isTyping && autoContinueDelay > 0f
+                && !InteractionInputLock.IsAnyOverlayBlockingDialogue)
+            {
+                autoContinueTimer += Time.deltaTime;
+                if (autoContinueTimer >= autoContinueDelay)
+                {
+                    NextLine();
+                }
+            }
+            else if (isTyping || !isInteracting || autoContinueDelay <= 0f)
+            {
+                autoContinueTimer = 0f;
             }
         }
     }
@@ -1685,6 +1709,7 @@ public class Dialogue : MonoBehaviour
         }
 
         dialogueStartFrame = Time.frameCount;
+        autoContinueTimer = 0f;
         EnsureWaisaiDialogueStandard();
         if (npcSpriteRenderer == null) npcSpriteRenderer = GetCharacterOwnerObject().GetComponent<SpriteRenderer>();
         if (npcSpriteRenderer != null)
@@ -2080,6 +2105,7 @@ public class Dialogue : MonoBehaviour
     private void NextLine()
     {
         if (isTyping) return;
+        autoContinueTimer = 0f;
 
         if (lineIndex < DialogueLines.Length - 1)
         {

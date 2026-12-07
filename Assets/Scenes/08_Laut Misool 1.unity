@@ -407,6 +407,87 @@ Transform:
   m_Children: []
   m_Father: {fileID: 566553209}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &98742686
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 566553209}
+    m_Modifications:
+    - target: {fileID: 261027719438941447, guid: fe3249c02e7625f43b80187fb1cad612, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 261027719438941447, guid: fe3249c02e7625f43b80187fb1cad612, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 140
+      objectReference: {fileID: 0}
+    - target: {fileID: 261027719438941447, guid: fe3249c02e7625f43b80187fb1cad612, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 261027719438941447, guid: fe3249c02e7625f43b80187fb1cad612, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -3.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 261027719438941447, guid: fe3249c02e7625f43b80187fb1cad612, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 59.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 261027719438941447, guid: fe3249c02e7625f43b80187fb1cad612, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 261027719438941447, guid: fe3249c02e7625f43b80187fb1cad612, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 261027719438941447, guid: fe3249c02e7625f43b80187fb1cad612, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 261027719438941447, guid: fe3249c02e7625f43b80187fb1cad612, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 261027719438941447, guid: fe3249c02e7625f43b80187fb1cad612, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 261027719438941447, guid: fe3249c02e7625f43b80187fb1cad612, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 261027719438941447, guid: fe3249c02e7625f43b80187fb1cad612, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 261027719438941447, guid: fe3249c02e7625f43b80187fb1cad612, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 90
+      objectReference: {fileID: 0}
+    - target: {fileID: 2244106994036948547, guid: fe3249c02e7625f43b80187fb1cad612, type: 3}
+      propertyPath: m_Name
+      value: Barrier (3)
+      objectReference: {fileID: 0}
+    - target: {fileID: 6338161344214296626, guid: fe3249c02e7625f43b80187fb1cad612, type: 3}
+      propertyPath: m_FlipX
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6338161344214296626, guid: fe3249c02e7625f43b80187fb1cad612, type: 3}
+      propertyPath: m_FlipY
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6338161344214296626, guid: fe3249c02e7625f43b80187fb1cad612, type: 3}
+      propertyPath: m_Color.a
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: fe3249c02e7625f43b80187fb1cad612, type: 3}
 --- !u!1 &105710991
 GameObject:
   m_ObjectHideFlags: 0
@@ -444,6 +525,7 @@ MonoBehaviour:
   requiredCompletedQuestID: 
   countsAsGlobalTrash: 0
   collectSound: {fileID: 8300000, guid: 26fc66aeca6e1094bb3319a3a36353e6, type: 3}
+  collectVolume: 1.25
   holdQTE: {fileID: 3991529128031966693}
   crouchWhileHolding: 0
   collectibleUIText: {fileID: 0}
@@ -2338,6 +2420,7 @@ Transform:
   - {fileID: 994174906}
   - {fileID: 1481043813}
   - {fileID: 335640425}
+  - {fileID: 762808938}
   - {fileID: 325118152}
   - {fileID: 1234052888}
   - {fileID: 1680134105}
@@ -3011,6 +3094,11 @@ Transform:
   - {fileID: 2142097449}
   m_Father: {fileID: 566553209}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!4 &762808938 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 261027719438941447, guid: fe3249c02e7625f43b80187fb1cad612, type: 3}
+  m_PrefabInstance: {fileID: 98742686}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &802905260 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2401595063181417816, guid: d9eef132e72927948852f0a723f816bb, type: 3}
@@ -3041,8 +3129,8 @@ MonoBehaviour:
   outlineThickness: 0
   outlineColor: {r: 0, g: 0, b: 0, a: 0}
   showBottomArrow: 1
-  arrowWidth: 24
-  arrowHeight: 14
+  arrowWidth: 17
+  arrowHeight: 9.5
 --- !u!1 &815675450
 GameObject:
   m_ObjectHideFlags: 0
@@ -3080,6 +3168,7 @@ MonoBehaviour:
   requiredCompletedQuestID: 
   countsAsGlobalTrash: 0
   collectSound: {fileID: 8300000, guid: 26fc66aeca6e1094bb3319a3a36353e6, type: 3}
+  collectVolume: 1.25
   holdQTE: {fileID: 3991529128031966693}
   crouchWhileHolding: 0
   collectibleUIText: {fileID: 0}
@@ -3578,6 +3667,7 @@ MonoBehaviour:
   requiredCompletedQuestID: 
   countsAsGlobalTrash: 0
   collectSound: {fileID: 8300000, guid: 26fc66aeca6e1094bb3319a3a36353e6, type: 3}
+  collectVolume: 1.25
   holdQTE: {fileID: 3991529128031966693}
   crouchWhileHolding: 0
   collectibleUIText: {fileID: 0}
@@ -4017,6 +4107,7 @@ MonoBehaviour:
   requiredCompletedQuestID: 
   countsAsGlobalTrash: 0
   collectSound: {fileID: 8300000, guid: 26fc66aeca6e1094bb3319a3a36353e6, type: 3}
+  collectVolume: 1.25
   holdQTE: {fileID: 3991529128031966693}
   crouchWhileHolding: 0
   collectibleUIText: {fileID: 0}
@@ -5457,6 +5548,7 @@ MonoBehaviour:
   requiredCompletedQuestID: 
   countsAsGlobalTrash: 0
   collectSound: {fileID: 8300000, guid: 26fc66aeca6e1094bb3319a3a36353e6, type: 3}
+  collectVolume: 1.25
   holdQTE: {fileID: 3991529128031966693}
   crouchWhileHolding: 0
   collectibleUIText: {fileID: 0}
@@ -5988,6 +6080,7 @@ MonoBehaviour:
   requiredCompletedQuestID: 
   countsAsGlobalTrash: 0
   collectSound: {fileID: 8300000, guid: 26fc66aeca6e1094bb3319a3a36353e6, type: 3}
+  collectVolume: 1.25
   holdQTE: {fileID: 3991529128031966693}
   crouchWhileHolding: 0
   collectibleUIText: {fileID: 0}

@@ -323,6 +323,18 @@ public class Player : MonoBehaviour
         }
     }
 
+    public void FaceTowards(Vector2 targetPosition)
+    {
+        if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
+        if (spriteRenderer == null) return;
+
+        float direction = targetPosition.x - transform.position.x;
+        if (Mathf.Abs(direction) > 0.001f)
+        {
+            spriteRenderer.flipX = direction < 0f;
+        }
+    }
+
     private void UpdateMovementAudio(float moveInput)
     {
         if (audioSource == null) return;

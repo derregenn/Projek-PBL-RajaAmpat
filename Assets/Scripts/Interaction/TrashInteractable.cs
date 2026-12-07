@@ -114,6 +114,10 @@ public class TrashInteractable : MonoBehaviour, IInteractable
         if (isCollectionCrouching == crouching) return;
 
         collectionPlayer.SetCrouching(crouching, false);
+        if (crouching)
+        {
+            collectionPlayer.FaceTowards(transform.position);
+        }
         isCollectionCrouching = crouching;
     }
 
