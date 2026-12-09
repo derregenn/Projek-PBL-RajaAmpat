@@ -131,7 +131,7 @@ public class Dialogue : MonoBehaviour
     [SerializeField] private float interactDistance = 1.8f;
     [SerializeField] private bool allowManualInteract = true;
     [SerializeField] private bool autoTriggerOnPlayerEnter = false;
-    [SerializeField, Min(0f)] private float autoContinueDelay = 0.25f;
+    [SerializeField, Min(0f)] private float autoContinueDelay = 2f;
 
     private static Dialogue activeDialogueInstance;
     private static readonly List<Dialogue> activeDialogues = new List<Dialogue>();

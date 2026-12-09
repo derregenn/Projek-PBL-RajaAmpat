@@ -2771,6 +2771,7 @@ MonoBehaviour:
   watchLegacyBgmSource: {fileID: 0}
   initialFadeInDuration: 0
   is3DSpatial: 0
+  rolloffMode: 1
   minDistance: 5
   maxDistance: 30
 --- !u!1001 &826820073
@@ -3687,6 +3688,10 @@ PrefabInstance:
     - target: {fileID: 6393122351999611172, guid: d9eef132e72927948852f0a723f816bb, type: 3}
       propertyPath: movementVolume
       value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6393122351999611172, guid: d9eef132e72927948852f0a723f816bb, type: 3}
+      propertyPath: sprintMultiplier
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 6555353196635145263, guid: d9eef132e72927948852f0a723f816bb, type: 3}
       propertyPath: m_IsActive
@@ -4792,6 +4797,7 @@ MonoBehaviour:
   interactDistance: 1.8
   allowManualInteract: 1
   autoTriggerOnPlayerEnter: 0
+  autoContinueDelay: 2
 --- !u!61 &1248542704
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -5311,6 +5317,7 @@ MonoBehaviour:
   watchLegacyBgmSource: {fileID: 0}
   initialFadeInDuration: 0
   is3DSpatial: 1
+  rolloffMode: 1
   minDistance: 12
   maxDistance: 18
 --- !u!1001 &1293463148
@@ -7184,6 +7191,12 @@ MonoBehaviour:
   epilogTypingSpeed: 0.035
   epilogTypingAudioClip: {fileID: 0}
   epilogTypingVolume: 0.85
+  epilogTypingAudioInterval: 0.06
+  epilogCanvasRoot: {fileID: 0}
+  epilogImageUI: {fileID: 0}
+  epilogDialogueBox: {fileID: 0}
+  epilogDialogueText: {fileID: 0}
+  epilogFadeOverlay: {fileID: 0}
   objectivePromptOnEnable: 
   interactPromptText: 
   fadeBlackScreen: {fileID: 0}

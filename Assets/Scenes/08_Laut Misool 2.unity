@@ -1131,7 +1131,7 @@ MonoBehaviour:
     CustomLookAtTarget: 0
   Lens:
     FieldOfView: 34
-    OrthographicSize: 23
+    OrthographicSize: 25
     NearClipPlane: 0.3
     FarClipPlane: 1000
     Dutch: 0
@@ -1853,6 +1853,7 @@ MonoBehaviour:
   interactDistance: 1.8
   allowManualInteract: 1
   autoTriggerOnPlayerEnter: 0
+  autoContinueDelay: 2
 --- !u!1001 &427305168
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3274,7 +3275,7 @@ Camera:
   far clip plane: 1000
   field of view: 34
   orthographic: 1
-  orthographic size: 23
+  orthographic size: 25
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -3299,7 +3300,7 @@ Transform:
   m_GameObject: {fileID: 823169179}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -5.2584534, y: -11.679195, z: -10}
+  m_LocalPosition: {x: -1.7031822, y: -13.665277, z: -10}
   m_LocalScale: {x: 1.3394, y: 1.3394, z: 1.3394}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -5566,6 +5567,7 @@ MonoBehaviour:
   watchLegacyBgmSource: {fileID: 0}
   initialFadeInDuration: 0
   is3DSpatial: 0
+  rolloffMode: 1
   minDistance: 5
   maxDistance: 30
 --- !u!1001 &1592758036
@@ -6871,7 +6873,7 @@ MonoBehaviour:
   rightBoundary: {fileID: 1987231612}
   fallbackRadius: 8
   arahRenang: -1
-  moveSpeed: 2
+  moveSpeed: 1
   verticalLaneRange: 2
   waveAmplitude: 0.2
   waveFrequency: 2.5
@@ -7384,6 +7386,7 @@ MonoBehaviour:
   watchLegacyBgmSource: {fileID: 0}
   initialFadeInDuration: 0
   is3DSpatial: 1
+  rolloffMode: 1
   minDistance: 50
   maxDistance: 90
 --- !u!1 &2047419190
@@ -7924,6 +7927,7 @@ MonoBehaviour:
   biotaName: Manta
   qteToTrigger: {fileID: 0}
   objectiveID: 
+  autoTriggerOnApproach: 0
   startAnimator: {fileID: 1822948033}
   animator: {fileID: 0}
   animationTrigger: SelesaiInteraksi

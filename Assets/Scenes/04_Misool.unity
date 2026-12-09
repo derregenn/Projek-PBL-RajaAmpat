@@ -3915,6 +3915,7 @@ MonoBehaviour:
   interactDistance: 1.8
   allowManualInteract: 1
   autoTriggerOnPlayerEnter: 0
+  autoContinueDelay: 2
 --- !u!61 &438320363
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -4583,6 +4584,7 @@ MonoBehaviour:
   watchLegacyBgmSource: {fileID: 0}
   initialFadeInDuration: 0
   is3DSpatial: 0
+  rolloffMode: 1
   minDistance: 5
   maxDistance: 30
 --- !u!1 &535163554
@@ -6378,6 +6380,7 @@ MonoBehaviour:
   interactDistance: 1.8
   allowManualInteract: 1
   autoTriggerOnPlayerEnter: 0
+  autoContinueDelay: 2
 --- !u!61 &789566574
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -7631,6 +7634,7 @@ MonoBehaviour:
   interactDistance: 1.8
   allowManualInteract: 1
   autoTriggerOnPlayerEnter: 0
+  autoContinueDelay: 2
 --- !u!61 &893989708
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -9734,6 +9738,7 @@ MonoBehaviour:
   interactDistance: 1.8
   allowManualInteract: 1
   autoTriggerOnPlayerEnter: 0
+  autoContinueDelay: 2
 --- !u!61 &1174263402
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -10295,6 +10300,7 @@ MonoBehaviour:
   interactDistance: 1.8
   allowManualInteract: 1
   autoTriggerOnPlayerEnter: 0
+  autoContinueDelay: 2
 --- !u!61 &1236486753
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -10611,6 +10617,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 181294527704724109, guid: f9646009fe529ee4f80b64ec08ffd5ac, type: 3}
+      propertyPath: objectiveID
+      value: dermaga_misool
+      objectReference: {fileID: 0}
+    - target: {fileID: 181294527704724109, guid: f9646009fe529ee4f80b64ec08ffd5ac, type: 3}
+      propertyPath: progressObjectiveOnTrigger
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 668213423308181977, guid: f9646009fe529ee4f80b64ec08ffd5ac, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
@@ -11792,7 +11806,7 @@ PrefabInstance:
     - target: {fileID: 169338056923266015, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
       propertyPath: questToGive
       value: 
-      objectReference: {fileID: 11400000, guid: 5dc2069aef6e91a40bf3dfe35a14c1cb, type: 2}
+      objectReference: {fileID: 11400000, guid: cf606076153e25a47af4485532f49d56, type: 2}
     - target: {fileID: 169338056923266015, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
       propertyPath: 'questsToGive.Array.data[0]'
       value: 
@@ -11915,7 +11929,31 @@ PrefabInstance:
       objectReference: {fileID: 347250365169215157, guid: 67e39db1b8c0d864fbe3ad79f5bc5f7e, type: 3}
     - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
       propertyPath: onDialogueEnd.m_PersistentCalls.m_Calls.Array.size
-      value: 0
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
+      propertyPath: onDialogueEnd.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
+      propertyPath: onDialogueEnd.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 1302061345}
+    - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
+      propertyPath: onDialogueEnd.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
+      propertyPath: onDialogueEnd.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: GiveQuest
+      objectReference: {fileID: 0}
+    - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
+      propertyPath: onDialogueEnd.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: QuestGiver, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 3861689419981878179, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
+      propertyPath: onDialogueEnd.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
       objectReference: {fileID: 0}
     - target: {fileID: 4579622479448150967, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
       propertyPath: m_Enabled
@@ -12093,6 +12131,17 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1302061348}
   m_SourcePrefab: {fileID: 100100000, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
+--- !u!114 &1302061345 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 169338056923266015, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
+  m_PrefabInstance: {fileID: 1302061344}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2001680365}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7dfe9a40260a3e646a574f61b58e54b9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::QuestGiver
 --- !u!1 &1302061346 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8422842111439378360, guid: 6b1d1205fca65b54f80052f8b622d4d1, type: 3}
@@ -12501,6 +12550,7 @@ MonoBehaviour:
   watchLegacyBgmSource: {fileID: 0}
   initialFadeInDuration: 0
   is3DSpatial: 1
+  rolloffMode: 1
   minDistance: 65
   maxDistance: 80
 --- !u!1 &1376259512
@@ -13142,6 +13192,7 @@ MonoBehaviour:
   interactDistance: 1.8
   allowManualInteract: 1
   autoTriggerOnPlayerEnter: 0
+  autoContinueDelay: 2
 --- !u!61 &1446603232
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -13598,6 +13649,7 @@ MonoBehaviour:
   interactDistance: 1.8
   allowManualInteract: 1
   autoTriggerOnPlayerEnter: 0
+  autoContinueDelay: 2
 --- !u!212 &1482452494
 SpriteRenderer:
   serializedVersion: 2
@@ -14459,6 +14511,7 @@ MonoBehaviour:
   interactDistance: 1.8
   allowManualInteract: 1
   autoTriggerOnPlayerEnter: 0
+  autoContinueDelay: 2
 --- !u!61 &1599505559
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -15797,6 +15850,10 @@ PrefabInstance:
     - target: {fileID: 6393122351999611172, guid: d9eef132e72927948852f0a723f816bb, type: 3}
       propertyPath: movementVolume
       value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6393122351999611172, guid: d9eef132e72927948852f0a723f816bb, type: 3}
+      propertyPath: sprintMultiplier
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 6555353196635145263, guid: d9eef132e72927948852f0a723f816bb, type: 3}
       propertyPath: m_IsActive
@@ -17695,6 +17752,7 @@ MonoBehaviour:
   watchLegacyBgmSource: {fileID: 0}
   initialFadeInDuration: 0
   is3DSpatial: 1
+  rolloffMode: 1
   minDistance: 10
   maxDistance: 13
 --- !u!4 &1873519356
@@ -17764,6 +17822,7 @@ MonoBehaviour:
   watchLegacyBgmSource: {fileID: 0}
   initialFadeInDuration: 0
   is3DSpatial: 1
+  rolloffMode: 1
   minDistance: 30
   maxDistance: 60
 --- !u!1 &1878169943

@@ -1432,6 +1432,7 @@ MonoBehaviour:
   interactDistance: 1.8
   allowManualInteract: 1
   autoTriggerOnPlayerEnter: 0
+  autoContinueDelay: 2
 --- !u!61 &118326640
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -4134,6 +4135,7 @@ MonoBehaviour:
   watchLegacyBgmSource: {fileID: 0}
   initialFadeInDuration: 0
   is3DSpatial: 1
+  rolloffMode: 1
   minDistance: 15
   maxDistance: 50
 --- !u!20 &297274498 stripped
@@ -4588,6 +4590,7 @@ MonoBehaviour:
   watchLegacyBgmSource: {fileID: 0}
   initialFadeInDuration: 0
   is3DSpatial: 1
+  rolloffMode: 1
   minDistance: 14
   maxDistance: 60
 --- !u!1 &333385654
@@ -4856,6 +4859,7 @@ MonoBehaviour:
   interactDistance: 1.8
   allowManualInteract: 1
   autoTriggerOnPlayerEnter: 0
+  autoContinueDelay: 2
 --- !u!61 &333385658
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -6260,6 +6264,7 @@ MonoBehaviour:
   watchLegacyBgmSource: {fileID: 505551483}
   initialFadeInDuration: 1
   is3DSpatial: 0
+  rolloffMode: 1
   minDistance: 5
   maxDistance: 30
 --- !u!1001 &507135976
@@ -10710,6 +10715,7 @@ MonoBehaviour:
   interactDistance: 1.8
   allowManualInteract: 1
   autoTriggerOnPlayerEnter: 0
+  autoContinueDelay: 2
 --- !u!61 &1102240329
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -11105,6 +11111,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6393122351999611172, guid: d9eef132e72927948852f0a723f816bb, type: 3}
+      propertyPath: sprintMultiplier
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6393122351999611172, guid: d9eef132e72927948852f0a723f816bb, type: 3}
       propertyPath: surfaceAudioList.Array.size
       value: 2
       objectReference: {fileID: 0}
@@ -11294,7 +11304,8 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 3885563739840116965, guid: 3ea37c298b1f73a4cb5e5d285f1853dd, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 3ea37c298b1f73a4cb5e5d285f1853dd, type: 3}
@@ -11751,6 +11762,7 @@ MonoBehaviour:
   interactDistance: 1.8
   allowManualInteract: 1
   autoTriggerOnPlayerEnter: 0
+  autoContinueDelay: 2
 --- !u!61 &1196625908
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -16146,6 +16158,7 @@ MonoBehaviour:
   interactDistance: 1.8
   allowManualInteract: 1
   autoTriggerOnPlayerEnter: 0
+  autoContinueDelay: 2
 --- !u!61 &1665425516
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -17337,6 +17350,7 @@ MonoBehaviour:
   interactDistance: 1.8
   allowManualInteract: 1
   autoTriggerOnPlayerEnter: 0
+  autoContinueDelay: 2
 --- !u!61 &1809582167
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -17845,6 +17859,7 @@ MonoBehaviour:
   interactDistance: 1.8
   allowManualInteract: 1
   autoTriggerOnPlayerEnter: 0
+  autoContinueDelay: 2
 --- !u!61 &1827736609
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -19339,6 +19354,7 @@ MonoBehaviour:
   interactDistance: 1.8
   allowManualInteract: 1
   autoTriggerOnPlayerEnter: 0
+  autoContinueDelay: 2
 --- !u!61 &2022872705
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -20536,6 +20552,7 @@ MonoBehaviour:
   interactDistance: 1.8
   allowManualInteract: 1
   autoTriggerOnPlayerEnter: 0
+  autoContinueDelay: 2
 --- !u!82 &2100001010
 AudioSource:
   m_ObjectHideFlags: 0

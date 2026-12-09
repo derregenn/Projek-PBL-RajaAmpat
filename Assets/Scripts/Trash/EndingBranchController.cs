@@ -5,8 +5,8 @@ using UnityEngine.SceneManagement;
 /// <summary>
 /// Mengelola percabangan ending di scene Waisai Ending dan Cutscene Airstrip Ending:
 /// Menentukan Tour Guide berdasarkan kriteria Secret Ending di jurnal:
-///   - Kriteria belum terpenuhi : Aktifkan TourGuide_NormalEnding
-///   - Pulau utama selesai dan 2 Sasi atau 20 sampah tercatat : Aktifkan TourGuide_AltEnding
+///   - Pulau utama selesai dan 2 Sasi atau 20 sampah terkumpul : Aktifkan TourGuide_AltEnding
+///   - Jika total sampah di semua scene kurang dari 20, seluruh sampah harus terkumpul.
 ///
 /// Catatan:
 /// - Sistem dialog dan sertifikat penghargaan diatur langsung di masing-masing NPC Tour Guide.
@@ -212,13 +212,20 @@ public class EndingBranchController : MonoBehaviour
 
         int sasiCount = PlayerPrefs.GetInt("Sasi_Count", 0);
         int trashCount = PlayerPrefs.GetInt("TotalTrashCollected", TrashInteractable.totalCollected);
-        bool isSecretEndingUnlocked = allIslandsDone && (sasiCount >= 2 || trashCount >= 20);
+        GlobalTrashManager trashManager = GlobalTrashManager.Instance;
+        int totalTrashInGame = trashManager.TotalInGame;
+        bool allAvailableTrashCollected = totalTrashInGame > 0
+            && totalTrashInGame < 20
+            && trashManager.TotalCollected >= totalTrashInGame;
+        int endingTrashCount = allAvailableTrashCollected ? 20 : trashCount;
+        bool isSecretEndingUnlocked = allIslandsDone && (sasiCount >= 2 || endingTrashCount >= 20);
         sessionAltEndingOverride = isSecretEndingUnlocked;
         PlayerPrefs.SetInt(SessionAltEndingKey, isSecretEndingUnlocked ? 1 : 0);
         PlayerPrefs.Save();
 
         Debug.Log($"[EndingBranchController] Cek Ending. Pulau selesai: {allIslandsDone}, " +
-                  $"Sasi: {sasiCount}, Sampah jurnal: {trashCount}/20, AltEnding: {isSecretEndingUnlocked}");
+                  $"Sasi: {sasiCount}, Sampah jurnal: {endingTrashCount}/20 " +
+                  $"(terkumpul {trashCount}, total scene {totalTrashInGame}), AltEnding: {isSecretEndingUnlocked}");
         return isSecretEndingUnlocked;
     }
 

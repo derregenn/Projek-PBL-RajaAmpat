@@ -6,6 +6,7 @@ public class Player : MonoBehaviour
 {
     public bool hasMap = false;
     public float moveSpeed = 3f;
+    [SerializeField, Min(1f)] public float sprintMultiplier = 5f;
     public bool isMovementLocked = false;
 
     [Header("Mode Berenang")]
@@ -161,6 +162,8 @@ public class Player : MonoBehaviour
         }
 
         float moveInput = Input.GetAxisRaw("Horizontal");
+        bool isSprinting = !isSwimming && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
+        float currentMoveSpeed = moveSpeed * (isSprinting ? sprintMultiplier : 2f);
 
         if (moveInput > 0 && spriteRenderer != null)
         {
@@ -186,7 +189,7 @@ public class Player : MonoBehaviour
                 {
                     rb.constraints = RigidbodyConstraints2D.FreezeRotation;
                 }
-                rb.linearVelocity = new Vector2(moveInput * moveSpeed, rb.linearVelocity.y);
+                rb.linearVelocity = new Vector2(moveInput * currentMoveSpeed, rb.linearVelocity.y);
             }
         }
         else if (rb != null && rb.bodyType != RigidbodyType2D.Kinematic && rb.constraints != RigidbodyConstraints2D.FreezeRotation)

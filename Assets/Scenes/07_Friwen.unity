@@ -1745,6 +1745,7 @@ MonoBehaviour:
   interactDistance: 1.8
   allowManualInteract: 1
   autoTriggerOnPlayerEnter: 0
+  autoContinueDelay: 2
 --- !u!61 &192280449
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -2776,6 +2777,7 @@ MonoBehaviour:
   watchLegacyBgmSource: {fileID: 0}
   initialFadeInDuration: 0
   is3DSpatial: 1
+  rolloffMode: 1
   minDistance: 12
   maxDistance: 30
 --- !u!4 &354498296
@@ -2989,10 +2991,6 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 8300000, guid: 8503080d343440e40ae2ff7645108ad6, type: 3}
     - target: {fileID: 3050146572259751978, guid: b6a6418b27da4e145a27e303f81a7864, type: 3}
-      propertyPath: requireVoiceOverToFinish
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3050146572259751978, guid: b6a6418b27da4e145a27e303f81a7864, type: 3}
       propertyPath: infoPanel
       value: 
       objectReference: {fileID: 1753751085}
@@ -3028,6 +3026,10 @@ PrefabInstance:
       propertyPath: voiceOverAudioSource
       value: 
       objectReference: {fileID: 2070000106}
+    - target: {fileID: 3050146572259751978, guid: b6a6418b27da4e145a27e303f81a7864, type: 3}
+      propertyPath: requireVoiceOverToFinish
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 3050146572259751978, guid: b6a6418b27da4e145a27e303f81a7864, type: 3}
       propertyPath: requiredCompletedQuestID
       value: 01_Friwen
@@ -4230,6 +4232,7 @@ MonoBehaviour:
   interactDistance: 1.8
   allowManualInteract: 1
   autoTriggerOnPlayerEnter: 0
+  autoContinueDelay: 2
 --- !u!114 &586884659
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8846,9 +8849,17 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 8300000, guid: f6667c47089a51f40814d13d52f0cf9d, type: 3}
     - target: {fileID: 6393122351999611172, guid: d9eef132e72927948852f0a723f816bb, type: 3}
+      propertyPath: moveSpeed
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6393122351999611172, guid: d9eef132e72927948852f0a723f816bb, type: 3}
       propertyPath: audioSource
       value: 
       objectReference: {fileID: 1993966911}
+    - target: {fileID: 6393122351999611172, guid: d9eef132e72927948852f0a723f816bb, type: 3}
+      propertyPath: sprintMultiplier
+      value: 4
+      objectReference: {fileID: 0}
     - target: {fileID: 6393122351999611172, guid: d9eef132e72927948852f0a723f816bb, type: 3}
       propertyPath: surfaceAudioList.Array.size
       value: 1
@@ -10025,6 +10036,7 @@ MonoBehaviour:
   interactDistance: 2.2
   allowManualInteract: 1
   autoTriggerOnPlayerEnter: 0
+  autoContinueDelay: 2
 --- !u!61 &1332313115
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -12743,6 +12755,7 @@ MonoBehaviour:
   interactDistance: 1.8
   allowManualInteract: 1
   autoTriggerOnPlayerEnter: 0
+  autoContinueDelay: 2
 --- !u!61 &1668667928
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -14226,6 +14239,7 @@ MonoBehaviour:
   watchLegacyBgmSource: {fileID: 0}
   initialFadeInDuration: 0
   is3DSpatial: 0
+  rolloffMode: 1
   minDistance: 5
   maxDistance: 30
 --- !u!1 &1826447959
@@ -15467,6 +15481,7 @@ MonoBehaviour:
   interactDistance: 1.8
   allowManualInteract: 1
   autoTriggerOnPlayerEnter: 0
+  autoContinueDelay: 2
 --- !u!61 &2022872705
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -16726,6 +16741,7 @@ MonoBehaviour:
   watchLegacyBgmSource: {fileID: 0}
   initialFadeInDuration: 0
   is3DSpatial: 1
+  rolloffMode: 1
   minDistance: 20
   maxDistance: 30
 --- !u!1660057539 &9223372036854775807
