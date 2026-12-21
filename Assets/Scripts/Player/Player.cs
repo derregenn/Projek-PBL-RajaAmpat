@@ -5,8 +5,8 @@ using System.Collections.Generic;
 public class Player : MonoBehaviour
 {
     public bool hasMap = false;
-    public float moveSpeed = 3f;
-    [SerializeField, Min(1f)] public float sprintMultiplier = 5f;
+    public float moveSpeed = 1.5f;
+    [SerializeField, Min(1f)] public float sprintMultiplier = 4f;
     public bool isMovementLocked = false;
 
     [Header("Mode Berenang")]
